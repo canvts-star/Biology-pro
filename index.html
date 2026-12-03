@@ -199,9 +199,14 @@
         <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs">
           <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-slate-100">
             <div>
-              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 mb-2">
-                <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> Đã ghi nhận &amp; lưu kết quả cho Giáo viên
-              </span>
+              <div class="flex flex-wrap items-center gap-2 mb-2">
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                  <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> Đã lưu kết quả trên máy
+                </span>
+                <span id="res-cloud-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 border border-slate-200">
+                  <i data-lucide="cloud-off" class="w-3.5 h-3.5"></i> Chưa bật đồng bộ Cloud
+                </span>
+              </div>
               <h2 id="res-title" class="text-xl font-bold text-slate-900">Kết quả bài làm</h2>
               <p id="res-meta" class="text-sm text-slate-500 mt-0.5"></p>
             </div>
@@ -211,6 +216,9 @@
                 <div id="res-score" class="text-3xl font-extrabold text-emerald-700">0.0</div>
               </div>
               <div class="flex flex-col gap-2">
+                <button id="btn-copy-result-code" type="button" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5">
+                  <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy mã kết quả gửi GV
+                </button>
                 <button id="btn-retry-quiz" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold transition">Làm lại đề này</button>
                 <button id="btn-back-topics" type="button" class="px-4 py-2 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold transition">Chọn chủ đề khác</button>
               </div>
@@ -404,6 +412,9 @@
             <button id="btn-export-results-json" type="button" class="px-3.5 py-2 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold flex items-center gap-1.5">
               <i data-lucide="download" class="w-4 h-4"></i> Sao lưu JSON
             </button>
+            <button id="btn-import-student-code" type="button" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5">
+              <i data-lucide="clipboard-paste" class="w-4 h-4"></i> Nhập mã từ HS
+            </button>
             <label class="px-3.5 py-2 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold flex items-center gap-1.5 cursor-pointer">
               <i data-lucide="upload" class="w-4 h-4"></i> Nhập JSON
               <input id="input-import-results" type="file" accept=".json" class="hidden" />
@@ -414,6 +425,34 @@
             <button id="btn-teacher-logout" type="button" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs sm:text-sm font-semibold flex items-center gap-1.5">
               <i data-lucide="log-out" class="w-4 h-4"></i> Khoá lại
             </button>
+          </div>
+        </div>
+
+        <!-- Cloud Sync Panel (Cross-device via Google Sheets) -->
+        <div class="bg-indigo-50/70 rounded-2xl border border-indigo-200 p-5 shadow-xs space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-bold text-indigo-950 flex items-center gap-1.5">
+                <i data-lucide="cloud" class="w-4 h-4 text-indigo-600"></i>
+                Đồng bộ kết quả đa thiết bị (Google Sheets miễn phí)
+              </h3>
+              <p class="text-xs text-indigo-800/80 mt-0.5">Khi cấu hình Google Apps Script URL, học sinh nộp bài trên điện thoại hay máy khác sẽ tự động gửi điểm về Google Sheet của bạn.</p>
+            </div>
+            <button id="btn-apps-script-guide" type="button" class="px-3 py-1.5 rounded-lg bg-white border border-indigo-300 hover:bg-indigo-100 text-indigo-800 text-xs font-semibold shrink-0 flex items-center gap-1.5">
+              <i data-lucide="code-2" class="w-3.5 h-3.5"></i> Lấy code Apps Script &amp; Hướng dẫn
+            </button>
+          </div>
+          <div class="flex flex-col md:flex-row gap-2">
+            <input id="cloud-sync-url" type="url" placeholder="Dán URL Google Apps Script Web App (https://script.google.com/macros/s/.../exec)" class="flex-1 px-3.5 py-2 rounded-xl border border-indigo-200 bg-white text-xs sm:text-sm focus:ring-2 focus:ring-indigo-500" />
+            <div class="flex flex-wrap gap-2 shrink-0">
+              <button id="btn-save-cloud-url" type="button" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">Lưu URL</button>
+              <button id="btn-sync-from-cloud" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center gap-1.5">
+                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Tải kết quả từ Sheet
+              </button>
+              <button id="btn-copy-student-link" type="button" class="px-3.5 py-2 rounded-xl bg-white border border-indigo-300 hover:bg-indigo-100 text-indigo-800 text-xs font-semibold flex items-center gap-1.5">
+                <i data-lucide="share-2" class="w-3.5 h-3.5"></i> Copy link cho HS
+              </button>
+            </div>
           </div>
         </div>
 
@@ -496,8 +535,116 @@
     const STORAGE_KEYS = {
       RESULTS: 'bio12_kntt_results_v1',
       CUSTOM_EXAMS: 'bio12_kntt_custom_exams_v1',
-      TEACHER_PWD: 'bio12_kntt_teacher_pwd_v1'
+      TEACHER_PWD: 'bio12_kntt_teacher_pwd_v1',
+      CLOUD_URL: 'bio12_kntt_cloud_url_v1'
     };
+
+    function getCloudUrl() {
+      return safeGetStorage(STORAGE_KEYS.CLOUD_URL, '');
+    }
+
+    // Check URL parameter ?sync=... so shared student links auto-configure Cloud sync
+    (function initSyncFromUrl() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const syncParam = params.get('sync');
+        if (syncParam && syncParam.startsWith('https://')) {
+          safeSetStorage(STORAGE_KEYS.CLOUD_URL, syncParam);
+        }
+      } catch (e) {}
+    })();
+
+    function copyTextToClipboard(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        return navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
+      }
+      return fallbackCopy(text);
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      ta.remove();
+      return Promise.resolve();
+    }
+
+    function encodeResultToken(rec) {
+      const compact = {
+        id: rec.id,
+        n: rec.studentName,
+        c: rec.studentClass,
+        ei: rec.examId,
+        et: rec.examTitle,
+        tq: rec.totalQuestions,
+        tc: rec.totalCorrect,
+        s: rec.score,
+        bd: rec.breakdown,
+        d: rec.durationSec,
+        t: rec.submittedAt
+      };
+      const json = JSON.stringify(compact);
+      const bytes = new TextEncoder().encode(json);
+      let bin = '';
+      bytes.forEach(b => bin += String.fromCharCode(b));
+      return 'BIO12:' + btoa(bin);
+    }
+
+    function decodeResultToken(token) {
+      const clean = token.trim();
+      if (!clean.startsWith('BIO12:')) throw new Error('Mã kết quả phải bắt đầu bằng BIO12:');
+      const bin = atob(clean.slice(6));
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      const compact = JSON.parse(new TextDecoder().decode(bytes));
+      return {
+        id: compact.id,
+        studentName: compact.n,
+        studentClass: compact.c,
+        examId: compact.ei || 'custom',
+        examTitle: compact.et,
+        totalQuestions: compact.tq,
+        totalCorrect: compact.tc,
+        score: Number(compact.s),
+        breakdown: compact.bd || {},
+        durationSec: compact.d || 0,
+        submittedAt: compact.t || new Date().toISOString(),
+        details: []
+      };
+    }
+
+    async function pushResultToCloud(record) {
+      const url = getCloudUrl();
+      if (!url || !url.startsWith('https://')) return { ok: false, reason: 'no_url' };
+      try {
+        const payload = {
+          id: record.id,
+          studentName: record.studentName,
+          studentClass: record.studentClass,
+          examId: record.examId,
+          examTitle: record.examTitle,
+          totalQuestions: record.totalQuestions,
+          totalCorrect: record.totalCorrect,
+          score: record.score,
+          breakdown: record.breakdown,
+          durationSec: record.durationSec,
+          submittedAt: record.submittedAt
+        };
+        await fetch(url, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        return { ok: true };
+      } catch (e) {
+        return { ok: false, reason: e.message };
+      }
+    }
 
     function safeGetStorage(key, fallback) {
       try {
@@ -947,7 +1094,29 @@
       document.getElementById('student-quiz').classList.add('hidden');
       document.getElementById('student-result').classList.remove('hidden');
       renderStudentResult(record);
-      showToast('Đã nộp bài và lưu kết quả thành công!', 'success');
+      showToast('Đã nộp bài và lưu kết quả trên máy!', 'success');
+
+      const badge = document.getElementById('res-cloud-badge');
+      if (getCloudUrl()) {
+        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200';
+        badge.innerHTML = '<i data-lucide="loader-2" class="w-3.5 h-3.5 animate-spin"></i> Đang đồng bộ lên Google Sheet GV...';
+        refreshIcons();
+        pushResultToCloud(record).then(res => {
+          if (res.ok) {
+            badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200';
+            badge.innerHTML = '<i data-lucide="cloud-check" class="w-3.5 h-3.5"></i> Đã gửi lên Google Sheet của GV';
+            showToast('Đã đồng bộ kết quả lên Google Sheet của Giáo viên!', 'success');
+          } else {
+            badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200';
+            badge.innerHTML = '<i data-lucide="alert-circle" class="w-3.5 h-3.5"></i> Gửi Cloud thất bại – hãy Copy mã gửi GV';
+          }
+          refreshIcons();
+        });
+      } else {
+        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 border border-slate-200';
+        badge.innerHTML = '<i data-lucide="cloud-off" class="w-3.5 h-3.5"></i> Lưu cục bộ • Hãy bấm "Copy mã kết quả gửi GV" nếu làm trên máy khác';
+        refreshIcons();
+      }
     }
 
     function renderStudentResult(rec) {
@@ -1032,6 +1201,14 @@
     document.getElementById('btn-back-topics').addEventListener('click', () => {
       document.getElementById('student-result').classList.add('hidden');
       document.getElementById('student-setup').classList.remove('hidden');
+    });
+
+    document.getElementById('btn-copy-result-code').addEventListener('click', () => {
+      if (!state.lastSubmission) return;
+      const token = encodeResultToken(state.lastSubmission);
+      copyTextToClipboard(token).then(() => {
+        showToast('Đã copy mã kết quả! Học sinh hãy dán gửi qua Zalo/Messenger cho Giáo viên.', 'success');
+      });
     });
 
     document.getElementById('btn-retry-quiz').addEventListener('click', () => {
@@ -1483,6 +1660,7 @@
       document.getElementById('teacher-gate').classList.toggle('hidden', state.teacherUnlocked);
       document.getElementById('teacher-dashboard').classList.toggle('hidden', !state.teacherUnlocked);
       if (state.teacherUnlocked) {
+        document.getElementById('cloud-sync-url').value = getCloudUrl();
         populateTeacherFilters();
         renderTeacherDashboard();
       }
@@ -1744,6 +1922,163 @@
       };
       reader.readAsText(file);
       e.target.value = '';
+    });
+
+    document.getElementById('btn-save-cloud-url').addEventListener('click', () => {
+      const val = document.getElementById('cloud-sync-url').value.trim();
+      if (val && !val.startsWith('https://')) {
+        showToast('URL phải bắt đầu bằng https://', 'warning');
+        return;
+      }
+      safeSetStorage(STORAGE_KEYS.CLOUD_URL, val);
+      showToast(val ? 'Đã lưu URL đồng bộ Google Sheets!' : 'Đã xoá URL đồng bộ Cloud.', 'success');
+    });
+
+    document.getElementById('btn-sync-from-cloud').addEventListener('click', async () => {
+      const url = document.getElementById('cloud-sync-url').value.trim() || getCloudUrl();
+      if (!url) {
+        showToast('Vui lòng dán URL Google Apps Script Web App trước!', 'warning');
+        return;
+      }
+      const btn = document.getElementById('btn-sync-from-cloud');
+      btn.disabled = true;
+      try {
+        const resp = await fetch(url);
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        const data = await resp.json();
+        const rows = Array.isArray(data) ? data : (Array.isArray(data.results) ? data.results : []);
+        const existingIds = new Set(state.results.map(r => r.id));
+        let added = 0;
+        rows.forEach(r => {
+          if (r && r.id && !existingIds.has(r.id)) {
+            state.results.unshift(r);
+            existingIds.add(r.id);
+            added++;
+          }
+        });
+        safeSetStorage(STORAGE_KEYS.RESULTS, state.results);
+        populateTeacherFilters();
+        renderTeacherDashboard();
+        showToast(`Đồng bộ thành công! Đã tải thêm ${added} kết quả mới từ Google Sheet.`, 'success');
+      } catch (err) {
+        showToast(`Không tải được dữ liệu từ Google Sheet (${err.message}). Kiểm tra lại quyền truy cập "Anyone" của Web App.`, 'error');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    document.getElementById('btn-copy-student-link').addEventListener('click', () => {
+      const url = document.getElementById('cloud-sync-url').value.trim() || getCloudUrl();
+      if (!url) {
+        showToast('Hãy nhập và lưu URL Google Apps Script trước khi tạo link chia sẻ!', 'warning');
+        return;
+      }
+      const base = window.location.href.split('?')[0].split('#')[0];
+      const shareLink = `${base}?sync=${encodeURIComponent(url)}`;
+      copyTextToClipboard(shareLink).then(() => {
+        showToast('Đã copy link kèm cấu hình đồng bộ cho học sinh!', 'success');
+      });
+    });
+
+    document.getElementById('btn-apps-script-guide').addEventListener('click', () => {
+      const scriptCode = `function doPost(e) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
+  var data = JSON.parse(e.postData.contents);
+  if (sheet.getLastRow() === 0) {
+    sheet.appendRow(["ID", "HoTen", "Lop", "DeThi", "Dung", "TongCau", "Diem", "ChiTietMucDo", "ThoiGianGiay", "NgayNop"]);
+  }
+  sheet.appendRow([
+    data.id, data.studentName, data.studentClass, data.examTitle,
+    data.totalCorrect, data.totalQuestions, data.score,
+    JSON.stringify(data.breakdown || {}), data.durationSec, data.submittedAt
+  ]);
+  return ContentService.createTextOutput(JSON.stringify({status: "ok"})).setMimeType(ContentService.MimeType.JSON);
+}
+
+function doGet(e) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
+  var values = sheet.getDataRange().getValues();
+  var results = [];
+  for (var i = 1; i < values.length; i++) {
+    var r = values[i];
+    if (!r[0]) continue;
+    var bd = {};
+    try { bd = JSON.parse(r[7] || "{}"); } catch(err) {}
+    results.push({
+      id: r[0], studentName: r[1], studentClass: r[2], examTitle: r[3],
+      totalCorrect: Number(r[4]), totalQuestions: Number(r[5]), score: Number(r[6]),
+      breakdown: bd, durationSec: Number(r[8]), submittedAt: r[9], details: []
+    });
+  }
+  return ContentService.createTextOutput(JSON.stringify({results: results})).setMimeType(ContentService.MimeType.JSON);
+}`;
+      openModal(
+        'Hướng dẫn đồng bộ Google Sheets (3 bước miễn phí)',
+        `
+          <ol class="list-decimal pl-5 space-y-1.5 text-xs text-slate-700">
+            <li>Tạo một <b>Google Sheet</b> mới → vào menu <b>Tiện ích mở rộng (Extensions) → Apps Script</b>.</li>
+            <li>Xoá code cũ, dán đoạn mã dưới đây vào và bấm <b>Lưu</b>.</li>
+            <li>Bấm <b>Triển khai (Deploy) → Tùy chọn triển khai mới → Ứng dụng web (Web app)</b>, chọn Quyền truy cập: <b>Bất kì ai (Anyone)</b> → Copy URL <code>https://script.google.com/macros/s/.../exec</code> dán vào ô Cấu hình của app.</li>
+          </ol>
+          <pre id="apps-script-code-box" class="bg-slate-900 text-emerald-300 p-3 rounded-xl text-[11px] overflow-x-auto max-h-52">${escapeHtml(scriptCode)}</pre>
+        `,
+        [
+          {
+            label: 'Copy code Apps Script',
+            cls: 'px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold',
+            close: false,
+            onClick: () => {
+              copyTextToClipboard(scriptCode).then(() => showToast('Đã copy code Google Apps Script!', 'success'));
+            }
+          },
+          { label: 'Đóng', cls: 'px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-xs font-semibold' }
+        ]
+      );
+    });
+
+    document.getElementById('btn-import-student-code').addEventListener('click', () => {
+      openModal(
+        'Nhập mã kết quả học sinh gửi về',
+        `
+          <p class="text-xs text-slate-600">Dán một hoặc nhiều mã kết quả (mỗi mã một dòng, bắt đầu bằng <code>BIO12:...</code>) mà học sinh gửi qua Zalo/Messenger:</p>
+          <textarea id="paste-student-codes" rows="5" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono" placeholder="BIO12:eyJpZCI6..."></textarea>
+        `,
+        [
+          { label: 'Huỷ', cls: 'px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-xs font-semibold' },
+          {
+            label: 'Nhập kết quả',
+            cls: 'px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold',
+            close: false,
+            onClick: () => {
+              const raw = document.getElementById('paste-student-codes').value.trim();
+              if (!raw) {
+                showToast('Vui lòng dán ít nhất 1 mã kết quả!', 'warning');
+                return;
+              }
+              const lines = raw.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+              const existingIds = new Set(state.results.map(r => r.id));
+              let added = 0, failed = 0;
+              lines.forEach(line => {
+                try {
+                  const rec = decodeResultToken(line);
+                  if (rec && rec.id && !existingIds.has(rec.id)) {
+                    state.results.unshift(rec);
+                    existingIds.add(rec.id);
+                    added++;
+                  }
+                } catch (e) {
+                  failed++;
+                }
+              });
+              safeSetStorage(STORAGE_KEYS.RESULTS, state.results);
+              populateTeacherFilters();
+              renderTeacherDashboard();
+              closeModal();
+              showToast(`Đã nhập ${added} kết quả mới${failed ? ` (${failed} mã lỗi/trùng)` : ''}!`, added > 0 ? 'success' : 'warning');
+            }
+          }
+        ]
+      );
     });
 
     // ==================== INIT ====================
