@@ -462,6 +462,9 @@
               <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> Chế độ Giáo viên đã mở khoá
             </span>
             <h2 class="text-xl font-bold text-slate-900">Quản lí &amp; Thống kê kết quả làm bài của học sinh</h2>
+            <div id="fb-status-pill" class="mt-2 inline-flex flex-wrap items-center gap-2 text-xs font-medium text-slate-500">
+              <span>Đang kiểm tra kết nối máy chủ Firebase...</span>
+            </div>
           </div>
           <div class="flex flex-wrap gap-2">
             <button id="btn-export-csv" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5">
@@ -575,29 +578,75 @@
       'https://biology-pro-83712-default-rtdb.europe-west1.firebasedatabase.app'
     ];
     let resolvedFirebaseBase = null;
+    let lastFbStatus = { state: 'checking', msg: 'Đang kiểm tra kết nối Firebase...' };
 
-    async function getFirebaseBase() {
-      if (resolvedFirebaseBase) return resolvedFirebaseBase;
-      const cached = safeGetStorage(STORAGE_KEYS.FB_BASE, null);
-      if (cached) {
-        try {
-          const r = await fetch(`${cached}/ping.json`);
-          if (r.ok) {
-            resolvedFirebaseBase = cached;
-            return cached;
-          }
-        } catch (e) {}
+    function updateFbStatusUI() {
+      const pill = document.getElementById('fb-status-pill');
+      if (!pill) return;
+      if (lastFbStatus.state === 'ok') {
+        pill.innerHTML = `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200"><span class="w-2 h-2 rounded-full bg-emerald-500"></span> Đã kết nối máy chủ đồng bộ tự động</span>`;
+      } else if (lastFbStatus.state === '401') {
+        pill.innerHTML = `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200"><span class="w-2 h-2 rounded-full bg-rose-500"></span> Firebase đang khoá quyền đọc/ghi (Lỗi 401)</span>
+          <button id="btn-fix-fb-rules" type="button" class="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold">Xem cách mở trong 10 giây</button>`;
+        const fixBtn = document.getElementById('btn-fix-fb-rules');
+        if (fixBtn) fixBtn.addEventListener('click', showFbRulesModal);
+      } else if (lastFbStatus.state === 'err') {
+        pill.innerHTML = `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200"><span class="w-2 h-2 rounded-full bg-amber-500"></span> ${escapeHtml(lastFbStatus.msg)}</span>`;
       }
-      for (const base of FIREBASE_CANDIDATES) {
+    }
+
+    function showFbRulesModal() {
+      const rulesJson = `{
+  "rules": {
+    ".read": true,
+    ".write": true
+  }
+}`;
+      openModal(
+        'Mở quyền đọc/ghi cho Firebase (10 giây)',
+        `<p class="text-xs text-slate-600">Database <b>biology-pro-83712-default-rtdb</b> của bạn đang bị chặn quyền (401 Permission Denied). Hãy mở tab <b>Rules</b> trong Firebase Realtime Database và dán 6 dòng sau rồi bấm <b>Publish</b>:</p>
+         <pre class="bg-slate-900 text-emerald-300 p-3 rounded-xl text-xs overflow-x-auto">${escapeHtml(rulesJson)}</pre>
+         <p class="text-xs text-slate-500">Sau khi bấm <b>Publish</b> trên Firebase, mọi thiết bị sẽ tự động đồng bộ ngay lập tức.</p>`,
+        [
+          {
+            label: 'Copy Rules',
+            cls: 'px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold',
+            close: false,
+            onClick: () => copyTextToClipboard(rulesJson).then(() => showToast('Đã copy đoạn Rules!', 'success'))
+          },
+          { label: 'Đóng', cls: 'px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-xs font-semibold' }
+        ]
+      );
+    }
+
+    async function getFirebaseBase(forceRecheck = false) {
+      if (resolvedFirebaseBase && !forceRecheck) return resolvedFirebaseBase;
+      const cached = safeGetStorage(STORAGE_KEYS.FB_BASE, null);
+      const list = cached ? [cached, ...FIREBASE_CANDIDATES.filter(x => x !== cached)] : FIREBASE_CANDIDATES;
+
+      let found401 = false;
+      for (const base of list) {
         try {
           const r = await fetch(`${base}/ping.json`);
           if (r.ok) {
             resolvedFirebaseBase = base;
             safeSetStorage(STORAGE_KEYS.FB_BASE, base);
+            lastFbStatus = { state: 'ok', msg: 'Đã kết nối' };
+            updateFbStatusUI();
             return base;
+          }
+          if (r.status === 401 || r.status === 403) {
+            found401 = true;
           }
         } catch (e) {}
       }
+
+      if (found401) {
+        lastFbStatus = { state: '401', msg: 'Firebase đang khoá quyền đọc/ghi (401)' };
+      } else {
+        lastFbStatus = { state: 'err', msg: 'Không thể kết nối tới Firebase (kiểm tra mạng hoặc Realtime Database)' };
+      }
+      updateFbStatusUI();
       return null;
     }
 
@@ -642,6 +691,7 @@
     }
 
     async function syncResultsFromFirebase() {
+      await getFirebaseBase(!resolvedFirebaseBase);
       const remote = await fbGetAll('results');
       if (!Array.isArray(remote)) return false;
       const map = new Map();
@@ -2233,6 +2283,7 @@
       document.getElementById('teacher-gate').classList.toggle('hidden', state.teacherUnlocked);
       document.getElementById('teacher-dashboard').classList.toggle('hidden', !state.teacherUnlocked);
       if (state.teacherUnlocked) {
+        updateFbStatusUI();
         state.results = safeGetStorage(STORAGE_KEYS.RESULTS, []);
         populateTeacherFilters();
         renderTeacherDashboard();
