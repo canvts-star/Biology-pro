@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ôn Thi TNTHPT Sinh Học 12 – Kết Nối Tri Thức</title>
+  <title>Ôn thi TNTHPT môn Sinh học (2026-2027)</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
@@ -47,7 +47,7 @@
           <i data-lucide="dna" class="w-5 h-5"></i>
         </div>
         <div class="min-w-0">
-          <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">Sinh Học 12 • Ôn Thi TNTHPT</h1>
+          <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">Ôn thi TNTHPT môn Sinh học (2026-2027)</h1>
           <p class="text-xs text-slate-500 hidden sm:block truncate">Kết nối tri thức với cuộc sống • Phát triển bởi <span id="header-author-name" class="font-semibold text-emerald-700">Thầy Trương Trung Can – Trường THPT Võ Thị Sáu – Phường Châu Đốc – Tỉnh An Giang</span></p>
         </div>
       </div>
@@ -582,8 +582,29 @@
             </div>
           </div>
 
-          <div class="flex flex-wrap items-center justify-between gap-3">
-            <button id="btn-create-online-test" type="button" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-1">
+            <div>
+              <label for="ot-start-time" class="block text-xs font-semibold text-slate-600 mb-1">Thời gian bắt đầu (tuỳ chọn)</label>
+              <input id="ot-start-time" type="datetime-local" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm bg-white" />
+            </div>
+            <div>
+              <label for="ot-end-time" class="block text-xs font-semibold text-slate-600 mb-1">Thời gian kết thúc (tuỳ chọn)</label>
+              <input id="ot-end-time" type="datetime-local" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm bg-white" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Hoặc Upload file đề (.docx / .html tô đỏ đáp án đúng)</label>
+              <div class="flex flex-wrap items-center gap-2">
+                <label for="ot-file-upload" class="px-3.5 py-2 rounded-xl border border-indigo-300 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 text-xs font-semibold cursor-pointer flex items-center gap-1.5">
+                  <i data-lucide="file-up" class="w-4 h-4"></i> Chọn file đề (.docx tô đỏ)
+                  <input id="ot-file-upload" type="file" accept=".docx,.html,.htm,.txt" class="hidden" />
+                </label>
+                <span id="ot-upload-status" class="text-xs text-slate-500">Chưa chọn file (đang lấy theo Nguồn câu hỏi ở trên)</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+            <button id="btn-create-online-test" type="button" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition shadow-xs">
               <i data-lucide="send" class="w-4 h-4"></i> Phát hành bài kiểm tra Online
             </button>
           </div>
@@ -658,7 +679,7 @@
   </main>
 
   <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-500 px-4">
-    <div>Ứng dụng Ôn thi TNTHPT Sinh học 12 – Kết nối tri thức với cuộc sống</div>
+    <div>Ôn thi TNTHPT môn Sinh học (2026-2027) – Kết nối tri thức với cuộc sống</div>
     <div class="mt-1 font-medium text-slate-600">Phát triển bởi: <span id="footer-author-name" class="text-emerald-700 font-semibold">Thầy Trương Trung Can – Trường THPT Võ Thị Sáu – Phường Châu Đốc – Tỉnh An Giang</span></div>
   </footer>
 
@@ -3338,6 +3359,45 @@
     renderTheoryView();
 
     // ==================== ONLINE TESTS (PASSWORD PROTECTED) ====================
+    let otUploadedQuestions = null;
+
+    document.getElementById('ot-file-upload').addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      const statusEl = document.getElementById('ot-upload-status');
+      if (!file) return;
+      statusEl.className = 'text-xs text-indigo-700 font-medium';
+      statusEl.textContent = `Đang đọc "${file.name}" và nhận diện đáp án tô đỏ...`;
+      try {
+        const lower = file.name.toLowerCase();
+        let qs = [];
+        if (lower.endsWith('.docx')) qs = await parseDocxWithRedAnswers(file, 'Hiểu');
+        else if (lower.endsWith('.html') || lower.endsWith('.htm')) qs = await parseHtmlWithRedAnswers(file, 'Hiểu');
+        else qs = await parseTxtQuestions(file, 'Hiểu');
+        if (qs.length === 0) throw new Error('Không nhận diện được câu hỏi "Câu 1... A. B. C. D."');
+        otUploadedQuestions = qs;
+        const redCnt = qs.filter(q => q.redDetected).length;
+        if (!document.getElementById('ot-title').value.trim()) {
+          document.getElementById('ot-title').value = file.name.replace(/\.[^.]+$/, '');
+        }
+        statusEl.className = 'text-xs text-emerald-700 font-semibold';
+        statusEl.textContent = `✓ Đã nạp ${qs.length} câu (${redCnt}/${qs.length} câu tô đỏ) từ "${file.name}"`;
+        showToast(`Đã nhận diện ${qs.length} câu từ file "${file.name}"!`, 'success');
+      } catch (err) {
+        otUploadedQuestions = null;
+        statusEl.className = 'text-xs text-rose-600 font-medium';
+        statusEl.textContent = 'Lỗi đọc file: ' + err.message;
+        showToast('Không thể đọc file: ' + err.message, 'error');
+      }
+      e.target.value = '';
+    });
+
+    function formatDtShort(isoOrLocal) {
+      if (!isoOrLocal) return '';
+      const d = new Date(isoOrLocal);
+      if (isNaN(d.getTime())) return '';
+      return `${d.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })} ${d.toLocaleDateString('vi-VN')}`;
+    }
+
     function initOnlineTestSources() {
       const sel = document.getElementById('ot-source');
       if (!sel) return;
@@ -3371,6 +3431,7 @@
           <div class="min-w-0">
             <div class="text-sm font-bold text-slate-900 truncate">${escapeHtml(ot.title)}</div>
             <div class="text-xs text-slate-500 mt-0.5">${ot.questions.length} câu • ${ot.durationMin} phút • Mật khẩu: <b class="text-indigo-700">${escapeHtml(ot.password)}</b></div>
+            ${(ot.startTime || ot.endTime) ? `<div class="text-[11px] text-slate-500 mt-0.5">🕒 ${ot.startTime ? 'Từ ' + formatDtShort(ot.startTime) : ''}${ot.startTime && ot.endTime ? ' → ' : ''}${ot.endTime ? 'Đến ' + formatDtShort(ot.endTime) : ''}</div>` : ''}
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
             <button data-ot-toggle="${ot.id}" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold ${ot.active ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600'}">${ot.active ? 'Đang mở' : 'Đã khoá'}</button>
@@ -3411,14 +3472,22 @@
       const count = Number(document.getElementById('ot-count').value);
       const durationMin = Number(document.getElementById('ot-duration').value);
       const password = document.getElementById('ot-password').value.trim();
+      const startTime = document.getElementById('ot-start-time').value || '';
+      const endTime = document.getElementById('ot-end-time').value || '';
 
       if (!title || !password) {
         showToast('Vui lòng nhập Tên bài kiểm tra và Mật khẩu vào thi!', 'warning');
         return;
       }
+      if (startTime && endTime && new Date(endTime) <= new Date(startTime)) {
+        showToast('Thời gian kết thúc phải sau thời gian bắt đầu!', 'warning');
+        return;
+      }
 
       let pool = [];
-      if (src === 'all') {
+      if (otUploadedQuestions && otUploadedQuestions.length > 0) {
+        pool = otUploadedQuestions.map(q => ({ ...q, options: [...q.options] }));
+      } else if (src === 'all') {
         pool = shuffleArray(BASE_QUESTIONS).slice(0, count);
       } else if (src.startsWith('topic_')) {
         const tid = Number(src.replace('topic_', ''));
@@ -3439,6 +3508,8 @@
         title,
         durationMin,
         password,
+        startTime,
+        endTime,
         active: true,
         createdAt: new Date().toISOString(),
         questions: pool.map(shuffleQuestionOptions)
@@ -3452,6 +3523,11 @@
 
       document.getElementById('ot-title').value = '';
       document.getElementById('ot-password').value = '';
+      document.getElementById('ot-start-time').value = '';
+      document.getElementById('ot-end-time').value = '';
+      otUploadedQuestions = null;
+      document.getElementById('ot-upload-status').className = 'text-xs text-slate-500';
+      document.getElementById('ot-upload-status').textContent = 'Chưa chọn file (đang lấy theo Nguồn câu hỏi ở trên)';
       renderTeacherOnlineTests();
       renderStudentOnlineTests();
     });
@@ -3465,19 +3541,31 @@
         listEl.innerHTML = '<div class="col-span-full text-xs text-slate-400 text-center py-3 border border-dashed border-indigo-200 rounded-xl">Hiện chưa có bài kiểm tra Online nào đang mở.</div>';
         return;
       }
+      const nowMs = Date.now();
       activeTests.forEach(ot => {
+        const startMs = ot.startTime ? new Date(ot.startTime).getTime() : 0;
+        const endMs = ot.endTime ? new Date(ot.endTime).getTime() : 0;
+        const notStarted = startMs && nowMs < startMs;
+        const expired = endMs && nowMs > endMs;
+        const canEnter = !notStarted && !expired;
+
+        let statusBadge = '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">Đang mở thi</span>';
+        if (notStarted) statusBadge = '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">Chưa đến giờ mở</span>';
+        else if (expired) statusBadge = '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800">Đã hết giờ thi</span>';
+
         const card = document.createElement('div');
         card.className = 'p-4 rounded-xl border border-indigo-200 bg-white flex items-center justify-between gap-3';
         card.innerHTML = `
           <div class="min-w-0">
-            <div class="flex items-center gap-1.5 mb-1">
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-100 text-indigo-800">Kiểm tra Online</span>
+            <div class="flex flex-wrap items-center gap-1.5 mb-1">
+              ${statusBadge}
               <span class="text-xs text-slate-500">${ot.questions.length} câu • ${ot.durationMin} phút</span>
             </div>
             <div class="text-sm font-bold text-slate-900 truncate">${escapeHtml(ot.title)}</div>
+            ${(ot.startTime || ot.endTime) ? `<div class="text-[11px] text-slate-500 mt-0.5">🕒 ${ot.startTime ? 'Mở: ' + formatDtShort(ot.startTime) : ''}${ot.startTime && ot.endTime ? ' • ' : ''}${ot.endTime ? 'Đóng: ' + formatDtShort(ot.endTime) : ''}</div>` : ''}
           </div>
-          <button data-enter-ot="${ot.id}" type="button" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shrink-0 flex items-center gap-1">
-            <i data-lucide="lock" class="w-3.5 h-3.5"></i> Vào thi
+          <button data-enter-ot="${ot.id}" type="button" ${canEnter ? '' : 'disabled'} class="px-3.5 py-2 rounded-xl text-xs font-bold shrink-0 flex items-center gap-1 ${canEnter ? 'bg-indigo-600 hover:bg-indigo-700 text-white' : 'bg-slate-200 text-slate-500 cursor-not-allowed'}">
+            <i data-lucide="lock" class="w-3.5 h-3.5"></i> ${canEnter ? 'Vào thi' : (notStarted ? 'Chưa mở' : 'Đã đóng')}
           </button>
         `;
         listEl.appendChild(card);
@@ -3526,8 +3614,22 @@
                   }
                   document.getElementById('stu-name').value = n;
                   document.getElementById('stu-class').value = c;
+                  const nowCheck = Date.now();
+                  if (ot.startTime && nowCheck < new Date(ot.startTime).getTime()) {
+                    showToast('Chưa đến thời gian bắt đầu kiểm tra!', 'warning');
+                    return;
+                  }
+                  if (ot.endTime && nowCheck >= new Date(ot.endTime).getTime()) {
+                    showToast('Đã hết thời gian làm bài kiểm tra!', 'error');
+                    return;
+                  }
+                  let effMin = ot.durationMin;
+                  if (ot.endTime) {
+                    const remMin = Math.max(1, Math.floor((new Date(ot.endTime).getTime() - nowCheck) / 60000));
+                    effMin = Math.min(ot.durationMin, remMin);
+                  }
                   closeModal();
-                  startQuiz(ot.id, `[Kiểm tra Online] ${ot.title}`, ot.questions, ot.durationMin);
+                  startQuiz(ot.id, `[Kiểm tra Online] ${ot.title}`, ot.questions, effMin);
                 }
               }
             ]
