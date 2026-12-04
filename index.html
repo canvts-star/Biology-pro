@@ -566,7 +566,102 @@
       RESULTS: 'bio12_kntt_results_v1',
       CUSTOM_EXAMS: 'bio12_kntt_custom_exams_v1',
       TEACHER_PWD: 'bio12_kntt_teacher_pwd_v2',
+      FB_BASE: 'bio12_kntt_fb_base_v1'
     };
+
+    const FIREBASE_CANDIDATES = [
+      'https://biology-pro-83712-default-rtdb.asia-southeast1.firebasedatabase.app',
+      'https://biology-pro-83712-default-rtdb.firebaseio.com',
+      'https://biology-pro-83712-default-rtdb.europe-west1.firebasedatabase.app'
+    ];
+    let resolvedFirebaseBase = null;
+
+    async function getFirebaseBase() {
+      if (resolvedFirebaseBase) return resolvedFirebaseBase;
+      const cached = safeGetStorage(STORAGE_KEYS.FB_BASE, null);
+      if (cached) {
+        try {
+          const r = await fetch(`${cached}/ping.json`);
+          if (r.ok) {
+            resolvedFirebaseBase = cached;
+            return cached;
+          }
+        } catch (e) {}
+      }
+      for (const base of FIREBASE_CANDIDATES) {
+        try {
+          const r = await fetch(`${base}/ping.json`);
+          if (r.ok) {
+            resolvedFirebaseBase = base;
+            safeSetStorage(STORAGE_KEYS.FB_BASE, base);
+            return base;
+          }
+        } catch (e) {}
+      }
+      return null;
+    }
+
+    async function fbPut(pathKey, data) {
+      try {
+        const base = await getFirebaseBase();
+        if (!base) return false;
+        const r = await fetch(`${base}/${pathKey}.json`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
+        });
+        return r.ok;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    async function fbDelete(pathKey) {
+      try {
+        const base = await getFirebaseBase();
+        if (!base) return false;
+        const r = await fetch(`${base}/${pathKey}.json`, { method: 'DELETE' });
+        return r.ok;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    async function fbGetAll(collection) {
+      try {
+        const base = await getFirebaseBase();
+        if (!base) return null;
+        const r = await fetch(`${base}/${collection}.json`);
+        if (!r.ok) return null;
+        const data = await r.json();
+        if (!data || typeof data !== 'object') return [];
+        return Object.values(data).filter(Boolean);
+      } catch (e) {
+        return null;
+      }
+    }
+
+    async function syncResultsFromFirebase() {
+      const remote = await fbGetAll('results');
+      if (!Array.isArray(remote)) return false;
+      const map = new Map();
+      state.results.forEach(r => { if (r && r.id) map.set(r.id, r); });
+      remote.forEach(r => { if (r && r.id) map.set(r.id, r); });
+      state.results = Array.from(map.values()).sort((a, b) => new Date(b.submittedAt) - new Date(a.submittedAt));
+      safeSetStorage(STORAGE_KEYS.RESULTS, state.results);
+      return true;
+    }
+
+    async function syncCustomExamsFromFirebase() {
+      const remote = await fbGetAll('custom_exams');
+      if (!Array.isArray(remote)) return false;
+      const map = new Map();
+      state.customExams.forEach(ex => { if (ex && ex.id) map.set(ex.id, ex); });
+      remote.forEach(ex => { if (ex && ex.id) map.set(ex.id, ex); });
+      state.customExams = Array.from(map.values());
+      safeSetStorage(STORAGE_KEYS.CUSTOM_EXAMS, state.customExams);
+      return true;
+    }
 
     function copyTextToClipboard(text) {
       if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -808,6 +903,7 @@
           const id = btn.getAttribute('data-del-custom');
           state.customExams = state.customExams.filter(x => x.id !== id);
           safeSetStorage(STORAGE_KEYS.CUSTOM_EXAMS, state.customExams);
+          fbDelete(`custom_exams/${id}`);
           renderCustomExamsForStudent();
           showToast('Đã xoá đề tuỳ chỉnh.', 'info');
         });
@@ -1156,6 +1252,15 @@
       document.getElementById('student-result').classList.remove('hidden');
       renderStudentResult(record);
       showToast('Đã nộp bài và lưu kết quả trên máy!', 'success');
+      fbPut(`results/${record.id}`, record).then(ok => {
+        if (ok) {
+          const b = document.getElementById('res-saved-badge');
+          if (b) {
+            b.innerHTML = '<i data-lucide="cloud-check" class="w-3.5 h-3.5"></i> Hệ thống đã tự động ghi nhận &amp; lưu lên máy chủ giáo viên';
+            refreshIcons();
+          }
+        }
+      });
 
 
     }
@@ -1997,6 +2102,7 @@
       if (!state.customExams.some(x => x.id === exam.id)) {
         state.customExams.unshift(exam);
         safeSetStorage(STORAGE_KEYS.CUSTOM_EXAMS, state.customExams);
+        fbPut(`custom_exams/${exam.id}`, exam);
         renderCustomExamsForStudent();
       }
     }
@@ -2130,6 +2236,12 @@
         state.results = safeGetStorage(STORAGE_KEYS.RESULTS, []);
         populateTeacherFilters();
         renderTeacherDashboard();
+        syncResultsFromFirebase().then(ok => {
+          if (ok && state.teacherUnlocked) {
+            populateTeacherFilters();
+            renderTeacherDashboard();
+          }
+        });
       }
       refreshIcons();
     }
@@ -2321,6 +2433,7 @@
           const id = btn.getAttribute('data-del-res');
           state.results = state.results.filter(x => x.id !== id);
           safeSetStorage(STORAGE_KEYS.RESULTS, state.results);
+          fbDelete(`results/${id}`);
           renderTeacherDashboard();
           showToast('Đã xoá lượt làm bài.', 'info');
         });
@@ -2591,6 +2704,21 @@
     renderCustomExamsForStudent();
     initGeneratorControls();
     switchTab('student');
+
+    // Tự động đồng bộ ngầm đề mới & kết quả từ Firebase ngay khi mở ứng dụng
+    syncCustomExamsFromFirebase().then(ok => {
+      if (ok) renderCustomExamsForStudent();
+    });
+    setInterval(() => {
+      if (state.activeTab === 'teacher' && state.teacherUnlocked) {
+        syncResultsFromFirebase().then(ok => {
+          if (ok) {
+            populateTeacherFilters();
+            renderTeacherDashboard();
+          }
+        });
+      }
+    }, 6000);
   </script>
 </body>
 </html>
