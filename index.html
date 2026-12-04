@@ -8,6 +8,7 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -66,7 +67,12 @@
           <span class="hidden sm:inline">Đề 2022–2026</span>
           <span class="sm:hidden">Đề thi</span>
         </button>
-        <button id="nav-generator" type="button" class="nav-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition">
+        <button id="nav-gameshow" type="button" class="nav-btn px-2.5 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition">
+          <i data-lucide="trophy" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">Game Show</span>
+          <span class="sm:hidden">Show</span>
+        </button>
+        <button id="nav-generator" type="button" class="nav-btn px-2.5 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition">
           <i data-lucide="sparkles" class="w-4 h-4"></i>
           <span class="hidden sm:inline">Tạo đề &amp; AI</span>
           <span class="sm:hidden">Tạo đề</span>
@@ -331,6 +337,195 @@
       </div>
 
       <div id="exams-2022-2026-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- ==================== VIEW 5: CLASSROOM GAME SHOWS ==================== -->
+    <section id="view-gameshow" class="hidden space-y-6 fade-in">
+      <!-- Top Control Bar (Teacher Management) -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-4">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div>
+            <div class="flex flex-wrap items-center gap-2 mb-1.5">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200">
+                <i data-lucide="tv" class="w-3.5 h-3.5"></i> Sân Khấu Game Show Lớp Học
+              </span>
+              <span id="gs-teacher-badge" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600">
+                🔒 Chế độ Trình chiếu (GV quản lí)
+              </span>
+            </div>
+            <h2 class="text-xl font-bold text-slate-900">Ôn tập chung cả lớp – Âm thanh &amp; Hiệu ứng sống động</h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Giáo viên chọn chủ đề, quản lí đội chơi/thí sinh và tự động ghi nhận kết quả về bảng điểm Giáo viên.</p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btn-gs-mute" type="button" class="px-3.5 py-2 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-semibold">
+              🔊 Âm thanh: Bật
+            </button>
+            <button id="btn-gs-teacher-auth" type="button" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold flex items-center gap-1.5">
+              <i data-lucide="shield-check" class="w-4 h-4"></i> <span id="gs-auth-label">Mở quyền GV</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Game Mode Selector + Student Name, Class & Topic Setup -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 pt-3 border-t border-slate-100">
+          <div>
+            <label for="gs-student-input" class="block text-xs font-semibold text-slate-600 mb-1">Họ tên học sinh / Đội *</label>
+            <input id="gs-student-input" type="text" placeholder="VD: Nguyễn Minh Anh" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+          </div>
+          <div>
+            <label for="gs-class-input" class="block text-xs font-semibold text-slate-600 mb-1">Lớp *</label>
+            <input id="gs-class-input" type="text" value="12A1" placeholder="VD: 12A1" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+          </div>
+          <div>
+            <label for="gs-topic" class="block text-xs font-semibold text-slate-600 mb-1">Chủ đề câu hỏi</label>
+            <select id="gs-topic" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white"></select>
+          </div>
+          <div class="sm:col-span-2 lg:col-span-3 flex flex-wrap items-end gap-2">
+            <button id="btn-select-wheel" type="button" class="flex-1 min-w-[120px] py-2.5 px-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-white text-xs font-bold shadow-xs hover:opacity-95 transition">
+              🎡 Chiếc Nón Kỳ Diệu
+            </button>
+            <button id="btn-select-millionaire" type="button" class="flex-1 min-w-[120px] py-2.5 px-2.5 rounded-xl bg-gradient-to-r from-indigo-700 to-blue-700 text-white text-xs font-bold shadow-xs hover:opacity-95 transition">
+              💎 Ai Là Triệu Phú
+            </button>
+            <button id="btn-select-goldenbell" type="button" class="flex-1 min-w-[120px] py-2.5 px-2.5 rounded-xl bg-gradient-to-r from-rose-600 to-amber-500 text-white text-xs font-bold shadow-xs hover:opacity-95 transition">
+              🔔 Rung Chuông Vàng
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- GAME SHOW 1: CHIẾC NÓN KỲ DIỆU -->
+      <div id="gs-stage-wheel" class="bg-gradient-to-br from-amber-50 via-white to-orange-50 rounded-2xl border-2 border-amber-200 p-5 sm:p-6 shadow-sm space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="text-lg font-extrabold text-amber-950">🎡 CHIẾC NÓN KỲ DIỆU SINH HỌC</h3>
+            <p class="text-xs text-amber-800">Mỗi đội lần lượt quay nón và trả lời câu hỏi để tích luỹ điểm thưởng!</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button id="btn-wheel-save-all" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs">
+              💾 Lưu kết quả cả lớp về GV
+            </button>
+            <button id="btn-wheel-reset" type="button" class="px-3 py-2 rounded-xl border border-amber-300 bg-white hover:bg-amber-100 text-amber-900 text-xs font-semibold">
+              Làm mới ván
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- Left: Spinning Wheel -->
+          <div class="lg:col-span-5 flex flex-col items-center space-y-4">
+            <div class="relative flex items-center justify-center">
+              <!-- Pointer -->
+              <div class="absolute -top-3 z-20 w-0 h-0 border-l-[14px] border-l-transparent border-r-[14px] border-r-transparent border-t-[24px] border-t-rose-600 drop-shadow"></div>
+              <canvas id="wheel-canvas" width="340" height="340" class="max-w-full h-auto rounded-full shadow-xl border-4 border-amber-400 bg-white"></canvas>
+            </div>
+            <div id="wheel-turn-banner" class="px-4 py-2 rounded-xl bg-amber-100 border border-amber-300 text-amber-950 text-sm font-bold text-center">
+              Lượt quay: Tổ 1
+            </div>
+            <button id="btn-spin-wheel" type="button" class="w-full max-w-xs py-3 rounded-2xl bg-gradient-to-r from-rose-500 to-amber-500 hover:from-rose-600 hover:to-amber-600 text-white text-base font-extrabold shadow-lg transition transform active:scale-95">
+              QUAY NÓN NGAY!
+            </button>
+          </div>
+
+          <!-- Right: Teams Management + Active Question Stage -->
+          <div class="lg:col-span-7 space-y-4">
+            <!-- Teams Board -->
+            <div class="bg-white rounded-2xl border border-amber-200 p-4 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h4 class="text-sm font-bold text-slate-900">Bảng điểm các đội / học sinh</h4>
+                <div class="flex items-center gap-1.5">
+                  <input id="wheel-new-team" type="text" placeholder="Thêm tên HS / Tổ..." class="px-2.5 py-1 rounded-lg border border-slate-300 text-xs w-36" />
+                  <button id="btn-wheel-add-team" type="button" class="px-2.5 py-1 rounded-lg bg-slate-900 text-white text-xs font-semibold">+ Thêm</button>
+                </div>
+              </div>
+              <div id="wheel-teams-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+            </div>
+
+            <!-- Question Box -->
+            <div id="wheel-question-box" class="bg-white rounded-2xl border-2 border-indigo-200 p-5 min-h-[220px] flex flex-col justify-center">
+              <div class="text-center text-sm text-slate-400">Bấm <b>QUAY NÓN NGAY!</b> để bắt đầu lượt thi của đội hiện tại.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- GAME SHOW 3: RUNG CHUÔNG VÀNG -->
+      <div id="gs-stage-goldenbell" class="hidden bg-gradient-to-br from-rose-950 via-red-900 to-amber-900 text-white rounded-2xl border-2 border-amber-400/70 p-5 sm:p-7 shadow-xl space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-amber-400/30 pb-4">
+          <div class="flex items-center gap-3">
+            <div id="gb-bell-icon" class="w-12 h-12 rounded-2xl bg-amber-400 text-rose-950 flex items-center justify-center text-2xl shadow-lg">🔔</div>
+            <div>
+              <h3 class="text-lg sm:text-xl font-extrabold text-amber-300 tracking-wide">🔔 RUNG CHUÔNG VÀNG SINH HỌC 12</h3>
+              <p class="text-xs text-amber-100/90">Trả lời liên hoàn 20 câu hỏi (15 giây/câu) – Có 1 lần Cứu trợ từ Giáo viên/Đồng đội!</p>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="gb-total-q" class="px-3 py-1.5 rounded-xl bg-rose-950 border border-amber-400/60 text-amber-100 text-xs font-semibold">
+              <option value="20" selected>20 câu (Chuẩn RCV)</option>
+              <option value="10">10 câu (Nhanh)</option>
+            </select>
+            <button id="btn-gb-start" type="button" class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-rose-950 text-xs sm:text-sm font-extrabold shadow-md transition">
+              Bắt đầu Rung Chuông
+            </button>
+          </div>
+        </div>
+
+        <!-- 20-step progress bar -->
+        <div id="gb-steps-bar" class="grid grid-cols-10 sm:grid-cols-20 gap-1"></div>
+
+        <!-- Stage Box -->
+        <div id="gb-stage-box" class="bg-rose-950/75 rounded-2xl border border-amber-400/40 p-5 sm:p-6 min-h-[260px] flex flex-col justify-center">
+          <div class="text-center space-y-2">
+            <div class="text-4xl">🔔</div>
+            <p class="text-sm text-amber-100">Nhập <b>Họ tên học sinh</b> và <b>Lớp</b> ở thanh trên rồi bấm <b>Bắt đầu Rung Chuông</b> để lên sàn thi đấu!</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- GAME SHOW 2: AI LÀ TRIỆU PHÚ -->
+      <div id="gs-stage-millionaire" class="hidden bg-gradient-to-br from-slate-950 via-indigo-950 to-blue-950 text-white rounded-2xl border-2 border-indigo-500/50 p-5 sm:p-7 shadow-xl space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-indigo-800/70 pb-4">
+          <div>
+            <h3 class="text-lg sm:text-xl font-extrabold text-amber-400 tracking-wide">💎 AI LÀ TRIỆU PHÚ SINH HỌC 12</h3>
+            <p class="text-xs text-indigo-200">Vượt qua 15 mốc câu hỏi (Biết → Hiểu → Vận dụng) để chinh phục ngôi vị Triệu Phú Tri Thức!</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="mil-player-name" type="text" value="Đại diện Lớp" placeholder="Tên thí sinh / Đội..." class="px-3 py-1.5 rounded-xl bg-slate-900 border border-indigo-500 text-white text-xs sm:text-sm" />
+            <button id="btn-mil-start" type="button" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs sm:text-sm font-extrabold transition">
+              Bắt đầu / Chơi mới
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Stage Left: Question & Lifelines -->
+          <div class="lg:col-span-8 space-y-4">
+            <!-- Lifelines -->
+            <div class="flex flex-wrap items-center justify-between gap-2 bg-indigo-900/50 p-3 rounded-xl border border-indigo-700/60">
+              <div class="flex flex-wrap gap-2">
+                <button id="btn-ll-5050" type="button" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold disabled:opacity-35 transition">50 : 50</button>
+                <button id="btn-ll-audience" type="button" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold disabled:opacity-35 transition">👥 Hỏi cả lớp</button>
+                <button id="btn-ll-hint" type="button" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold disabled:opacity-35 transition">📞 Gọi chuyên gia</button>
+              </div>
+              <button id="btn-mil-stop" type="button" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold hidden">Dừng cuộc chơi</button>
+            </div>
+
+            <div id="mil-stage-box" class="bg-slate-900/80 rounded-2xl border border-indigo-500/60 p-5 sm:p-6 min-h-[260px] flex flex-col justify-center">
+              <div class="text-center space-y-2">
+                <div class="text-3xl">🎙️</div>
+                <p class="text-sm text-indigo-200">Nhập tên thí sinh/đội ở góc trên và bấm <b>Bắt đầu / Chơi mới</b> để bước lên ghế nóng!</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Stage Right: 15 Prize Ladder -->
+          <div class="lg:col-span-4 bg-slate-900/80 rounded-2xl border border-indigo-500/50 p-4">
+            <h4 class="text-xs font-bold text-amber-400 uppercase tracking-wider mb-2 text-center">Thang Tiền Thưởng (15 Mốc)</h4>
+            <div id="mil-ladder" class="space-y-1 text-xs"></div>
+          </div>
+        </div>
+      </div>
     </section>
 
     <!-- ==================== VIEW 2: GENERATOR & AI ==================== -->
@@ -1057,7 +1252,7 @@
     // ==================== NAVIGATION ====================
     function switchTab(tab) {
       state.activeTab = tab;
-      ['theory', 'student', 'exams', 'generator', 'teacher'].forEach(t => {
+      ['theory', 'student', 'exams', 'gameshow', 'generator', 'teacher'].forEach(t => {
         document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
         const btn = document.getElementById(`nav-${t}`);
         if (t === tab) {
@@ -1074,6 +1269,7 @@
     document.getElementById('nav-theory').addEventListener('click', () => switchTab('theory'));
     document.getElementById('nav-student').addEventListener('click', () => switchTab('student'));
     document.getElementById('nav-exams').addEventListener('click', () => switchTab('exams'));
+    document.getElementById('nav-gameshow').addEventListener('click', () => switchTab('gameshow'));
     document.getElementById('nav-generator').addEventListener('click', () => switchTab('generator'));
     document.getElementById('nav-teacher').addEventListener('click', () => switchTab('teacher'));
     document.getElementById('btn-goto-gen').addEventListener('click', () => switchTab('generator'));
@@ -3799,8 +3995,803 @@
       startQuiz('hard_all', 'Thử thách 24 Câu hỏi khó (Đủ 3 dạng • 8 Chủ đề)', HARD_QUESTIONS);
     });
 
+    // ==================== CLASSROOM GAME SHOWS ====================
+    const gsAudio = {
+      muted: false,
+      ctx: null,
+      play(type) {
+        if (this.muted) return;
+        try {
+          if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+          const ctx = this.ctx;
+          if (ctx.state === 'suspended') ctx.resume();
+          const now = ctx.currentTime;
+          const tone = (freq, dur, wave = 'sine', vol = 0.12, delay = 0) => {
+            const o = ctx.createOscillator();
+            const g = ctx.createGain();
+            o.type = wave;
+            o.frequency.setValueAtTime(freq, now + delay);
+            g.gain.setValueAtTime(vol, now + delay);
+            g.gain.exponentialRampToValueAtTime(0.001, now + delay + dur);
+            o.connect(g);
+            g.connect(ctx.destination);
+            o.start(now + delay);
+            o.stop(now + delay + dur);
+          };
+          if (type === 'tick') tone(750, 0.04, 'triangle', 0.08);
+          else if (type === 'correct') { tone(523.25, 0.12, 'sine', 0.14, 0); tone(659.25, 0.12, 'sine', 0.14, 0.09); tone(783.99, 0.25, 'sine', 0.16, 0.18); }
+          else if (type === 'wrong') { tone(220, 0.18, 'sawtooth', 0.1, 0); tone(165, 0.3, 'sawtooth', 0.1, 0.16); }
+          else if (type === 'win') { [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.22, 'sine', 0.16, i * 0.11)); }
+          else if (type === 'spin') { tone(440, 0.15, 'sine', 0.1, 0); tone(554, 0.15, 'sine', 0.1, 0.1); }
+          else if (type === 'bell') { [880, 1174.66, 1567.98].forEach((f, i) => tone(f, 0.45, 'sine', 0.16, i * 0.08)); }
+        } catch (e) {}
+      }
+    };
+
+    function fireConfetti() {
+      if (typeof confetti === 'function') {
+        try { confetti({ particleCount: 70, spread: 70, origin: { y: 0.65 } }); } catch (e) {}
+      }
+    }
+
+    function initGameShowControls() {
+      const sel = document.getElementById('gs-topic');
+      if (!sel) return;
+      sel.innerHTML = '<option value="all">Tổng hợp cả 8 chủ đề</option>';
+      TOPICS.forEach(t => {
+        const o = document.createElement('option');
+        o.value = t.id;
+        o.textContent = t.name;
+        sel.appendChild(o);
+      });
+    }
+
+    function updateGsTeacherUi() {
+      const badge = document.getElementById('gs-teacher-badge');
+      const lbl = document.getElementById('gs-auth-label');
+      if (!badge || !lbl) return;
+      if (state.teacherUnlocked) {
+        badge.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200';
+        badge.textContent = '✓ Giáo viên đang điều khiển';
+        lbl.textContent = 'Đã mở quyền GV';
+      } else {
+        badge.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600';
+        badge.textContent = '🔒 Chế độ Trình chiếu (GV quản lí)';
+        lbl.textContent = 'Mở quyền GV';
+      }
+    }
+
+    document.getElementById('btn-gs-mute').addEventListener('click', () => {
+      gsAudio.muted = !gsAudio.muted;
+      document.getElementById('btn-gs-mute').textContent = gsAudio.muted ? '🔇 Âm thanh: Tắt' : '🔊 Âm thanh: Bật';
+    });
+
+    document.getElementById('btn-gs-teacher-auth').addEventListener('click', () => {
+      if (state.teacherUnlocked) {
+        showToast('Giáo viên đã mở quyền điều khiển sẵn.', 'info');
+        return;
+      }
+      openModal(
+        'Xác nhận quyền Giáo viên điều khiển Game Show',
+        `<div class="space-y-2">
+          <label class="block text-xs font-semibold text-slate-600">Nhập mật khẩu Giáo viên</label>
+          <input id="gs-pwd-modal-input" type="password" placeholder="Nhập mật khẩu..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+        </div>`,
+        [
+          { label: 'Huỷ', cls: 'px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-sm font-semibold' },
+          {
+            label: 'Mở khoá',
+            cls: 'px-4 py-2 rounded-xl bg-slate-900 text-white text-sm font-semibold',
+            close: false,
+            onClick: () => {
+              const p = document.getElementById('gs-pwd-modal-input').value.trim();
+              if (p === getTeacherPwd()) {
+                state.teacherUnlocked = true;
+                updateGsTeacherUi();
+                closeModal();
+                showToast('Đã mở quyền Giáo viên quản lí Game Show!', 'success');
+              } else {
+                showToast('Mật khẩu Giáo viên không đúng!', 'error');
+              }
+            }
+          }
+        ]
+      );
+    });
+
+    function selectGameShowStage(stage) {
+      ['wheel', 'millionaire', 'goldenbell'].forEach(s => {
+        document.getElementById(`gs-stage-${s}`).classList.toggle('hidden', s !== stage);
+      });
+      if (stage === 'wheel') drawWheelCanvas();
+      if (stage === 'millionaire') renderMillionaireLadder();
+      if (stage === 'goldenbell') renderGbSteps();
+    }
+
+    document.getElementById('btn-select-wheel').addEventListener('click', () => selectGameShowStage('wheel'));
+    document.getElementById('btn-select-millionaire').addEventListener('click', () => selectGameShowStage('millionaire'));
+    document.getElementById('btn-select-goldenbell').addEventListener('click', () => selectGameShowStage('goldenbell'));
+
+    function saveGameShowResult(playerName, examTitle, score10, totalCorrect, totalQuestions) {
+      const cls = document.getElementById('gs-class-input').value.trim().toUpperCase() || '12A';
+      const rec = {
+        id: 'RES_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        studentName: playerName,
+        studentClass: cls,
+        examId: 'gameshow',
+        examTitle,
+        totalQuestions,
+        totalCorrect,
+        score: Number(Math.min(10, Math.max(0, score10)).toFixed(2)),
+        breakdown: { 'Biết': { correct: totalCorrect, total: totalQuestions }, 'Hiểu': { correct: 0, total: 0 }, 'Vận dụng thấp': { correct: 0, total: 0 }, 'Bài tập': { correct: 0, total: 0 } },
+        durationSec: 0,
+        exitCount: 0,
+        synced: false,
+        submittedAt: new Date().toISOString(),
+        details: []
+      };
+      state.results.unshift(rec);
+      safeSetStorage(STORAGE_KEYS.RESULTS, state.results);
+      fbPut(`results/${rec.id}`, { ...rec, synced: true }).then(ok => {
+        if (ok) {
+          rec.synced = true;
+          safeSetStorage(STORAGE_KEYS.RESULTS, state.results);
+        }
+      });
+    }
+
+    // ---- GAME SHOW 1: CHIẾC NÓN KỲ DIỆU ----
+    const WHEEL_WEDGES = [
+      { label: '+100', type: 'pts', val: 100, color: '#ef4444' },
+      { label: '+300', type: 'pts', val: 300, color: '#f59e0b' },
+      { label: 'MẤT LƯỢT', type: 'lose', val: 0, color: '#475569' },
+      { label: '+200', type: 'pts', val: 200, color: '#10b981' },
+      { label: 'x2 ĐIỂM', type: 'x2', val: 2, color: '#8b5cf6' },
+      { label: '+500', type: 'pts', val: 500, color: '#ec4899' },
+      { label: 'THÊM LƯỢT', type: 'bonus', val: 150, color: '#06b6d4' },
+      { label: '+150', type: 'pts', val: 150, color: '#84cc16' },
+      { label: 'CHIA ĐÔI', type: 'half', val: 0, color: '#64748b' },
+      { label: '+400', type: 'pts', val: 400, color: '#3b82f6' }
+    ];
+
+    let wheelState = {
+      angle: 0,
+      spinning: false,
+      animId: null,
+      teams: [
+        { name: 'Tổ 1', score: 0, correct: 0, played: 0 },
+        { name: 'Tổ 2', score: 0, correct: 0, played: 0 },
+        { name: 'Tổ 3', score: 0, correct: 0, played: 0 },
+        { name: 'Tổ 4', score: 0, correct: 0, played: 0 }
+      ],
+      turnIdx: 0,
+      awaitingAnswer: false
+    };
+
+    function drawWheelCanvas() {
+      const canvas = document.getElementById('wheel-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const cx = canvas.width / 2, cy = canvas.height / 2, r = cx - 10;
+      const slice = (2 * Math.PI) / WHEEL_WEDGES.length;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      WHEEL_WEDGES.forEach((w, i) => {
+        const start = wheelState.angle + i * slice;
+        const end = start + slice;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, r, start, end);
+        ctx.closePath();
+        ctx.fillStyle = w.color;
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = '#ffffff';
+        ctx.stroke();
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(start + slice / 2);
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 13px Inter, sans-serif';
+        ctx.fillText(w.label, r - 14, 5);
+        ctx.restore();
+      });
+
+      // Center hub
+      ctx.beginPath();
+      ctx.arc(cx, cy, 24, 0, 2 * Math.PI);
+      ctx.fillStyle = '#ffffff';
+      ctx.fill();
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = '#f59e0b';
+      ctx.stroke();
+    }
+
+    function renderWheelTeams() {
+      const grid = document.getElementById('wheel-teams-grid');
+      if (!grid) return;
+      grid.innerHTML = '';
+      wheelState.teams.forEach((t, idx) => {
+        const active = idx === wheelState.turnIdx;
+        const card = document.createElement('div');
+        card.className = `p-2.5 rounded-xl border-2 transition cursor-pointer ${active ? 'border-amber-500 bg-amber-50 ring-2 ring-amber-300' : 'border-slate-200 bg-slate-50'}`;
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-xs font-bold text-slate-900 truncate">${escapeHtml(t.name)}</span>
+            ${wheelState.teams.length > 1 ? `<button data-wdel="${idx}" type="button" class="text-[10px] text-slate-400 hover:text-rose-600">✕</button>` : ''}
+          </div>
+          <div class="text-lg font-extrabold text-amber-700 mt-0.5">${t.score}</div>
+          <div class="text-[10px] text-slate-500">Đúng: ${t.correct}/${t.played}</div>
+        `;
+        card.addEventListener('click', (e) => {
+          if (e.target.hasAttribute('data-wdel')) return;
+          if (!wheelState.spinning && !wheelState.awaitingAnswer) {
+            wheelState.turnIdx = idx;
+            renderWheelTeams();
+          }
+        });
+        grid.appendChild(card);
+      });
+      grid.querySelectorAll('[data-wdel]').forEach(b => {
+        b.addEventListener('click', () => {
+          const i = Number(b.getAttribute('data-wdel'));
+          wheelState.teams.splice(i, 1);
+          if (wheelState.turnIdx >= wheelState.teams.length) wheelState.turnIdx = 0;
+          renderWheelTeams();
+        });
+      });
+      const curTeam = wheelState.teams[wheelState.turnIdx];
+      document.getElementById('wheel-turn-banner').textContent = `Lượt quay: ${curTeam ? curTeam.name : '—'}`;
+    }
+
+    document.getElementById('btn-wheel-add-team').addEventListener('click', () => {
+      const inp = document.getElementById('wheel-new-team');
+      const name = inp.value.trim();
+      if (!name) return;
+      wheelState.teams.push({ name, score: 0, correct: 0, played: 0 });
+      inp.value = '';
+      renderWheelTeams();
+    });
+
+    document.getElementById('btn-wheel-reset').addEventListener('click', () => {
+      if (wheelState.animId) cancelAnimationFrame(wheelState.animId);
+      wheelState.spinning = false;
+      wheelState.awaitingAnswer = false;
+      wheelState.teams.forEach(t => { t.score = 0; t.correct = 0; t.played = 0; });
+      wheelState.turnIdx = 0;
+      document.getElementById('wheel-question-box').innerHTML = '<div class="text-center text-sm text-slate-400">Bấm <b>QUAY NÓN NGAY!</b> để bắt đầu lượt thi của đội hiện tại.</div>';
+      renderWheelTeams();
+      drawWheelCanvas();
+    });
+
+    document.getElementById('btn-spin-wheel').addEventListener('click', () => {
+      if (wheelState.spinning || wheelState.awaitingAnswer) {
+        showToast('Hãy hoàn thành lượt quay/câu hỏi hiện tại trước!', 'info');
+        return;
+      }
+      if (wheelState.animId) cancelAnimationFrame(wheelState.animId);
+      wheelState.spinning = true;
+      gsAudio.play('spin');
+
+      const totalRot = (Math.PI * 2) * (5 + Math.random() * 4);
+      const startAngle = wheelState.angle;
+      const duration = 3600;
+      const startTime = performance.now();
+      let lastSliceIdx = -1;
+
+      function step(now) {
+        const elapsed = now - startTime;
+        const t = Math.min(1, elapsed / duration);
+        const easeOut = 1 - Math.pow(1 - t, 3);
+        wheelState.angle = startAngle + totalRot * easeOut;
+        drawWheelCanvas();
+
+        const slice = (2 * Math.PI) / WHEEL_WEDGES.length;
+        const norm = (((-Math.PI / 2 - wheelState.angle) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+        const curIdx = Math.floor(norm / slice);
+        if (curIdx !== lastSliceIdx) {
+          lastSliceIdx = curIdx;
+          gsAudio.play('tick');
+        }
+
+        if (t < 1) {
+          wheelState.animId = requestAnimationFrame(step);
+        } else {
+          wheelState.spinning = false;
+          handleWheelLanding(WHEEL_WEDGES[curIdx]);
+        }
+      }
+      wheelState.animId = requestAnimationFrame(step);
+    });
+
+    function handleWheelLanding(wedge) {
+      const team = wheelState.teams[wheelState.turnIdx];
+      const qBox = document.getElementById('wheel-question-box');
+      if (wedge.type === 'lose') {
+        gsAudio.play('wrong');
+        qBox.innerHTML = `<div class="text-center space-y-2 py-4"><div class="text-3xl">😅</div><div class="text-lg font-extrabold text-slate-800">${escapeHtml(team.name)} quay vào ô MẤT LƯỢT!</div><p class="text-xs text-slate-500">Chuyển lượt sang đội tiếp theo.</p></div>`;
+        wheelState.turnIdx = (wheelState.turnIdx + 1) % wheelState.teams.length;
+        renderWheelTeams();
+        return;
+      }
+      if (wedge.type === 'half') {
+        gsAudio.play('wrong');
+        team.score = Math.floor(team.score / 2);
+        qBox.innerHTML = `<div class="text-center space-y-2 py-4"><div class="text-3xl">💔</div><div class="text-lg font-extrabold text-rose-700">${escapeHtml(team.name)} quay vào ô CHIA ĐÔI ĐIỂM!</div><p class="text-xs text-slate-500">Điểm hiện tại còn ${team.score}. Chuyển lượt!</p></div>`;
+        wheelState.turnIdx = (wheelState.turnIdx + 1) % wheelState.teams.length;
+        renderWheelTeams();
+        return;
+      }
+
+      // Present a Biology question for this wedge
+      wheelState.awaitingAnswer = true;
+      const topVal = document.getElementById('gs-topic').value;
+      const pool = topVal === 'all' ? BASE_QUESTIONS : BASE_QUESTIONS.filter(q => q.topic === Number(topVal));
+      const q = shuffleQuestionOptions(pool[randInt(0, pool.length - 1)]);
+      const letters = ['A', 'B', 'C', 'D'];
+
+      qBox.innerHTML = `
+        <div class="space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <span class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 text-xs font-extrabold">${escapeHtml(team.name)} • Ô: ${wedge.label}</span>
+            <span class="text-xs font-semibold text-slate-500">${q.level}</span>
+          </div>
+          <p class="text-sm sm:text-base font-bold text-slate-900">${escapeHtml(q.q)}</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            ${q.options.map((o, oi) => `<button type="button" data-wq="${oi}" class="p-3 rounded-xl border border-slate-200 hover:border-amber-400 hover:bg-amber-50 text-left text-xs sm:text-sm font-medium transition"><b>${letters[oi]}.</b> ${escapeHtml(o)}</button>`).join('')}
+          </div>
+        </div>
+      `;
+
+      let answered = false;
+      qBox.querySelectorAll('[data-wq]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (answered) return;
+          answered = true;
+          wheelState.awaitingAnswer = false;
+          team.played++;
+          const chosen = Number(btn.getAttribute('data-wq'));
+          if (chosen === q.ans) {
+            gsAudio.play('correct');
+            fireConfetti();
+            team.correct++;
+            if (wedge.type === 'x2') team.score = (team.score || 100) * 2;
+            else team.score += wedge.val;
+            btn.className = 'p-3 rounded-xl border-2 border-emerald-500 bg-emerald-100 text-emerald-950 text-left text-xs sm:text-sm font-bold';
+            showToast(`Chính xác! ${team.name} nhận phần thưởng ${wedge.label}!`, 'success');
+            if (wedge.type !== 'bonus') {
+              wheelState.turnIdx = (wheelState.turnIdx + 1) % wheelState.teams.length;
+            } else {
+              showToast(`${team.name} được THÊM LƯỢT QUAY!`, 'info');
+            }
+          } else {
+            gsAudio.play('wrong');
+            btn.className = 'p-3 rounded-xl border-2 border-rose-500 bg-rose-100 text-rose-950 text-left text-xs sm:text-sm font-bold';
+            const rightBtn = qBox.querySelector(`[data-wq="${q.ans}"]`);
+            if (rightBtn) rightBtn.className = 'p-3 rounded-xl border-2 border-emerald-500 bg-emerald-100 text-emerald-950 text-left text-xs sm:text-sm font-bold';
+            wheelState.turnIdx = (wheelState.turnIdx + 1) % wheelState.teams.length;
+          }
+          renderWheelTeams();
+        });
+      });
+    }
+
+    document.getElementById('btn-wheel-save-all').addEventListener('click', () => {
+      const topVal = document.getElementById('gs-topic').value;
+      const topName = topVal === 'all' ? 'Tổng hợp' : TOPICS.find(t => t.id === Number(topVal)).name;
+      const maxPts = Math.max(500, ...wheelState.teams.map(t => t.score));
+      let saved = 0;
+      wheelState.teams.forEach(t => {
+        if (t.played > 0 || t.score > 0) {
+          const s10 = Math.min(10, (t.score / maxPts) * 10);
+          saveGameShowResult(t.name, `[Chiếc Nón Kỳ Diệu] ${topName} (${t.score}đ)`, s10, t.correct, Math.max(1, t.played));
+          saved++;
+        }
+      });
+      if (saved === 0) {
+        showToast('Chưa có đội nào ghi điểm để lưu!', 'warning');
+      } else {
+        showToast(`Đã lưu & đồng bộ kết quả của ${saved} đội/HS về mục Giáo viên!`, 'success');
+      }
+    });
+
+    // ---- GAME SHOW 2: AI LÀ TRIỆU PHÚ ----
+    const MIL_PRIZES = [
+      '200.000', '400.000', '600.000', '1.000.000', '2.000.000 ⭐',
+      '3.000.000', '6.000.000', '10.000.000', '14.000.000', '22.000.000 ⭐',
+      '30.000.000', '40.000.000', '60.000.000', '85.000.000', '150.000.000 👑'
+    ];
+
+    let milState = {
+      active: false,
+      idx: 0,
+      questions: [],
+      player: 'Đại diện Lớp',
+      used5050: false,
+      usedAudience: false,
+      usedHint: false
+    };
+
+    function renderMillionaireLadder() {
+      const el = document.getElementById('mil-ladder');
+      if (!el) return;
+      el.innerHTML = '';
+      for (let i = MIL_PRIZES.length - 1; i >= 0; i--) {
+        const isCurrent = milState.active && i === milState.idx;
+        const isPassed = milState.active && i < milState.idx;
+        const isSafe = i === 4 || i === 9 || i === 14;
+        const row = document.createElement('div');
+        row.className = `px-3 py-1 rounded-lg flex justify-between items-center ${
+          isCurrent ? 'bg-amber-400 text-slate-950 font-extrabold' :
+          isPassed ? 'bg-emerald-900/60 text-emerald-300 font-semibold' :
+          (isSafe ? 'text-amber-300 font-bold' : 'text-indigo-200')
+        }`;
+        row.innerHTML = `<span>Câu ${i + 1}</span><span>${MIL_PRIZES[i]}</span>`;
+        el.appendChild(row);
+      }
+    }
+
+    function finishMillionaire(wonAll, stopped = false) {
+      milState.active = false;
+      document.getElementById('btn-mil-stop').classList.add('hidden');
+      let achievedIdx = -1;
+      if (wonAll) achievedIdx = 14;
+      else if (stopped) achievedIdx = milState.idx - 1;
+      else {
+        if (milState.idx >= 10) achievedIdx = 9;
+        else if (milState.idx >= 5) achievedIdx = 4;
+      }
+      const prizeLabel = achievedIdx >= 0 ? MIL_PRIZES[achievedIdx] : '0';
+      const correctCnt = wonAll ? 15 : milState.idx;
+      const score10 = Number(((correctCnt / 15) * 10).toFixed(2));
+      const topVal = document.getElementById('gs-topic').value;
+      const topName = topVal === 'all' ? 'Tổng hợp' : TOPICS.find(t => t.id === Number(topVal)).name;
+
+      saveGameShowResult(milState.player, `[Ai Là Triệu Phú] ${topName} (Mốc ${achievedIdx + 1}/15)`, score10, correctCnt, 15);
+      if (wonAll) { gsAudio.play('win'); fireConfetti(); }
+
+      document.getElementById('mil-stage-box').innerHTML = `
+        <div class="text-center py-6 space-y-3">
+          <div class="text-4xl">${wonAll ? '👑🎉' : (stopped ? '👏' : '🎙️')}</div>
+          <h4 class="text-xl font-extrabold text-amber-400">${wonAll ? 'CHÚC MỪNG TRIỆU PHÚ SINH HỌC!' : (stopped ? 'DỪNG CUỘC CHƠI THÔNG MINH!' : 'KẾT THÚC CUỘC CHƠI')}</h4>
+          <p class="text-sm text-indigo-100">Thí sinh: <b>${escapeHtml(milState.player)}</b> • Vượt qua: <b>${correctCnt}/15</b> câu • Giải thưởng: <b class="text-amber-300">${prizeLabel}</b></p>
+          <p class="text-xs text-emerald-300">✓ Hệ thống đã tự động ghi nhận điểm (${score10}/10) về mục Giáo viên!</p>
+        </div>
+      `;
+      renderMillionaireLadder();
+    renderGbSteps();
+    }
+
+    function renderMillionaireQuestion() {
+      if (!milState.active) return;
+      if (milState.idx >= 15) { finishMillionaire(true); return; }
+      renderMillionaireLadder();
+      const q = milState.questions[milState.idx];
+      const letters = ['A', 'B', 'C', 'D'];
+      const box = document.getElementById('mil-stage-box');
+      box.innerHTML = `
+        <div class="space-y-4">
+          <div class="flex items-center justify-between text-xs">
+            <span class="px-2.5 py-1 rounded-lg bg-amber-400 text-slate-950 font-extrabold">Câu ${milState.idx + 1} / 15 • ${MIL_PRIZES[milState.idx]}</span>
+            <span class="text-indigo-200 font-semibold">${q.level}</span>
+          </div>
+          <p class="text-base sm:text-lg font-bold text-white leading-relaxed">${escapeHtml(q.q)}</p>
+          <div id="mil-extra-info" class="hidden p-3 rounded-xl bg-indigo-900/70 border border-indigo-400 text-xs text-amber-200"></div>
+          <div id="mil-opts" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            ${q.options.map((o, oi) => `
+              <button type="button" data-mopt="${oi}" class="p-3.5 rounded-xl border-2 border-indigo-400/60 bg-indigo-950/70 hover:border-amber-400 hover:bg-indigo-900 text-left text-sm font-medium transition">
+                <b class="text-amber-400">${letters[oi]}.</b> ${escapeHtml(o)}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+
+      let locked = false;
+      box.querySelectorAll('[data-mopt]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (locked) return;
+          locked = true;
+          const chosen = Number(btn.getAttribute('data-mopt'));
+          if (chosen === q.ans) {
+            gsAudio.play('correct');
+            fireConfetti();
+            btn.className = 'p-3.5 rounded-xl border-2 border-emerald-400 bg-emerald-600 text-white text-left text-sm font-bold';
+            milState.idx++;
+            setTimeout(renderMillionaireQuestion, 1100);
+          } else {
+            gsAudio.play('wrong');
+            btn.className = 'p-3.5 rounded-xl border-2 border-rose-400 bg-rose-700 text-white text-left text-sm font-bold';
+            const rightBtn = box.querySelector(`[data-mopt="${q.ans}"]`);
+            if (rightBtn) rightBtn.className = 'p-3.5 rounded-xl border-2 border-emerald-400 bg-emerald-600 text-white text-left text-sm font-bold';
+            setTimeout(() => finishMillionaire(false), 1400);
+          }
+        });
+      });
+    }
+
+    document.getElementById('btn-mil-start').addEventListener('click', () => {
+      const topVal = document.getElementById('gs-topic').value;
+      const gsStu = document.getElementById('gs-student-input').value.trim();
+      const gsCls = document.getElementById('gs-class-input').value.trim();
+      const milInp = document.getElementById('mil-player-name');
+      if (gsStu && (milInp.value.trim() === 'Đại diện Lớp' || !milInp.value.trim())) {
+        milInp.value = gsStu;
+      }
+      if (!milInp.value.trim() || !gsCls) {
+        showToast('Vui lòng nhập Họ tên học sinh và Lớp trước khi chơi!', 'warning');
+        return;
+      }
+      const pool = topVal === 'all' ? BASE_QUESTIONS : BASE_QUESTIONS.filter(q => q.topic === Number(topVal));
+      const easy = shuffleArray(pool.filter(q => q.level === 'Biết'));
+      const med = shuffleArray(pool.filter(q => q.level === 'Hiểu'));
+      const hard = shuffleArray(pool.filter(q => q.level === 'Vận dụng thấp' || q.level === 'Bài tập'));
+      const combined = [...easy.slice(0, 5), ...med.slice(0, 5), ...hard.slice(0, 5)];
+      while (combined.length < 15) combined.push(pool[randInt(0, pool.length - 1)]);
+
+      milState = {
+        active: true,
+        idx: 0,
+        questions: combined.slice(0, 15).map(shuffleQuestionOptions),
+        player: document.getElementById('mil-player-name').value.trim() || 'Đại diện Lớp',
+        used5050: false,
+        usedAudience: false,
+        usedHint: false
+      };
+      document.getElementById('btn-ll-5050').disabled = false;
+      document.getElementById('btn-ll-audience').disabled = false;
+      document.getElementById('btn-ll-hint').disabled = false;
+      document.getElementById('btn-mil-stop').classList.remove('hidden');
+      gsAudio.play('spin');
+      renderMillionaireQuestion();
+    });
+
+    document.getElementById('btn-mil-stop').addEventListener('click', () => {
+      if (milState.active) finishMillionaire(false, true);
+    });
+
+    document.getElementById('btn-ll-5050').addEventListener('click', () => {
+      if (!milState.active || milState.used5050) return;
+      milState.used5050 = true;
+      document.getElementById('btn-ll-5050').disabled = true;
+      const q = milState.questions[milState.idx];
+      const wrongs = shuffleArray([0, 1, 2, 3].filter(i => i !== q.ans)).slice(0, 2);
+      wrongs.forEach(wi => {
+        const b = document.querySelector(`[data-mopt="${wi}"]`);
+        if (b) { b.disabled = true; b.classList.add('opacity-20'); }
+      });
+    });
+
+    document.getElementById('btn-ll-audience').addEventListener('click', () => {
+      if (!milState.active || milState.usedAudience) return;
+      milState.usedAudience = true;
+      document.getElementById('btn-ll-audience').disabled = true;
+      const q = milState.questions[milState.idx];
+      const pcts = [10, 10, 10, 10];
+      pcts[q.ans] = 65;
+      const rem = 5;
+      pcts[(q.ans + 1) % 4] += rem;
+      const letters = ['A', 'B', 'C', 'D'];
+      const info = document.getElementById('mil-extra-info');
+      info.classList.remove('hidden');
+      info.innerHTML = `👥 <b>Ý kiến cả lớp bình chọn:</b> ${letters.map((l, i) => `${l}: ${pcts[i]}%`).join(' • ')}`;
+    });
+
+    document.getElementById('btn-ll-hint').addEventListener('click', () => {
+      if (!milState.active || milState.usedHint) return;
+      milState.usedHint = true;
+      document.getElementById('btn-ll-hint').disabled = true;
+      const q = milState.questions[milState.idx];
+      const info = document.getElementById('mil-extra-info');
+      info.classList.remove('hidden');
+      info.innerHTML = `📞 <b>Gợi ý từ chuyên gia:</b> ${escapeHtml(q.exp.slice(0, 140))}...`;
+    });
+
+    // ---- GAME SHOW 3: RUNG CHUÔNG VÀNG ----
+    let gbState = {
+      active: false,
+      questions: [],
+      idx: 0,
+      total: 20,
+      rescueAvailable: true,
+      timerId: null,
+      timeLeft: 15,
+      player: '',
+      cls: ''
+    };
+
+    function stopGbTimer() {
+      if (gbState.timerId) {
+        clearInterval(gbState.timerId);
+        gbState.timerId = null;
+      }
+    }
+
+    function renderGbSteps() {
+      const bar = document.getElementById('gb-steps-bar');
+      if (!bar) return;
+      const total = gbState.active ? gbState.total : Number(document.getElementById('gb-total-q').value || 20);
+      bar.className = `grid gap-1 ${total === 10 ? 'grid-cols-10' : 'grid-cols-10 sm:grid-cols-20'}`;
+      bar.innerHTML = '';
+      for (let i = 0; i < total; i++) {
+        const d = document.createElement('div');
+        let cls = 'bg-rose-950/80 text-amber-200/60 border border-amber-400/20';
+        if (gbState.active && i < gbState.idx) cls = 'bg-emerald-500 text-white font-bold border-emerald-400';
+        else if (gbState.active && i === gbState.idx) cls = 'bg-amber-400 text-rose-950 font-extrabold ring-2 ring-white';
+        d.className = `h-7 rounded-md text-[11px] flex items-center justify-center ${cls}`;
+        d.textContent = i + 1;
+        bar.appendChild(d);
+      }
+    }
+
+    function finishGoldenBell(rungBell, stopped = false) {
+      stopGbTimer();
+      gbState.active = false;
+      const correctCnt = rungBell ? gbState.total : gbState.idx;
+      const score10 = Number(((correctCnt / gbState.total) * 10).toFixed(2));
+      const topVal = document.getElementById('gs-topic').value;
+      const topName = topVal === 'all' ? 'Tổng hợp' : TOPICS.find(t => t.id === Number(topVal)).name;
+
+      document.getElementById('gs-class-input').value = gbState.cls;
+      saveGameShowResult(gbState.player, `[Rung Chuông Vàng] ${topName} (${correctCnt}/${gbState.total})`, score10, correctCnt, gbState.total);
+
+      if (rungBell) {
+        gsAudio.play('bell');
+        fireConfetti();
+        const bellEl = document.getElementById('gb-bell-icon');
+        if (bellEl) bellEl.classList.add('animate-bounce');
+      }
+
+      document.getElementById('gb-stage-box').innerHTML = `
+        <div class="text-center py-6 space-y-3">
+          <div class="text-5xl">${rungBell ? '🔔👑🎉' : (stopped ? '👏' : '💫')}</div>
+          <h4 class="text-xl sm:text-2xl font-extrabold text-amber-300">${rungBell ? 'CHÚC MỪNG! ĐÃ RUNG ĐƯỢC CHUÔNG VÀNG!' : (stopped ? 'DỪNG CUỘC CHƠI!' : 'RỜI SÀN THI ĐẤU')}</h4>
+          <p class="text-sm text-amber-100">Thí sinh: <b>${escapeHtml(gbState.player)} (${escapeHtml(gbState.cls)})</b> • Vượt qua: <b>${correctCnt}/${gbState.total}</b> câu</p>
+          <p class="text-xs text-emerald-300 font-semibold">✓ Hệ thống đã tự động lưu &amp; đồng bộ điểm (${score10}/10) về mục Giáo viên!</p>
+        </div>
+      `;
+      renderGbSteps();
+    }
+
+    function renderGbQuestion() {
+      stopGbTimer();
+      if (!gbState.active) return;
+      if (gbState.idx >= gbState.total) {
+        finishGoldenBell(true);
+        return;
+      }
+      renderGbSteps();
+      const q = gbState.questions[gbState.idx];
+      const letters = ['A', 'B', 'C', 'D'];
+      gbState.timeLeft = 15;
+      const box = document.getElementById('gb-stage-box');
+      box.innerHTML = `
+        <div class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="px-3 py-1 rounded-lg bg-amber-400 text-rose-950 text-xs font-extrabold">Câu ${gbState.idx + 1}/${gbState.total}</span>
+              <span class="text-xs text-amber-200 font-semibold">${escapeHtml(gbState.player)} (${escapeHtml(gbState.cls)})</span>
+              <span class="px-2 py-0.5 rounded bg-rose-900 text-amber-200 text-[11px] font-semibold">${gbState.rescueAvailable ? '🛟 Còn 1 quyền Cứu trợ' : 'Đã dùng Cứu trợ'}</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="gb-timer" class="px-3 py-1 rounded-lg bg-slate-950 text-amber-300 font-mono text-sm font-extrabold">15s</span>
+              <button id="btn-gb-stop" type="button" class="px-3 py-1 rounded-lg bg-rose-800 hover:bg-rose-700 text-white text-xs font-bold">Dừng</button>
+            </div>
+          </div>
+          <p class="text-base sm:text-lg font-bold text-white leading-relaxed">${escapeHtml(q.q)}</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            ${q.options.map((o, oi) => `
+              <button type="button" data-gbopt="${oi}" class="p-3.5 rounded-xl border-2 border-amber-400/40 bg-rose-900/60 hover:border-amber-300 hover:bg-rose-800 text-left text-sm font-medium transition">
+                <b class="text-amber-300">${letters[oi]}.</b> ${escapeHtml(o)}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+
+      document.getElementById('btn-gb-stop').addEventListener('click', () => finishGoldenBell(false, true));
+
+      let locked = false;
+      gbState.timerId = setInterval(() => {
+        gbState.timeLeft--;
+        const tEl = document.getElementById('gb-timer');
+        if (tEl) tEl.textContent = `${gbState.timeLeft}s`;
+        if (gbState.timeLeft <= 5 && gbState.timeLeft > 0) gsAudio.play('tick');
+        if (gbState.timeLeft <= 0 && !locked) {
+          locked = true;
+          stopGbTimer();
+          gsAudio.play('wrong');
+          handleGbWrong(null);
+        }
+      }, 1000);
+
+      function handleGbWrong(chosenBtn) {
+        if (chosenBtn) chosenBtn.className = 'p-3.5 rounded-xl border-2 border-rose-400 bg-rose-700 text-white text-left text-sm font-bold';
+        const rightBtn = box.querySelector(`[data-gbopt="${q.ans}"]`);
+        if (rightBtn) rightBtn.className = 'p-3.5 rounded-xl border-2 border-emerald-400 bg-emerald-600 text-white text-left text-sm font-bold';
+
+        if (gbState.rescueAvailable) {
+          gbState.rescueAvailable = false;
+          openModal(
+            '🛟 Quyền Cứu Trợ Rung Chuông Vàng!',
+            `<p class="text-sm text-slate-700">Thí sinh <b>${escapeHtml(gbState.player)}</b> vừa trả lời chưa đúng câu ${gbState.idx + 1}. Giáo viên / Đồng đội có muốn dùng <b>1 quyền Cứu trợ duy nhất</b> để thí sinh tiếp tục thi đấu không?</p>`,
+            [
+              { label: 'Không cứu (Dừng thi)', cls: 'px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-sm font-semibold', onClick: () => finishGoldenBell(false) },
+              {
+                label: '🛟 Cứu trợ – Tiếp tục!',
+                cls: 'px-4 py-2 rounded-xl bg-amber-500 text-white text-sm font-bold',
+                onClick: () => {
+                  gbState.idx++;
+                  renderGbQuestion();
+                }
+              }
+            ]
+          );
+        } else {
+          setTimeout(() => finishGoldenBell(false), 1200);
+        }
+      }
+
+      box.querySelectorAll('[data-gbopt]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (locked) return;
+          locked = true;
+          stopGbTimer();
+          const chosen = Number(btn.getAttribute('data-gbopt'));
+          if (chosen === q.ans) {
+            gsAudio.play('correct');
+            fireConfetti();
+            btn.className = 'p-3.5 rounded-xl border-2 border-emerald-400 bg-emerald-600 text-white text-left text-sm font-bold';
+            gbState.idx++;
+            setTimeout(renderGbQuestion, 900);
+          } else {
+            gsAudio.play('wrong');
+            handleGbWrong(btn);
+          }
+        });
+      });
+    }
+
+    document.getElementById('btn-gb-start').addEventListener('click', () => {
+      const stu = document.getElementById('gs-student-input').value.trim();
+      const cls = document.getElementById('gs-class-input').value.trim();
+      if (!stu || !cls) {
+        showToast('Vui lòng nhập đầy đủ Họ tên học sinh và Lớp ở thanh trên!', 'warning');
+        document.getElementById(!stu ? 'gs-student-input' : 'gs-class-input').focus();
+        return;
+      }
+      const bellEl = document.getElementById('gb-bell-icon');
+      if (bellEl) bellEl.classList.remove('animate-bounce');
+
+      const total = Number(document.getElementById('gb-total-q').value || 20);
+      const topVal = document.getElementById('gs-topic').value;
+      const pool = topVal === 'all' ? BASE_QUESTIONS : BASE_QUESTIONS.filter(q => q.topic === Number(topVal));
+      const picked = shuffleArray(pool).slice(0, total).map(shuffleQuestionOptions);
+
+      gbState = {
+        active: true,
+        questions: picked,
+        idx: 0,
+        total: picked.length,
+        rescueAvailable: true,
+        timerId: null,
+        timeLeft: 15,
+        player: stu,
+        cls: cls.toUpperCase()
+      };
+      gsAudio.play('bell');
+      renderGbQuestion();
+    });
+
     // ==================== INIT ====================
     applyAuthorCredit();
+    initGameShowControls();
+    renderWheelTeams();
+    drawWheelCanvas();
+    renderMillionaireLadder();
+    updateGsTeacherUi();
     renderTopics();
     renderCustomExamsForStudent();
     initGeneratorControls();
