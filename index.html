@@ -7112,10 +7112,10 @@
         `;
       } else if (simState.active === 'cell_cycle') {
         const phases = {
-          G1: { title: 'Pha G1 (Sinh trưởng tế bào)', dna: '2C (2n đơn)', angle: 45, desc: 'Tế bào tăng kích thước, tổng hợp RNA, protein, nhân đôi bào quan. Tại cuối G1 có Điểm kiểm soát G1 (nếu không đủ điều kiện hoặc tế bào biệt hoá như tế bào thần kinh sẽ đi vào pha G0).', color: '#10b981' },
-          S:  { title: 'Pha S (Nhân đôi DNA & NST)', dna: '2C → 4C (2n kép)', angle: 165, desc: 'Phân tử DNA nhân đôi, mỗi NST đơn trở thành NST kép gồm 2 chromatid chị em dính nhau tại tâm động.', color: '#0ea5e9' },
-          G2: { title: 'Pha G2 (Chuẩn bị phân bào)', dna: '4C (2n kép)', angle: 265, desc: 'Tổng hợp protein tubulin hình thành thoi phân bào. Điểm kiểm soát G2 kiểm tra DNA đã nhân đôi chính xác và sửa sai trước khi vào pha M.', color: '#f59e0b' },
-          M:  { title: 'Pha M (Nguyên phân & Phân chia TBC)', dna: '4C → 2 tế bào con 2C', angle: 335, desc: 'Gồm phân chia nhân (Kì đầu → Giữa → Sau → Cuối) với Điểm kiểm soát M (thoi phân bào), tiếp theo là phân chia tế bào chất tạo 2 tế bào con 2n.', color: '#e11d48' }
+          G1: { title: 'Pha G1 (Sinh trưởng tế bào)', dna: '2C (2n đơn)', angle: 45, desc: 'Tế bào lớn lên, tổng hợp chất và nhân đôi bào quan (bộ NST giữ nguyên 2n đơn). Cuối G1 có điểm kiểm soát: nếu không phân chia nữa (như tế bào thần kinh) sẽ rẽ sang pha G0.', color: '#10b981' },
+          S:  { title: 'Pha S (Nhân đôi DNA & NST)', dna: '2C → 4C (2n kép)', angle: 165, desc: 'DNA và NST nhân đôi: mỗi NST đơn (2n đơn) tạo thành NST kép (2n kép) gồm 2 chromatid chị em dính nhau ở tâm động.', color: '#0ea5e9' },
+          G2: { title: 'Pha G2 (Chuẩn bị phân bào)', dna: '4C (2n kép)', angle: 265, desc: 'Tế bào chuẩn bị thoi phân bào (bộ NST vẫn ở trạng thái 2n kép). Điểm kiểm soát G2 kiểm tra DNA đã nhân đôi đúng chưa trước khi bước vào phân bào.', color: '#f59e0b' },
+          M:  { title: 'Pha M (Nguyên phân & Phân chia TBC)', dna: '4C → 2 tế bào con 2C', angle: 335, desc: 'Chia nhân (Kì đầu → Giữa → Sau → Cuối) rồi chia tế bào chất, tạo ra 2 tế bào con có bộ NST giống hệt mẹ (2n đơn).', color: '#e11d48' }
         };
         const cp = phases[simState.ccPhase];
         bodyHtml = `
@@ -7171,8 +7171,8 @@
         const steps = [
           {
             name: 'Kì đầu (I)',
-            mito: 'NST kép (2n = 4) co xoắn, màng nhân tiêu biến, thoi phân bào hình thành từ 2 trung thể.',
-            meio: 'NST kép co xoắn; các cặp NST kép tương đồng tiếp hợp và có thể TRAO ĐỔI CHÉO (Kì đầu I).',
+            mito: 'Bộ NST 2n = 4 (ở trạng thái kép) bắt đầu co xoắn, màng nhân tan dần, thoi phân bào xuất hiện.',
+            meio: 'Bộ NST 2n = 4 (kép) co xoắn; các cặp NST tương đồng bắt đôi với nhau và có thể trao đổi chéo tạo biến dị.',
             mitoSvg: `
               <ellipse cx="110" cy="70" rx="82" ry="54" fill="#ecfdf5" stroke="#10b981" stroke-width="2" stroke-dasharray="5 4"/>
               <circle cx="28" cy="70" r="5" fill="#f59e0b"/><circle cx="192" cy="70" r="5" fill="#f59e0b"/>
@@ -7194,8 +7194,8 @@
           },
           {
             name: 'Kì giữa (I)',
-            mito: '4 NST kép co xoắn cực đại, xếp thành 1 HÀNG dọc theo mặt phẳng xích đạo.',
-            meio: '2 cặp NST kép tương đồng xếp thành 2 HÀNG trên mặt phẳng xích đạo (Kì giữa I).',
+            mito: '4 NST kép (2n = 4) co xoắn cực đại, xếp thành 1 HÀNG ở giữa tế bào.',
+            meio: '2 cặp NST kép tương đồng (2n = 4) xếp thành 2 HÀNG song song ở giữa tế bào.',
             mitoSvg: `
               <ellipse cx="110" cy="70" rx="86" ry="56" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
               <line x1="25" y1="70" x2="110" y2="30" stroke="#94a3b8" stroke-width="1"/><line x1="25" y1="70" x2="110" y2="110" stroke="#94a3b8" stroke-width="1"/>
@@ -7217,8 +7217,8 @@
           },
           {
             name: 'Kì sau (I)',
-            mito: 'Mỗi NST kép tách tâm động thành 2 NST đơn kéo về 2 cực (4n = 8 NST đơn).',
-            meio: 'Mỗi NST kép trong cặp tương đồng phân li độc lập về 2 cực, KHÔNG tách tâm động (Kì sau I).',
+            mito: 'Mỗi NST kép tách đôi ở tâm động thành 2 NST đơn đi về 2 cực (trong tế bào tạm thời có 4n = 8 NST đơn).',
+            meio: 'Mỗi NST kép trong cặp tương đồng đi về 1 cực (không tách tâm động), giúp giảm bộ NST từ 2n xuống n.',
             mitoSvg: `
               <ellipse cx="110" cy="70" rx="88" ry="54" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
               <circle cx="22" cy="70" r="5" fill="#f59e0b"/><circle cx="198" cy="70" r="5" fill="#f59e0b"/>
@@ -7240,8 +7240,8 @@
           },
           {
             name: 'Kết quả',
-            mito: 'Tạo 2 tế bào con lưỡng bội (2n = 4) giống hệt nhau và giống tế bào mẹ.',
-            meio: 'Qua thêm Giảm phân II tạo 4 tế bào con đơn bội (n = 2) mang nhiều biến dị tổ hợp.',
+            mito: 'Tạo 2 tế bào con lưỡng bội (2n = 4) giống hệt nhau và giống tế bào mẹ ban đầu.',
+            meio: 'Qua tiếp Giảm phân II tạo 4 tế bào con đơn bội (n = 2), số NST giảm đi một nửa để tạo giao tử.',
             mitoSvg: `
               <circle cx="62" cy="70" r="42" fill="#d1fae5" stroke="#059669" stroke-width="2.5"/>
               <circle cx="158" cy="70" r="42" fill="#d1fae5" stroke="#059669" stroke-width="2.5"/>
