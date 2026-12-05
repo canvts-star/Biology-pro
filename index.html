@@ -49,6 +49,22 @@
     body.force-mobile #header-inner { flex-direction: column !important; align-items: stretch !important; height: auto !important; padding-top: 10px !important; padding-bottom: 10px !important; }
     body.force-mobile #header-nav { width: 100% !important; overflow-x: auto !important; }
     body.force-mobile main .grid { grid-template-columns: repeat(1, minmax(0, 1fr)) !important; }
+    @keyframes simDashFlow {
+      to { stroke-dashoffset: -32; }
+    }
+    @keyframes simFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+    @keyframes simOrbit {
+      0% { transform: translate(0px, 0px); }
+      50% { transform: translate(6px, -4px); }
+      100% { transform: translate(0px, 0px); }
+    }
+    .sim-dash { stroke-dasharray: 8 8; animation: simDashFlow 1.1s linear infinite; }
+    .sim-dash-slow { stroke-dasharray: 8 8; animation: simDashFlow 2.2s linear infinite; }
+    .sim-float { animation: simFloat 2.2s ease-in-out infinite; }
+    .sim-orbit { animation: simOrbit 2.6s ease-in-out infinite; }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
@@ -6256,7 +6272,7 @@
       { id: 'population', group: 'SH 12 • Sinh thái học', label: 'Quần thể & Đặc trưng' },
       { id: 'community', group: 'SH 12 • Sinh thái học', label: 'Quần xã & Quan hệ' },
       { id: 'ecosystem', group: 'SH 12 • Sinh thái học', label: 'Hệ sinh thái' },
-      { id: 'food', group: 'SH 12 • Sinh thái học', label: 'Lưới thức ăn 10%' },
+      { id: 'food', group: 'SH 12 • Sinh thái học', label: 'Chuỗi & Lưới thức ăn' },
       { id: 'succession', group: 'SH 12 • Sinh thái học', label: 'Diễn thế sinh thái' },
       { id: 'cycles', group: 'SH 12 • Sinh thái học', label: 'Chu trình sinh–địa–hoá' },
       { id: 'heart', group: 'SH 11 • Sinh lí học', label: 'Chu kì tim 0,8s' },
@@ -6313,7 +6329,13 @@
       // Chu kì tế bào
       ccPhase: 'S',
       // Nguyên phân - Giảm phân
-      divStep: 1 // 0: Kì đầu, 1: Kì giữa, 2: Kì sau, 3: Kì cuối
+      divStep: 1,
+      divPlaying: false,
+      divTimer: null,
+      ccPlaying: false,
+      ccTimer: null,
+      foodTab: 'chain',
+      chainType: 'grass'
     };
 
     function renderSimulationArena() {
@@ -6448,7 +6470,22 @@
       } else if (simState.active === 'population') {
         const pTab = simState.popTab;
         let pBody = '';
-        if (pTab === 'pyramid') {
+        if (pTab === 'sex') {
+          pBody = `
+            <div class="grid grid-cols-1 md:grid-cols-[240px_1fr] gap-4 items-center bg-slate-50 p-4 rounded-2xl border border-slate-200">
+              <svg viewBox="0 0 220 150" class="w-52 bg-white rounded-xl border border-slate-200 mx-auto">
+                <rect x="35" y="35" width="60" height="80" rx="12" fill="#3b82f6" class="sim-float"/><text x="65" y="80" text-anchor="middle" fill="white" font-size="14" font-weight="bold">♂ 50%</text>
+                <rect x="125" y="35" width="60" height="80" rx="12" fill="#ec4899" class="sim-float"/><text x="155" y="80" text-anchor="middle" fill="white" font-size="14" font-weight="bold">♀ 50%</text>
+                <text x="110" y="138" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#334155">Tỉ lệ giới tính chuẩn ~ 1 : 1</text>
+              </svg>
+              <div class="space-y-2 text-xs sm:text-sm text-slate-700">
+                <div class="font-bold text-indigo-900">1. Tỉ lệ giới tính (Số cá thể đực / cái)</div>
+                <p>Thường xấp xỉ <b>1 : 1</b>, nhưng thay đổi theo loài, mùa sinh sản, điều kiện môi trường (VD: nhiệt độ ấp trứng rùa, cá sấu) hoặc tập tính.</p>
+                <div class="p-2.5 rounded-xl bg-white border border-indigo-200 text-xs text-indigo-900"><b>Ý nghĩa:</b> Đảm bảo hiệu quả sinh sản; ứng dụng điều chỉnh tỉ lệ đực/cái trong chăn nuôi.</div>
+              </div>
+            </div>
+          `;
+        } else if (pTab === 'pyramid') {
           const pyr = simState.popPyramid;
           const bars = pyr === 'growing' ? [92, 65, 35] : (pyr === 'stable' ? [62, 60, 42] : [32, 58, 72]);
           const desc = pyr === 'growing'
@@ -6462,9 +6499,9 @@
             </div>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-center bg-slate-50 p-4 rounded-2xl border border-slate-200">
               <div class="space-y-2 flex flex-col items-center">
-                <div class="h-8 rounded-lg bg-amber-400 text-white text-xs font-bold flex items-center justify-center transition-all" style="width:${bars[2]}%">Sau SS</div>
-                <div class="h-8 rounded-lg bg-sky-500 text-white text-xs font-bold flex items-center justify-center transition-all" style="width:${bars[1]}%">Đang SS</div>
-                <div class="h-8 rounded-lg bg-emerald-600 text-white text-xs font-bold flex items-center justify-center transition-all" style="width:${bars[0]}%">Trước SS</div>
+                <div class="h-8 rounded-lg bg-amber-400 text-white text-xs font-bold flex items-center justify-center transition-all duration-500" style="width:${bars[2]}%">Sau SS</div>
+                <div class="h-8 rounded-lg bg-sky-500 text-white text-xs font-bold flex items-center justify-center transition-all duration-500" style="width:${bars[1]}%">Đang SS</div>
+                <div class="h-8 rounded-lg bg-emerald-600 text-white text-xs font-bold flex items-center justify-center transition-all duration-500" style="width:${bars[0]}%">Trước SS</div>
               </div>
               <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">${desc}</p>
             </div>
@@ -6475,8 +6512,8 @@
             ? [[45,45],[58,38],[50,55],[160,50],[175,42],[168,62],[110,120],[124,112],[116,132]]
             : (d === 'uniform' ? [[40,35],[110,35],[180,35],[40,85],[110,85],[180,85],[40,135],[110,135],[180,135]] : [[25,30],[140,28],[85,62],[195,75],[55,115],[125,135],[170,120],[32,145],[98,25]]);
           const dDesc = d === 'clumped'
-            ? 'Phân bố theo nhóm (phổ biến nhất): Môi trường không đồng đều, cá thể tụ họp ở nơi thuận lợi và hỗ trợ nhau (đàn trâu, bầy cá).'
-            : (d === 'uniform' ? 'Phân bố đồng đều: Môi trường đồng nhất, có sự cạnh tranh gay gắt giữa các cá thể (cây thông, chim hải âu làm tổ).' : 'Phân bố ngẫu nhiên: Môi trường đồng nhất và không có sự cạnh tranh gay gắt (cây gỗ trong rừng mưa).');
+            ? 'Phân bố theo nhóm (phổ biến nhất): Môi trường không đồng đều, cá thể tụ họp ở nơi thuận lợi và hỗ trợ nhau.'
+            : (d === 'uniform' ? 'Phân bố đồng đều: Môi trường đồng nhất, có sự cạnh tranh gay gắt giữa các cá thể (cây thông, hải âu).' : 'Phân bố ngẫu nhiên: Môi trường đồng nhất và không có sự cạnh tranh gay gắt.');
           pBody = `
             <div class="flex flex-wrap gap-1.5 mb-3">
               <button type="button" data-disp="clumped" class="px-3 py-1.5 rounded-xl text-xs font-bold ${d === 'clumped' ? 'bg-teal-600 text-white' : 'bg-slate-100 text-slate-700'}">Theo nhóm</button>
@@ -6485,9 +6522,43 @@
             </div>
             <div class="grid grid-cols-1 md:grid-cols-[240px_1fr] gap-4 items-center bg-slate-50 p-4 rounded-2xl border border-slate-200">
               <svg viewBox="0 0 220 165" class="w-52 bg-white rounded-xl border border-slate-200 mx-auto">
-                ${pts.map(([x,y]) => `<circle cx="${x}" cy="${y}" r="7" fill="#0d9488"/>`).join('')}
+                ${pts.map(([x,y]) => `<circle cx="${x}" cy="${y}" r="7" fill="#0d9488" class="sim-orbit"/>`).join('')}
               </svg>
               <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">${dDesc}</p>
+            </div>
+          `;
+        } else if (pTab === 'density') {
+          pBody = `
+            <div class="grid grid-cols-1 md:grid-cols-[240px_1fr] gap-4 items-center bg-slate-50 p-4 rounded-2xl border border-slate-200">
+              <svg viewBox="0 0 220 150" class="w-52 bg-white rounded-xl border border-slate-200 mx-auto">
+                <rect x="20" y="20" width="80" height="100" rx="8" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+                <circle cx="45" cy="50" r="6" fill="#059669"/><circle cx="70" cy="45" r="6" fill="#059669"/>
+                <circle cx="55" cy="80" r="6" fill="#059669"/><circle cx="80" cy="95" r="6" fill="#059669"/>
+                <text x="60" y="138" text-anchor="middle" font-size="10" font-weight="bold" fill="#047857">Mật độ cao</text>
+                <rect x="120" y="20" width="80" height="100" rx="8" fill="#fef2f2" stroke="#f43f5e" stroke-width="2"/>
+                <circle cx="155" cy="65" r="6" fill="#e11d48"/>
+                <text x="160" y="138" text-anchor="middle" font-size="10" font-weight="bold" fill="#be123c">Mật độ thấp</text>
+              </svg>
+              <div class="space-y-2 text-xs sm:text-sm text-slate-700">
+                <div class="font-bold text-emerald-900">4. Mật độ cá thể (Đặc trưng cơ bản nhất)</div>
+                <p>Là số lượng cá thể trên một đơn vị diện tích hoặc thể tích (VD: 100 cây thông/ha, 5 con cá/m³ nước).</p>
+                <div class="p-2.5 rounded-xl bg-white border border-emerald-200 text-xs">Mật độ quyết định mức độ sử dụng nguồn sống, tần suất gặp gỡ sinh sản và mức độ cạnh tranh.</div>
+              </div>
+            </div>
+          `;
+        } else if (pTab === 'size') {
+          pBody = `
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-center bg-slate-50 p-4 rounded-2xl border border-slate-200">
+              <svg viewBox="0 0 260 150" class="w-full max-w-[260px] bg-white rounded-xl border border-slate-200 mx-auto">
+                <rect x="25" y="25" width="210" height="22" rx="6" fill="#fee2e2"/><text x="130" y="40" text-anchor="middle" font-size="10" font-weight="bold" fill="#991b1b">Trên N_tối_đa → Cạnh tranh gay gắt, dịch bệnh</text>
+                <rect x="25" y="60" width="210" height="32" rx="8" fill="#d1fae5" stroke="#10b981" stroke-width="2"/><text x="130" y="80" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#065f46">Khoảng kích thước thuận lợi</text>
+                <rect x="25" y="104" width="210" height="22" rx="6" fill="#fef3c7"/><text x="130" y="119" text-anchor="middle" font-size="10" font-weight="bold" fill="#92400e">Dưới N_tối_thiểu → Giao phối gần, dễ diệt vong</text>
+              </svg>
+              <div class="space-y-2 text-xs sm:text-sm text-slate-700">
+                <div class="font-bold text-slate-900">5. Kích thước quần thể (Số lượng cá thể)</div>
+                <div class="p-2.5 rounded-xl bg-white border border-slate-200 font-mono text-xs">N_t = N_0 + Sinh (B) + Nhập cư (I) − Tử (D) − Xuất cư (E)</div>
+                <p class="text-xs">Luôn dao động giữa <b>Kích thước tối thiểu</b> và <b>Kích thước tối đa</b> (sức chứa môi trường).</p>
+              </div>
             </div>
           `;
         } else {
@@ -6498,14 +6569,15 @@
                 <line x1="30" y1="20" x2="30" y2="145" stroke="#64748b" stroke-width="2"/>
                 <line x1="30" y1="40" x2="255" y2="40" stroke="#94a3b8" stroke-dasharray="5 4" stroke-width="1.5"/>
                 <text x="235" y="34" font-size="10" fill="#64748b">Sức chứa K</text>
-                <path d="M 30 140 Q 120 135 165 25" fill="none" stroke="#f59e0b" stroke-width="3"/>
+                <path d="M 30 140 Q 120 135 165 25" fill="none" stroke="#f59e0b" stroke-width="3" class="sim-dash"/>
                 <text x="168" y="25" font-size="10" font-weight="bold" fill="#d97706">Chữ J</text>
-                <path d="M 30 140 C 110 138, 125 42, 250 42" fill="none" stroke="#10b981" stroke-width="3"/>
+                <path d="M 30 140 C 110 138, 125 42, 250 42" fill="none" stroke="#10b981" stroke-width="3" class="sim-dash"/>
                 <text x="215" y="56" font-size="10" font-weight="bold" fill="#059669">Chữ S</text>
               </svg>
               <div class="space-y-2 text-xs sm:text-sm text-slate-700">
-                <div><b class="text-amber-600">Đường cong chữ J:</b> Tăng trưởng theo tiềm năng sinh học trong điều kiện nguồn sống vô hạn.</div>
-                <div><b class="text-emerald-700">Đường cong chữ S:</b> Tăng trưởng thực tế bị giới hạn bởi sức chứa môi trường (K), phổ biến trong tự nhiên.</div>
+                <div><b class="text-amber-600">Đường cong chữ J:</b> Tăng trưởng theo tiềm năng sinh học (nguồn sống vô hạn).</div>
+                <div><b class="text-emerald-700">Đường cong chữ S:</b> Tăng trưởng thực tế bị giới hạn bởi sức chứa môi trường (K).</div>
+                <div class="text-xs text-slate-500"><b>Biến động số lượng:</b> Theo chu kì (mùa, nhiều năm: thỏ–linh miêu) &amp; Không theo chu kì (bão, cháy rừng, dịch bệnh).</div>
               </div>
             </div>
           `;
@@ -6513,11 +6585,14 @@
         bodyHtml = `
           <div class="space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <h4 class="text-base font-bold text-slate-900">Quần thể sinh vật &amp; Các đặc trưng cơ bản (SH 12 – Bài 24)</h4>
-              <div class="flex gap-1.5">
-                <button type="button" data-poptab="pyramid" class="px-3 py-1.5 rounded-xl text-xs font-bold ${pTab === 'pyramid' ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-700'}">Tháp tuổi</button>
-                <button type="button" data-poptab="disp" class="px-3 py-1.5 rounded-xl text-xs font-bold ${pTab === 'disp' ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-700'}">Kiểu phân bố</button>
-                <button type="button" data-poptab="growth" class="px-3 py-1.5 rounded-xl text-xs font-bold ${pTab === 'growth' ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-700'}">Tăng trưởng J &amp; S</button>
+              <h4 class="text-base font-bold text-slate-900">Quần thể sinh vật &amp; Đầy đủ 6 Đặc trưng cơ bản (SH 12 – Bài 24)</h4>
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" data-poptab="sex" class="px-2.5 py-1 rounded-xl text-xs font-bold ${pTab === 'sex' ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-700'}">1. Tỉ lệ giới tính</button>
+                <button type="button" data-poptab="pyramid" class="px-2.5 py-1 rounded-xl text-xs font-bold ${pTab === 'pyramid' ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-700'}">2. Nhóm tuổi</button>
+                <button type="button" data-poptab="disp" class="px-2.5 py-1 rounded-xl text-xs font-bold ${pTab === 'disp' ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-700'}">3. Phân bố</button>
+                <button type="button" data-poptab="density" class="px-2.5 py-1 rounded-xl text-xs font-bold ${pTab === 'density' ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-700'}">4. Mật độ</button>
+                <button type="button" data-poptab="size" class="px-2.5 py-1 rounded-xl text-xs font-bold ${pTab === 'size' ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-700'}">5. Kích thước</button>
+                <button type="button" data-poptab="growth" class="px-2.5 py-1 rounded-xl text-xs font-bold ${pTab === 'growth' ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-700'}">6. Tăng trưởng &amp; Biến động</button>
               </div>
             </div>
             ${pBody}
@@ -6525,24 +6600,40 @@
         `;
       } else if (simState.active === 'community') {
         const rels = {
-          mutualism: { name: 'Cộng sinh (+ / + bắt buộc)', ex: 'Địa y (nấm + tảo), Vi khuẩn Rhizobium & rễ cây họ Đậu', desc: 'Cả hai loài cùng có lợi và bắt buộc phải sống chung mới tồn tại/phát triển tốt.' },
-          cooperation: { name: 'Hợp tác (+ / + không bắt buộc)', ex: 'Chim sáo và trâu rừng, Cua và hải quỳ', desc: 'Cả hai loài đều có lợi khi sống chung nhưng tách riêng vẫn sống bình thường.' },
-          commensalism: { name: 'Hội sinh (+ / 0)', ex: 'Cây phong lan bám thân cây gỗ, Cá ép sống bám cá lớn', desc: 'Một loài có lợi, loài kia không lợi cũng không hại.' },
-          competition: { name: 'Cạnh tranh (- / -)', ex: 'Cỏ dại và cây lúa, Sư tử và linh cẩu giành con mồi', desc: 'Hai loài tranh giành nguồn sống giống nhau → cả hai đều chịu bất lợi hoặc phân li ổ sinh thái.' },
-          parasitism: { name: 'Kí sinh (+ / -)', ex: 'Giun đũa kí sinh ruột người, Cây tầm gửi trên thân cây gỗ', desc: 'Vật kí sinh sống nhờ chất dinh dưỡng từ vật chủ và gây hại cho vật chủ.' },
-          predation: { name: 'Sinh vật ăn sinh vật khác (+ / -)', ex: 'Mèo bắt chuột, Bò ăn cỏ, Cây nắp ấm bắt côn trùng', desc: 'Góp phần khống chế sinh học, giữ cân bằng số lượng cá thể trong quần xã.' }
+          mutualism:    { name: 'Cộng sinh (+ / + bắt buộc)', spA: '🌿 Đậu', spB: '🦠 Rhizobium', sA: '+', sB: '+', color: '#10b981', ex: 'Địa y (nấm + tảo), Vi khuẩn Rhizobium & rễ cây họ Đậu', desc: 'Cả hai loài cùng có lợi và gắn bó bắt buộc với nhau.' },
+          cooperation:  { name: 'Hợp tác (+ / + không bắt buộc)', spA: '🐃 Trâu rừng', spB: '🐦 Chim sáo', sA: '+', sB: '+', color: '#0ea5e9', ex: 'Chim sáo bắt rận cho trâu, Cua và hải quỳ', desc: 'Cả hai cùng có lợi khi sống chung nhưng tách riêng vẫn sống bình thường.' },
+          commensalism: { name: 'Hội sinh (+ / 0)', spA: '🌳 Cây gỗ', spB: '🌺 Phong lan', sA: '0', sB: '+', color: '#14b8a6', ex: 'Phong lan bám thân cây gỗ, Cá ép bám cá lớn', desc: 'Một loài có lợi (+), loài kia không lợi cũng không hại (0).' },
+          competition:  { name: 'Cạnh tranh (- / -)', spA: '🌾 Cây lúa', spB: '🌱 Cỏ dại', sA: '−', sB: '−', color: '#f59e0b', ex: 'Lúa và cỏ dại, Sư tử và linh cẩu giành con mồi', desc: 'Hai loài tranh giành nguồn sống giống nhau → cả hai cùng chịu bất lợi.' },
+          parasitism:   { name: 'Kí sinh (+ / -)', spA: '🐾 Vật chủ', spB: '🪱 Giun đũa', sA: '−', sB: '+', color: '#f43f5e', ex: 'Giun đũa kí sinh ruột người, Cây tầm gửi', desc: 'Vật kí sinh lấy chất dinh dưỡng từ vật chủ và gây hại cho vật chủ.' },
+          predation:    { name: 'Vật ăn thịt – Con mồi (+ / -)', spA: '🐭 Chuột', spB: '🦉 Cú mèo', sA: '−', sB: '+', color: '#8b5cf6', ex: 'Cú mèo bắt chuột, Bò ăn cỏ', desc: 'Tạo nên khống chế sinh học, duy trì cân bằng quần xã.' }
         };
         const r = rels[simState.commRel];
         bodyHtml = `
           <div class="space-y-4">
-            <h4 class="text-base font-bold text-slate-900">Quần xã sinh vật &amp; Các mối quan hệ sinh thái (SH 12 – Bài 26)</h4>
+            <h4 class="text-base font-bold text-slate-900">Mô hình động Quần xã &amp; Các mối quan hệ sinh thái (SH 12 – Bài 26)</h4>
             <div class="flex flex-wrap gap-1.5">
               ${Object.entries(rels).map(([k, v]) => `<button type="button" data-comm="${k}" class="px-3 py-1.5 rounded-xl text-xs font-bold ${simState.commRel === k ? 'bg-sky-600 text-white' : 'bg-slate-100 text-slate-700'}">${v.name}</button>`).join('')}
             </div>
-            <div class="bg-sky-50/70 border border-sky-200 rounded-2xl p-4 space-y-2">
-              <div class="text-sm font-bold text-sky-950">${r.name}</div>
-              <p class="text-xs sm:text-sm text-slate-700">${r.desc}</p>
-              <div class="text-xs font-semibold text-emerald-800 bg-white p-2.5 rounded-xl border border-emerald-200">Ví dụ SGK: ${r.ex}</div>
+            <div class="grid grid-cols-1 md:grid-cols-[270px_1fr] gap-4 items-center bg-sky-50/70 border border-sky-200 rounded-2xl p-4">
+              <svg viewBox="0 0 260 130" class="w-60 bg-white rounded-xl border border-sky-200 mx-auto">
+                <g class="sim-float">
+                  <rect x="18" y="34" width="84" height="54" rx="14" fill="#f8fafc" stroke="${r.color}" stroke-width="2.5"/>
+                  <text x="60" y="57" text-anchor="middle" font-size="11" font-weight="bold" fill="#0f172a">${r.spA}</text>
+                  <text x="60" y="76" text-anchor="middle" font-size="13" font-weight="bold" fill="${r.sA === '+' ? '#059669' : (r.sA === '0' ? '#64748b' : '#e11d48')}">(${r.sA})</text>
+                </g>
+                <line x1="106" y1="54" x2="154" y2="54" stroke="${r.color}" stroke-width="3" class="sim-dash"/>
+                <line x1="154" y1="68" x2="106" y2="68" stroke="${r.color}" stroke-width="3" class="sim-dash"/>
+                <g class="sim-orbit">
+                  <rect x="158" y="34" width="84" height="54" rx="14" fill="#f8fafc" stroke="${r.color}" stroke-width="2.5"/>
+                  <text x="200" y="57" text-anchor="middle" font-size="11" font-weight="bold" fill="#0f172a">${r.spB}</text>
+                  <text x="200" y="76" text-anchor="middle" font-size="13" font-weight="bold" fill="${r.sB === '+' ? '#059669' : (r.sB === '0' ? '#64748b' : '#e11d48')}">(${r.sB})</text>
+                </g>
+              </svg>
+              <div class="space-y-2">
+                <div class="text-sm font-bold text-sky-950">${r.name}</div>
+                <p class="text-xs sm:text-sm text-slate-700">${r.desc}</p>
+                <div class="text-xs font-semibold text-emerald-800 bg-white p-2.5 rounded-xl border border-emerald-200">Ví dụ SGK: ${r.ex}</div>
+              </div>
             </div>
           </div>
         `;
@@ -6570,25 +6661,84 @@
           </div>
         `;
       } else if (simState.active === 'food') {
+        const isChain = simState.foodTab === 'chain';
+        const isGrass = simState.chainType === 'grass';
         const rem = simState.foodRemoved;
         const msg = rem === 'sau'
           ? 'Khi loại bỏ Sâu ăn lá: Cây xanh tăng nhẹ; Chim sâu thiếu thức ăn giảm mạnh → Đại bàng giảm theo.'
           : (rem === 'ran'
-              ? 'Khi loại bỏ Rắn: Chuột đồng và Ếch mất thiên địch nên tăng vọt → Cây xanh bị chuột phá hại giảm mạnh!'
-              : 'Bấm vào một mắt xích bên dưới để xem biến động chuỗi thức ăn & hiệu suất 10%.');
+              ? 'Khi loại bỏ Rắn: Chuột và Ếch mất thiên địch nên tăng vọt → Cây xanh bị phá hại giảm mạnh!'
+              : 'Dòng năng lượng truyền 1 chiều (hiệu suất ~10%/bậc); bấm vào Sâu hoặc Rắn để xem biến động lưới thức ăn.');
+
+        const chainNodes = isGrass
+          ? [
+              { icon: '🌿', name: 'Cỏ (SV Sản xuất)', lvl: 'Bậc 1', e: '10.000 kcal', bg: '#d1fae5', bd: '#059669' },
+              { icon: '🦗', name: 'Châu chấu (TT B1)', lvl: 'Bậc 2', e: '1.000 kcal', bg: '#fef3c7', bd: '#d97706' },
+              { icon: '🐸', name: 'Ếch đồng (TT B2)', lvl: 'Bậc 3', e: '100 kcal', bg: '#e0f2fe', bd: '#0284c7' },
+              { icon: '🐍', name: 'Rắn hổ (TT B3)', lvl: 'Bậc 4', e: '10 kcal', bg: '#ede9fe', bd: '#7c3aed' }
+            ]
+          : [
+              { icon: '🍂', name: 'Mùn bã hữu cơ', lvl: 'Nguồn', e: '10.000 kcal', bg: '#fef3c7', bd: '#b45309' },
+              { icon: '🪱', name: 'Giun đất (Ăn mùn)', lvl: 'Bậc 2', e: '1.000 kcal', bg: '#fce7f3', bd: '#db2777' },
+              { icon: '🐓', name: 'Gà rừng (TT B2)', lvl: 'Bậc 3', e: '100 kcal', bg: '#e0f2fe', bd: '#0284c7' },
+              { icon: '🦅', name: 'Diều hâu (TT B3)', lvl: 'Bậc 4', e: '10 kcal', bg: '#ede9fe', bd: '#7c3aed' }
+            ];
+
         bodyHtml = `
           <div class="space-y-4">
-            <h4 class="text-base font-bold text-slate-900">Lưới thức ăn &amp; Hiệu suất sinh thái 10% (SH 12 – Bài 29)</h4>
-            <div class="flex flex-wrap items-center gap-2">
-              <span class="px-3 py-2 rounded-xl bg-emerald-100 text-emerald-900 text-xs font-bold">Bậc 1: Cây xanh (10.000 kcal)</span>
-              <span>→</span>
-              <button type="button" data-food-rem="sau" class="px-3 py-2 rounded-xl text-xs font-bold border ${rem === 'sau' ? 'bg-rose-600 text-white border-rose-600' : 'bg-amber-50 text-amber-900 border-amber-300'}">Bậc 2: Sâu / Chuột (1.000 kcal)</button>
-              <span>→</span>
-              <button type="button" data-food-rem="ran" class="px-3 py-2 rounded-xl text-xs font-bold border ${rem === 'ran' ? 'bg-rose-600 text-white border-rose-600' : 'bg-sky-50 text-sky-900 border-sky-300'}">Bậc 3: Chim / Rắn (100 kcal)</button>
-              <span>→</span>
-              <span class="px-3 py-2 rounded-xl bg-violet-100 text-violet-900 text-xs font-bold">Bậc 4: Đại bàng (10 kcal)</span>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h4 class="text-base font-bold text-slate-900">Mô hình động Chuỗi thức ăn &amp; Lưới thức ăn (SH 12 – Bài 28, 29)</h4>
+              <div class="flex gap-1.5">
+                <button type="button" data-foodtab="chain" class="px-3 py-1.5 rounded-xl text-xs font-bold ${isChain ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-700'}">Chuỗi thức ăn (Động)</button>
+                <button type="button" data-foodtab="web" class="px-3 py-1.5 rounded-xl text-xs font-bold ${!isChain ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-700'}">Lưới thức ăn (Tương tác)</button>
+              </div>
             </div>
-            <div class="p-3.5 rounded-xl bg-indigo-50 border border-indigo-200 text-xs sm:text-sm font-medium text-indigo-950">${msg}</div>
+            ${isChain ? `
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" data-chaintype="grass" class="px-3 py-1 rounded-xl text-xs font-bold ${isGrass ? 'bg-emerald-100 text-emerald-900 border border-emerald-300' : 'bg-slate-100 text-slate-600'}">Chuỗi khởi đầu bằng SV sản xuất</button>
+                <button type="button" data-chaintype="detritus" class="px-3 py-1 rounded-xl text-xs font-bold ${!isGrass ? 'bg-amber-100 text-amber-900 border border-amber-300' : 'bg-slate-100 text-slate-600'}">Chuỗi khởi đầu bằng Mùn bã hữu cơ</button>
+              </div>
+              <div class="bg-slate-50 rounded-2xl border border-slate-200 p-4 overflow-x-auto">
+                <svg viewBox="0 0 720 140" class="w-full min-w-[540px] h-auto">
+                  <line x1="90" y1="68" x2="630" y2="68" stroke="#10b981" stroke-width="5" class="sim-dash"/>
+                  ${chainNodes.map((n, idx) => {
+                    const x = 18 + idx * 178;
+                    return `
+                      <g class="sim-float">
+                        <rect x="${x}" y="22" width="146" height="92" rx="14" fill="${n.bg}" stroke="${n.bd}" stroke-width="2.5"/>
+                        <text x="${x + 73}" y="46" text-anchor="middle" font-size="18">${n.icon}</text>
+                        <text x="${x + 73}" y="66" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#0f172a">${n.name}</text>
+                        <text x="${x + 73}" y="84" text-anchor="middle" font-size="9.5" font-weight="bold" fill="${n.bd}">${n.lvl}</text>
+                        <text x="${x + 73}" y="102" text-anchor="middle" font-size="10" font-weight="bold" fill="#334155">${n.e}</text>
+                      </g>
+                    `;
+                  }).join('')}
+                </svg>
+              </div>
+              <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-950">
+                <b>Quy luật:</b> Mỗi mắt xích là 1 bậc dinh dưỡng. Năng lượng truyền 1 chiều và giảm ~90% qua mỗi bậc (hiệu suất sinh thái ~10%) → chuỗi thức ăn thường không quá 4–5 mắt xích.
+              </div>
+            ` : `
+              <div class="bg-slate-50 rounded-2xl border border-slate-200 p-4 overflow-x-auto">
+                <svg viewBox="0 0 680 175" class="w-full min-w-[520px] h-auto">
+                  <path d="M 115 88 L 210 45" stroke="#10b981" stroke-width="3" class="sim-dash"/>
+                  <path d="M 115 88 L 210 130" stroke="#10b981" stroke-width="3" class="sim-dash"/>
+                  <path d="M 325 45 L 415 88" stroke="#f59e0b" stroke-width="3" class="sim-dash"/>
+                  <path d="M 325 130 L 415 88" stroke="#f59e0b" stroke-width="3" class="sim-dash"/>
+                  <path d="M 520 88 L 570 88" stroke="#8b5cf6" stroke-width="3" class="sim-dash"/>
+                  <rect x="15" y="62" width="100" height="52" rx="12" fill="#d1fae5" stroke="#059669" stroke-width="2"/><text x="65" y="85" text-anchor="middle" font-size="11" font-weight="bold" fill="#065f46">🌿 Cây xanh</text><text x="65" y="102" text-anchor="middle" font-size="10" fill="#047857">10.000 kcal</text>
+                  <rect x="210" y="18" width="115" height="52" rx="12" fill="${rem === 'sau' ? '#fee2e2' : '#fef3c7'}" stroke="#d97706" stroke-width="2"/><text x="267" y="42" text-anchor="middle" font-size="11" font-weight="bold" fill="#78350f">🐛 Sâu ăn lá</text><text x="267" y="58" text-anchor="middle" font-size="10" fill="#92400e">1.000 kcal</text>
+                  <rect x="210" y="104" width="115" height="52" rx="12" fill="#fef3c7" stroke="#d97706" stroke-width="2"/><text x="267" y="128" text-anchor="middle" font-size="11" font-weight="bold" fill="#78350f">🐭 Chuột đồng</text><text x="267" y="144" text-anchor="middle" font-size="10" fill="#92400e">1.000 kcal</text>
+                  <rect x="415" y="62" width="105" height="52" rx="12" fill="${rem === 'ran' ? '#fee2e2' : '#e0f2fe'}" stroke="#0284c7" stroke-width="2"/><text x="467" y="85" text-anchor="middle" font-size="11" font-weight="bold" fill="#0c4a6e">🐍 Rắn / Chim</text><text x="467" y="102" text-anchor="middle" font-size="10" fill="#0369a1">100 kcal</text>
+                  <rect x="570" y="62" width="95" height="52" rx="12" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/><text x="617" y="85" text-anchor="middle" font-size="11" font-weight="bold" fill="#4c1d95">🦅 Đại bàng</text><text x="617" y="102" text-anchor="middle" font-size="10" fill="#5b21b6">10 kcal</text>
+                </svg>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" data-food-rem="sau" class="px-3 py-1.5 rounded-xl text-xs font-bold border ${rem === 'sau' ? 'bg-rose-600 text-white' : 'bg-amber-50 text-amber-900 border-amber-300'}">Thử loại bỏ Sâu ăn lá</button>
+                <button type="button" data-food-rem="ran" class="px-3 py-1.5 rounded-xl text-xs font-bold border ${rem === 'ran' ? 'bg-rose-600 text-white' : 'bg-sky-50 text-sky-900 border-sky-300'}">Thử loại bỏ Rắn</button>
+              </div>
+              <div class="p-3.5 rounded-xl bg-indigo-50 border border-indigo-200 text-xs sm:text-sm font-medium text-indigo-950">${msg}</div>
+            `}
           </div>
         `;
       } else if (simState.active === 'succession') {
@@ -6618,25 +6768,36 @@
         `;
       } else if (simState.active === 'cycles') {
         const cyc = {
-          carbon: { title: 'Chu trình Carbon (CO₂)', flow: 'CO₂ khí quyển → (Quang hợp) → Thực vật & Động vật → (Hô hấp, Phân giải, Đốt nhiên liệu hoá thạch) → CO₂ trả lại khí quyển.', note: 'Đốt quá nhiều nhiên liệu hoá thạch và phá rừng làm tăng CO₂ gây hiệu ứng nhà kính.' },
-          nitrogen: { title: 'Chu trình Nitrogen (N₂)', flow: 'N₂ khí quyển → (VK cố định đạm Rhizobium / Sấm chớp) → NH₄⁺ → (VK nitrat hoá) → NO₃⁻ cho cây hấp thụ → (VK phản nitrat hoá) → N₂.', note: 'Thực vật chỉ hấp thụ được dạng khoáng NH₄⁺ và NO₃⁻, không hấp thụ trực tiếp N₂.' },
-          water: { title: 'Chu trình Nước', flow: 'Nước đại dương/sông hồ → (Bốc hơi & Thoát hơi nước ở cây) → Ngưng tụ tạo mây → Mưa rơi xuống đất → Dòng chảy mặt & nước ngầm.', note: 'Rừng đầu nguồn giữ nước ngầm, điều hoà khí hậu và chống xói mòn.' }
+          carbon: { title: 'Chu trình Carbon (CO₂)', top: '☁️ CO₂ Khí quyển', left: '🌿 Quang hợp (Thực vật)', right: '🏭 Hô hấp & Đốt nhiên liệu', bot: '🦠 Phân giải đất', note: 'Đốt nhiên liệu hoá thạch và phá rừng làm tăng CO₂ gây hiệu ứng nhà kính.' },
+          nitrogen: { title: 'Chu trình Nitrogen (N₂)', top: '☁️ N₂ Khí quyển (78%)', left: '🦠 VK Cố định đạm (NH₄⁺)', right: '🌿 Cây hấp thụ NO₃⁻', bot: '🦠 VK Phản nitrat hoá → N₂', note: 'Thực vật chỉ hấp thụ dạng khoáng NH₄⁺ và NO₃⁻, không hấp thụ trực tiếp N₂.' },
+          water: { title: 'Chu trình Nước', top: '☁️ Mây ngưng tụ & Mưa', left: '🌊 Đại dương bốc hơi', right: '🌲 Rừng thoát hơi nước', bot: '💧 Dòng chảy & Nước ngầm', note: 'Rừng đầu nguồn giữ nước ngầm, điều hoà khí hậu và chống xói mòn.' }
         };
         const c = cyc[simState.cycleType];
         bodyHtml = `
           <div class="space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <h4 class="text-base font-bold text-slate-900">Chu trình Sinh – Địa – Hoá (SH 12 – Bài 31)</h4>
+              <h4 class="text-base font-bold text-slate-900">Mô hình động Chu trình Sinh – Địa – Hoá (SH 12 – Bài 31)</h4>
               <div class="flex gap-1.5">
                 <button type="button" data-cyc="carbon" class="px-3 py-1.5 rounded-xl text-xs font-bold ${simState.cycleType === 'carbon' ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-700'}">Carbon</button>
                 <button type="button" data-cyc="nitrogen" class="px-3 py-1.5 rounded-xl text-xs font-bold ${simState.cycleType === 'nitrogen' ? 'bg-violet-600 text-white' : 'bg-slate-100 text-slate-700'}">Nitrogen</button>
                 <button type="button" data-cyc="water" class="px-3 py-1.5 rounded-xl text-xs font-bold ${simState.cycleType === 'water' ? 'bg-sky-600 text-white' : 'bg-slate-100 text-slate-700'}">Nước</button>
               </div>
             </div>
-            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2.5">
-              <div class="text-sm font-bold text-slate-900">${c.title}</div>
-              <div class="p-3 rounded-xl bg-white border border-slate-200 text-xs sm:text-sm font-semibold text-indigo-900">${c.flow}</div>
-              <p class="text-xs text-slate-600">${c.note}</p>
+            <div class="grid grid-cols-1 md:grid-cols-[310px_1fr] gap-4 items-center bg-slate-50 border border-slate-200 rounded-2xl p-4">
+              <svg viewBox="0 0 300 190" class="w-full max-w-[300px] bg-white rounded-xl border border-slate-200 mx-auto">
+                <path d="M 110 42 Q 55 55, 65 88" fill="none" stroke="#10b981" stroke-width="3" class="sim-dash"/>
+                <path d="M 65 118 Q 75 152, 115 155" fill="none" stroke="#0ea5e9" stroke-width="3" class="sim-dash"/>
+                <path d="M 185 155 Q 230 148, 235 118" fill="none" stroke="#8b5cf6" stroke-width="3" class="sim-dash"/>
+                <path d="M 235 88 Q 225 50, 185 42" fill="none" stroke="#f59e0b" stroke-width="3" class="sim-dash"/>
+                <rect x="85" y="14" width="130" height="32" rx="10" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/><text x="150" y="34" text-anchor="middle" font-size="10" font-weight="bold" fill="#0c4a6e">${c.top}</text>
+                <rect x="8" y="84" width="128" height="32" rx="10" fill="#d1fae5" stroke="#059669" stroke-width="2"/><text x="72" y="104" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#065f46">${c.left}</text>
+                <rect x="164" y="84" width="128" height="32" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="2"/><text x="228" y="104" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#78350f">${c.right}</text>
+                <rect x="85" y="142" width="130" height="32" rx="10" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/><text x="150" y="162" text-anchor="middle" font-size="10" font-weight="bold" fill="#4c1d95">${c.bot}</text>
+              </svg>
+              <div class="space-y-2">
+                <div class="text-sm font-bold text-slate-900">${c.title}</div>
+                <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">${c.note}</p>
+              </div>
             </div>
           </div>
         `;
@@ -6831,20 +6992,35 @@
         bodyHtml = `
           <div class="space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <h4 class="text-base font-bold text-slate-900">Hệ tuần hoàn Đơn vs Kép (SH 11 – Chương 1B)</h4>
+              <h4 class="text-base font-bold text-slate-900">Mô hình động Hệ tuần hoàn Đơn vs Kép &amp; Hệ mạch (SH 11 – Chương 1B)</h4>
               <div class="flex gap-1.5">
                 <button type="button" data-circ="single" class="px-3 py-1.5 rounded-xl text-xs font-bold ${!isDouble ? 'bg-sky-600 text-white' : 'bg-slate-100 text-slate-700'}">Tuần hoàn đơn (Cá)</button>
                 <button type="button" data-circ="double" class="px-3 py-1.5 rounded-xl text-xs font-bold ${isDouble ? 'bg-rose-600 text-white' : 'bg-slate-100 text-slate-700'}">Tuần hoàn kép (Chim/Thú)</button>
               </div>
             </div>
-            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2">
-              <div class="text-sm font-bold ${isDouble ? 'text-rose-700' : 'text-sky-700'}">${isDouble ? 'Hệ tuần hoàn kép (2 vòng: Phổi & Hệ thống)' : 'Hệ tuần hoàn đơn (1 vòng khép kín)'}</div>
-              <div class="p-3 rounded-xl bg-white border border-slate-200 text-xs sm:text-sm font-semibold text-slate-800">
-                ${isDouble
-                  ? 'Vòng nhỏ: Thất phải → ĐM phổi → Phổi (nhận O₂) → TM phổi → Nhĩ trái.  |  Vòng lớn: Thất trái → ĐM chủ → Cơ quan (nuôi cơ thể) → TM chủ → Nhĩ phải.'
-                  : 'Tim 2 ngăn (1 nhĩ, 1 thất) → Động mạch mang → Mao mạch mang (nhận O₂) → Động mạch lưng → Mao mạch cơ quan → Tĩnh mạch chủ → Tâm nhĩ.'}
+            <div class="grid grid-cols-1 md:grid-cols-[290px_1fr] gap-4 items-center bg-slate-50 border border-slate-200 rounded-2xl p-4">
+              <svg viewBox="0 0 280 180" class="w-full max-w-[280px] bg-white rounded-xl border border-slate-200 mx-auto">
+                ${isDouble ? `
+                  <path d="M 140 70 C 80 20, 200 20, 140 70" fill="none" stroke="#3b82f6" stroke-width="4" class="sim-dash"/>
+                  <path d="M 140 105 C 40 165, 240 165, 140 105" fill="none" stroke="#ef4444" stroke-width="4" class="sim-dash"/>
+                  <rect x="95" y="14" width="90" height="26" rx="8" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/><text x="140" y="31" text-anchor="middle" font-size="10" font-weight="bold" fill="#0c4a6e">🫁 Phổi (Nhận O₂)</text>
+                  <rect x="95" y="68" width="90" height="38" rx="10" fill="#ffe4e6" stroke="#e11d48" stroke-width="2"/><text x="140" y="91" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#9f1239">❤️ Tim 4 ngăn</text>
+                  <rect x="85" y="142" width="110" height="26" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="2"/><text x="140" y="159" text-anchor="middle" font-size="10" font-weight="bold" fill="#78350f">🧬 Mao mạch Cơ quan</text>
+                ` : `
+                  <ellipse cx="140" cy="90" rx="85" ry="52" fill="none" stroke="#3b82f6" stroke-width="4" class="sim-dash"/>
+                  <rect x="100" y="20" width="80" height="28" rx="8" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/><text x="140" y="38" text-anchor="middle" font-size="10" font-weight="bold" fill="#0c4a6e">🐟 Mang cá (O₂)</text>
+                  <rect x="20" y="75" width="75" height="32" rx="8" fill="#ffe4e6" stroke="#e11d48" stroke-width="2"/><text x="57" y="95" text-anchor="middle" font-size="10" font-weight="bold" fill="#9f1239">❤️ Tim 2 ngăn</text>
+                  <rect x="180" y="75" width="85" height="32" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="2"/><text x="222" y="95" text-anchor="middle" font-size="10" font-weight="bold" fill="#78350f">🧬 Cơ quan</text>
+                `}
+              </svg>
+              <div class="space-y-2">
+                <div class="text-sm font-bold ${isDouble ? 'text-rose-700' : 'text-sky-700'}">${isDouble ? 'Hệ tuần hoàn kép (2 vòng: Phổi & Hệ thống)' : 'Hệ tuần hoàn đơn (1 vòng khép kín)'}</div>
+                <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                  ${isDouble
+                    ? 'Vòng nhỏ: Thất phải → ĐM phổi → Phổi → TM phổi → Nhĩ trái. Vòng lớn: Thất trái → ĐM chủ → Cơ quan → TM chủ → Nhĩ phải. Máu giàu O₂ không bị pha trộn, áp lực cao.'
+                    : 'Tim 2 ngăn bơm máu nghèo O₂ lên mang trao đổi khí thành máu giàu O₂ đi thẳng đến mao mạch cơ quan rồi về tim (áp lực máu thấp hơn).'}
+                </p>
               </div>
-              <p class="text-xs text-slate-600">${isDouble ? 'Máu giàu O₂ và nghèo O₂ tách biệt hoàn toàn (ở tim 4 ngăn), áp lực máu đi nuôi cơ thể rất cao.' : 'Máu đi qua 2 hệ mao mạch nối tiếp nên áp lực và vận tốc máu chảy chậm hơn.'}</p>
             </div>
           </div>
         `;
@@ -6876,21 +7052,39 @@
         bodyHtml = `
           <div class="space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <h4 class="text-base font-bold text-slate-900">Hệ tiêu hoá ở Động vật (SH 11 – Bài 8)</h4>
+              <h4 class="text-base font-bold text-slate-900">Mô hình động Hệ tiêu hoá (SH 11 – Bài 8)</h4>
               <div class="flex gap-1.5">
                 <button type="button" data-dig="human" class="px-3 py-1.5 rounded-xl text-xs font-bold ${isHuman ? 'bg-amber-500 text-white' : 'bg-slate-100 text-slate-700'}">Ống tiêu hoá (Người)</button>
                 <button type="button" data-dig="cow" class="px-3 py-1.5 rounded-xl text-xs font-bold ${!isHuman ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-700'}">Dạ dày 4 ngăn (Trâu, bò)</button>
               </div>
             </div>
-            <div class="p-4 rounded-2xl bg-amber-50/60 border border-amber-200 space-y-2 text-xs sm:text-sm text-slate-800">
-              ${isHuman ? `
-                <div><b>1. Khoang miệng:</b> Tiêu hoá cơ học (nhai) + Amylase nước bọt thuỷ phân tinh bột → maltose.</div>
-                <div><b>2. Dạ dày (pH ~2):</b> HCl diệt khuẩn + Pepsin phân giải protein thành chuỗi polypeptide ngắn.</div>
-                <div><b>3. Ruột non (chính):</b> Dịch tụy, mật (nhũ tương hoá lipid) &amp; dịch ruột tiêu hoá hoàn toàn thành đường đơn, amino acid, acid béo và hấp thụ qua lông ruột.</div>
-              ` : `
-                <div><b>1. Dạ cỏ:</b> Lớn nhất, chứa hệ vi sinh vật cộng sinh tiết <b>cellulase</b> tiêu hoá cellulose và cung cấp protein VSV.</div>
-                <div><b>2. Dạ tổ ong → Ợ lên nhai lại → 3. Dạ lá sách (hấp thụ bớt nước) → 4. Dạ múi khế (dạ dày chính thức):</b> Tiết pepsin &amp; HCl tiêu hoá protein của cỏ và VSV.</div>
-              `}
+            <div class="grid grid-cols-1 md:grid-cols-[290px_1fr] gap-4 items-center bg-amber-50/60 border border-amber-200 rounded-2xl p-4">
+              <svg viewBox="0 0 280 155" class="w-full max-w-[280px] bg-white rounded-xl border border-amber-200 mx-auto">
+                ${isHuman ? `
+                  <path d="M 30 35 L 250 35" stroke="#f59e0b" stroke-width="5" class="sim-dash"/>
+                  <path d="M 250 35 L 250 115 L 40 115" stroke="#10b981" stroke-width="5" class="sim-dash"/>
+                  <rect x="14" y="18" width="65" height="32" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="2"/><text x="46" y="38" text-anchor="middle" font-size="9.5" font-weight="bold">👄 Miệng</text>
+                  <rect x="100" y="18" width="80" height="32" rx="8" fill="#ffe4e6" stroke="#e11d48" stroke-width="2"/><text x="140" y="38" text-anchor="middle" font-size="9.5" font-weight="bold">🫙 Dạ dày</text>
+                  <rect x="195" y="18" width="75" height="32" rx="8" fill="#d1fae5" stroke="#059669" stroke-width="2"/><text x="232" y="38" text-anchor="middle" font-size="9.5" font-weight="bold">🌀 Ruột non</text>
+                  <rect x="15" y="98" width="110" height="32" rx="8" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/><text x="70" y="118" text-anchor="middle" font-size="9.5" font-weight="bold">💧 Ruột già &amp; Hấp thụ</text>
+                ` : `
+                  <path d="M 45 50 L 235 50 L 235 110 L 45 110" fill="none" stroke="#10b981" stroke-width="4" class="sim-dash"/>
+                  <rect x="14" y="25" width="90" height="44" rx="10" fill="#d1fae5" stroke="#059669" stroke-width="2"/><text x="59" y="45" text-anchor="middle" font-size="10" font-weight="bold">1. Dạ cỏ (VSV)</text><text x="59" y="59" text-anchor="middle" font-size="8.5">Cellulase</text>
+                  <rect x="170" y="25" width="95" height="44" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="2"/><text x="217" y="45" text-anchor="middle" font-size="10" font-weight="bold">2. Dạ tổ ong</text><text x="217" y="59" text-anchor="middle" font-size="8.5">Ợ nhai lại</text>
+                  <rect x="170" y="88" width="95" height="44" rx="10" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/><text x="217" y="108" text-anchor="middle" font-size="10" font-weight="bold">3. Lá sách</text><text x="217" y="122" text-anchor="middle" font-size="8.5">Hút bớt nước</text>
+                  <rect x="14" y="88" width="95" height="44" rx="10" fill="#ffe4e6" stroke="#e11d48" stroke-width="2"/><text x="61" y="108" text-anchor="middle" font-size="10" font-weight="bold">4. Múi khế</text><text x="61" y="122" text-anchor="middle" font-size="8.5">Pepsin + HCl</text>
+                `}
+              </svg>
+              <div class="space-y-2 text-xs sm:text-sm text-slate-800">
+                ${isHuman ? `
+                  <div><b>1. Khoang miệng:</b> Nhai cơ học + Amylase thuỷ phân tinh bột → maltose.</div>
+                  <div><b>2. Dạ dày (pH ~2):</b> HCl + Pepsin tiêu hoá protein thành polypeptide ngắn.</div>
+                  <div><b>3. Ruột non (chính):</b> Dịch tụy, mật &amp; dịch ruột tiêu hoá hoàn tất và hấp thụ qua lông ruột.</div>
+                ` : `
+                  <div><b>Dạ cỏ:</b> Lớn nhất, vi sinh vật cộng sinh tiết <b>cellulase</b> tiêu hoá cellulose và cung cấp protein VSV.</div>
+                  <div><b>Dạ múi khế:</b> Dạ dày chính thức tiết pepsin &amp; HCl tiêu hoá cỏ và vi sinh vật.</div>
+                `}
+              </div>
             </div>
           </div>
         `;
@@ -6918,53 +7112,173 @@
         `;
       } else if (simState.active === 'cell_cycle') {
         const phases = {
-          G1: { title: 'Pha G1 (Sinh trưởng)', dna: '2C (2n đơn)', desc: 'Tế bào tổng hợp mạnh RNA, protein, bào quan và tăng kích thước. Điểm kiểm soát G1 kiểm tra điều kiện vào pha S.' },
-          S:  { title: 'Pha S (Tổng hợp / Nhân đôi)', dna: '2C → 4C (2n kép)', desc: 'DNA và nhiễm sắc thể nhân đôi thành NST kép gồm 2 chromatid chị em dính nhau ở tâm động.' },
-          G2: { title: 'Pha G2 (Chuẩn bị phân bào)', dna: '4C (2n kép)', desc: 'Tổng hợp protein tubulin tạo thoi phân bào; điểm kiểm soát G2 kiểm tra DNA đã nhân đôi chính xác chưa.' },
-          M:  { title: 'Pha M (Nguyên phân)', dna: '4C → chia về 2 tế bào 2C', desc: 'Phân chia nhân (Kì đầu → Giữa → Sau → Cuối) và phân chia tế bào chất tạo 2 tế bào con giống hệt nhau.' }
+          G1: { title: 'Pha G1 (Sinh trưởng tế bào)', dna: '2C (2n đơn)', angle: 45, desc: 'Tế bào tăng kích thước, tổng hợp RNA, protein, nhân đôi bào quan. Tại cuối G1 có Điểm kiểm soát G1 (nếu không đủ điều kiện hoặc tế bào biệt hoá như tế bào thần kinh sẽ đi vào pha G0).', color: '#10b981' },
+          S:  { title: 'Pha S (Nhân đôi DNA & NST)', dna: '2C → 4C (2n kép)', angle: 165, desc: 'Phân tử DNA nhân đôi, mỗi NST đơn trở thành NST kép gồm 2 chromatid chị em dính nhau tại tâm động.', color: '#0ea5e9' },
+          G2: { title: 'Pha G2 (Chuẩn bị phân bào)', dna: '4C (2n kép)', angle: 265, desc: 'Tổng hợp protein tubulin hình thành thoi phân bào. Điểm kiểm soát G2 kiểm tra DNA đã nhân đôi chính xác và sửa sai trước khi vào pha M.', color: '#f59e0b' },
+          M:  { title: 'Pha M (Nguyên phân & Phân chia TBC)', dna: '4C → 2 tế bào con 2C', angle: 335, desc: 'Gồm phân chia nhân (Kì đầu → Giữa → Sau → Cuối) với Điểm kiểm soát M (thoi phân bào), tiếp theo là phân chia tế bào chất tạo 2 tế bào con 2n.', color: '#e11d48' }
         };
         const cp = phases[simState.ccPhase];
         bodyHtml = `
           <div class="space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <h4 class="text-base font-bold text-slate-900">Chu kì tế bào &amp; Các điểm kiểm soát (SH 10 – Bài 16)</h4>
-              <div class="flex gap-1.5">
+              <div>
+                <h4 class="text-base font-bold text-slate-900">Mô hình động Chu kì tế bào chuẩn SGK (SH 10 – Bài 16)</h4>
+                <p class="text-xs text-slate-500">Kì trung gian (G1, S, G2) chiếm ~90% thời gian; Pha M chiếm ~10%. Bấm "Chạy tự động" hoặc chọn từng pha.</p>
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                <button id="btn-cc-play" type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold text-white shadow-xs ${simState.ccPlaying ? 'bg-slate-800' : 'bg-emerald-600 hover:bg-emerald-700'}">
+                  ${simState.ccPlaying ? '⏸ Tạm dừng' : '▶ Chạy tự động'}
+                </button>
                 ${['G1','S','G2','M'].map(ph => `<button type="button" data-cc="${ph}" class="px-3 py-1.5 rounded-xl text-xs font-bold ${simState.ccPhase === ph ? 'bg-violet-600 text-white' : 'bg-slate-100 text-slate-700'}">Pha ${ph}</button>`).join('')}
               </div>
             </div>
-            <div class="p-4 rounded-2xl bg-violet-50/70 border border-violet-200 space-y-2">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <span class="text-sm font-bold text-violet-950">${cp.title}</span>
-                <span class="px-2.5 py-0.5 rounded-full bg-white border border-violet-200 text-xs font-bold text-violet-700">Hàm lượng DNA: ${cp.dna}</span>
+            <div class="grid grid-cols-1 md:grid-cols-[270px_1fr] gap-4 items-center bg-violet-50/60 border border-violet-200 rounded-2xl p-4">
+              <svg viewBox="0 0 240 220" class="w-60 mx-auto bg-white rounded-2xl border border-violet-200 shadow-xs">
+                <!-- Textbook proportional ring: G1 (0..145deg), S (145..245deg), G2 (245..320deg), M (320..360deg) -->
+                <circle cx="120" cy="110" r="68" fill="none" stroke="#10b981" stroke-width="24" stroke-dasharray="172 260" transform="rotate(-90 120 110)" opacity="${simState.ccPhase === 'G1' ? 1 : 0.35}"/>
+                <circle cx="120" cy="110" r="68" fill="none" stroke="#0ea5e9" stroke-width="24" stroke-dasharray="118 310" transform="rotate(55 120 110)" opacity="${simState.ccPhase === 'S' ? 1 : 0.35}"/>
+                <circle cx="120" cy="110" r="68" fill="none" stroke="#f59e0b" stroke-width="24" stroke-dasharray="88 340" transform="rotate(155 120 110)" opacity="${simState.ccPhase === 'G2' ? 1 : 0.35}"/>
+                <circle cx="120" cy="110" r="68" fill="none" stroke="#e11d48" stroke-width="24" stroke-dasharray="48 380" transform="rotate(230 120 110)" opacity="${simState.ccPhase === 'M' ? 1 : 0.35}"/>
+                <!-- Rotating arrow -->
+                <g transform="rotate(${cp.angle} 120 110)">
+                  <line x1="120" y1="110" x2="120" y2="54" stroke="#0f172a" stroke-width="3" stroke-linecap="round"/>
+                  <circle cx="120" cy="54" r="5" fill="${cp.color}" stroke="#0f172a" stroke-width="1.5"/>
+                </g>
+                <circle cx="120" cy="110" r="38" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
+                <text x="120" y="106" text-anchor="middle" font-size="14" font-weight="bold" fill="${cp.color}">Pha ${simState.ccPhase}</text>
+                <text x="120" y="122" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#334155">${cp.dna}</text>
+                <!-- Labels -->
+                <text x="196" y="88" font-size="10.5" font-weight="bold" fill="#047857">G1</text>
+                <text x="160" y="195" font-size="10.5" font-weight="bold" fill="#0369a1">S</text>
+                <text x="38" y="140" font-size="10.5" font-weight="bold" fill="#b45309">G2</text>
+                <text x="82" y="32" font-size="10.5" font-weight="bold" fill="#be123c">M</text>
+                <text x="202" y="34" font-size="9" font-weight="bold" fill="#64748b">→ G0 (Nghỉ)</text>
+              </svg>
+              <div class="space-y-2.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="text-sm font-bold text-violet-950">${cp.title}</span>
+                  <span class="px-2.5 py-0.5 rounded-full bg-white border border-violet-200 text-xs font-bold text-violet-700">DNA: ${cp.dna}</span>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">${cp.desc}</p>
+                <div class="p-2.5 rounded-xl bg-white border border-violet-200 text-xs text-slate-600">
+                  <b>3 Điểm kiểm soát (Checkpoints):</b> Điểm G1 (vào S), Điểm G2 (vào M), Điểm M (kiểm tra thoi phân bào). Mất kiểm soát → <b>Ung thư</b>.
+                </div>
               </div>
-              <p class="text-xs sm:text-sm text-slate-700">${cp.desc}</p>
             </div>
           </div>
         `;
       } else {
-        // mitosis_meiosis
         const steps = [
-          { name: 'Kì đầu', mito: 'NST kép co xoắn dần, màng nhân tiêu biến, thoi phân bào hình thành.', meio: 'NST kép co xoắn; các cặp NST kép tương đồng tiếp hợp và có thể trao đổi chéo (Kì đầu I).' },
-          { name: 'Kì giữa', mito: 'Các NST kép co xoắn cực đại, xếp thành 1 HÀNG trên mặt phẳng xích đạo.', meio: 'Các cặp NST kép tương đồng xếp thành 2 HÀNG trên mặt phẳng xích đạo (Kì giữa I).' },
-          { name: 'Kì sau', mito: 'Mỗi NST kép tách tâm động thành 2 NST đơn phân li về 2 cực (4n đơn).', meio: 'Mỗi NST kép trong cặp tương đồng phân li độc lập về 2 cực, KHÔNG tách tâm động (Kì sau I).' },
-          { name: 'Kết quả cuối cùng', mito: 'Tạo 2 tế bào con lưỡng bội (2n) giống hệt nhau và giống tế bào mẹ.', meio: 'Qua thêm Giảm phân II tạo 4 tế bào con đơn bội (n) mang nhiều biến dị tổ hợp.' }
+          {
+            name: 'Kì đầu (I)',
+            mito: 'NST kép (2n = 4) co xoắn, màng nhân tiêu biến, thoi phân bào hình thành từ 2 trung thể.',
+            meio: 'NST kép co xoắn; các cặp NST kép tương đồng tiếp hợp và có thể TRAO ĐỔI CHÉO (Kì đầu I).',
+            mitoSvg: `
+              <ellipse cx="110" cy="70" rx="82" ry="54" fill="#ecfdf5" stroke="#10b981" stroke-width="2" stroke-dasharray="5 4"/>
+              <circle cx="28" cy="70" r="5" fill="#f59e0b"/><circle cx="192" cy="70" r="5" fill="#f59e0b"/>
+              <g class="sim-float">
+                <path d="M 85 45 L 100 60 M 100 45 L 85 60" stroke="#e11d48" stroke-width="3.5" stroke-linecap="round"/>
+                <path d="M 120 45 L 135 60 M 135 45 L 120 60" stroke="#2563eb" stroke-width="3.5" stroke-linecap="round"/>
+                <path d="M 88 85 L 98 95 M 98 85 L 88 95" stroke="#d97706" stroke-width="3" stroke-linecap="round"/>
+                <path d="M 122 85 L 132 95 M 132 85 L 122 95" stroke="#0d9488" stroke-width="3" stroke-linecap="round"/>
+              </g>`,
+            meioSvg: `
+              <ellipse cx="110" cy="70" rx="82" ry="54" fill="#fffbeb" stroke="#f59e0b" stroke-width="2" stroke-dasharray="5 4"/>
+              <circle cx="28" cy="70" r="5" fill="#6366f1"/><circle cx="192" cy="70" r="5" fill="#6366f1"/>
+              <g class="sim-orbit">
+                <path d="M 92 42 L 106 58 M 106 42 L 92 58" stroke="#e11d48" stroke-width="3.5" stroke-linecap="round"/>
+                <path d="M 104 42 L 118 58 M 118 42 L 104 58" stroke="#2563eb" stroke-width="3.5" stroke-linecap="round"/>
+                <path d="M 96 84 L 106 96 M 106 84 L 96 96" stroke="#d97706" stroke-width="3" stroke-linecap="round"/>
+                <path d="M 108 84 L 118 96 M 118 84 L 108 96" stroke="#0d9488" stroke-width="3" stroke-linecap="round"/>
+              </g>`
+          },
+          {
+            name: 'Kì giữa (I)',
+            mito: '4 NST kép co xoắn cực đại, xếp thành 1 HÀNG dọc theo mặt phẳng xích đạo.',
+            meio: '2 cặp NST kép tương đồng xếp thành 2 HÀNG trên mặt phẳng xích đạo (Kì giữa I).',
+            mitoSvg: `
+              <ellipse cx="110" cy="70" rx="86" ry="56" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+              <line x1="25" y1="70" x2="110" y2="30" stroke="#94a3b8" stroke-width="1"/><line x1="25" y1="70" x2="110" y2="110" stroke="#94a3b8" stroke-width="1"/>
+              <line x1="195" y1="70" x2="110" y2="30" stroke="#94a3b8" stroke-width="1"/><line x1="195" y1="70" x2="110" y2="110" stroke="#94a3b8" stroke-width="1"/>
+              <circle cx="25" cy="70" r="5" fill="#f59e0b"/><circle cx="195" cy="70" r="5" fill="#f59e0b"/>
+              <path d="M 103 24 L 117 38 M 117 24 L 103 38" stroke="#e11d48" stroke-width="3.5" stroke-linecap="round"/>
+              <path d="M 103 48 L 117 62 M 117 48 L 103 62" stroke="#2563eb" stroke-width="3.5" stroke-linecap="round"/>
+              <path d="M 105 74 L 115 84 M 115 74 L 105 84" stroke="#d97706" stroke-width="3" stroke-linecap="round"/>
+              <path d="M 105 98 L 115 108 M 115 98 L 105 108" stroke="#0d9488" stroke-width="3" stroke-linecap="round"/>`,
+            meioSvg: `
+              <ellipse cx="110" cy="70" rx="86" ry="56" fill="#fffbeb" stroke="#f59e0b" stroke-width="2"/>
+              <line x1="25" y1="70" x2="92" y2="45" stroke="#94a3b8" stroke-width="1"/><line x1="195" y1="70" x2="128" y2="45" stroke="#94a3b8" stroke-width="1"/>
+              <line x1="25" y1="70" x2="92" y2="95" stroke="#94a3b8" stroke-width="1"/><line x1="195" y1="70" x2="128" y2="95" stroke="#94a3b8" stroke-width="1"/>
+              <circle cx="25" cy="70" r="5" fill="#6366f1"/><circle cx="195" cy="70" r="5" fill="#6366f1"/>
+              <path d="M 85 38 L 99 52 M 99 38 L 85 52" stroke="#e11d48" stroke-width="3.5" stroke-linecap="round"/>
+              <path d="M 121 38 L 135 52 M 135 38 L 121 52" stroke="#2563eb" stroke-width="3.5" stroke-linecap="round"/>
+              <path d="M 87 88 L 97 98 M 97 88 L 87 98" stroke="#d97706" stroke-width="3" stroke-linecap="round"/>
+              <path d="M 123 88 L 133 98 M 133 88 L 123 98" stroke="#0d9488" stroke-width="3" stroke-linecap="round"/>`
+          },
+          {
+            name: 'Kì sau (I)',
+            mito: 'Mỗi NST kép tách tâm động thành 2 NST đơn kéo về 2 cực (4n = 8 NST đơn).',
+            meio: 'Mỗi NST kép trong cặp tương đồng phân li độc lập về 2 cực, KHÔNG tách tâm động (Kì sau I).',
+            mitoSvg: `
+              <ellipse cx="110" cy="70" rx="88" ry="54" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+              <circle cx="22" cy="70" r="5" fill="#f59e0b"/><circle cx="198" cy="70" r="5" fill="#f59e0b"/>
+              <line x1="55" y1="36" x2="65" y2="48" stroke="#e11d48" stroke-width="3.5" stroke-linecap="round"/>
+              <line x1="55" y1="58" x2="65" y2="70" stroke="#2563eb" stroke-width="3.5" stroke-linecap="round"/>
+              <line x1="58" y1="80" x2="66" y2="90" stroke="#d97706" stroke-width="3" stroke-linecap="round"/>
+              <line x1="58" y1="98" x2="66" y2="108" stroke="#0d9488" stroke-width="3" stroke-linecap="round"/>
+              <line x1="165" y1="36" x2="155" y2="48" stroke="#e11d48" stroke-width="3.5" stroke-linecap="round"/>
+              <line x1="165" y1="58" x2="155" y2="70" stroke="#2563eb" stroke-width="3.5" stroke-linecap="round"/>
+              <line x1="162" y1="80" x2="154" y2="90" stroke="#d97706" stroke-width="3" stroke-linecap="round"/>
+              <line x1="162" y1="98" x2="154" y2="108" stroke="#0d9488" stroke-width="3" stroke-linecap="round"/>`,
+            meioSvg: `
+              <ellipse cx="110" cy="70" rx="88" ry="54" fill="#fffbeb" stroke="#f59e0b" stroke-width="2"/>
+              <circle cx="22" cy="70" r="5" fill="#6366f1"/><circle cx="198" cy="70" r="5" fill="#6366f1"/>
+              <path d="M 52 40 L 66 54 M 66 40 L 52 54" stroke="#e11d48" stroke-width="3.5" stroke-linecap="round"/>
+              <path d="M 54 84 L 64 94 M 64 84 L 54 94" stroke="#d97706" stroke-width="3" stroke-linecap="round"/>
+              <path d="M 154 40 L 168 54 M 168 40 L 154 54" stroke="#2563eb" stroke-width="3.5" stroke-linecap="round"/>
+              <path d="M 156 84 L 166 94 M 166 84 L 156 94" stroke="#0d9488" stroke-width="3" stroke-linecap="round"/>`
+          },
+          {
+            name: 'Kết quả',
+            mito: 'Tạo 2 tế bào con lưỡng bội (2n = 4) giống hệt nhau và giống tế bào mẹ.',
+            meio: 'Qua thêm Giảm phân II tạo 4 tế bào con đơn bội (n = 2) mang nhiều biến dị tổ hợp.',
+            mitoSvg: `
+              <circle cx="62" cy="70" r="42" fill="#d1fae5" stroke="#059669" stroke-width="2.5"/>
+              <circle cx="158" cy="70" r="42" fill="#d1fae5" stroke="#059669" stroke-width="2.5"/>
+              <text x="62" y="74" text-anchor="middle" font-size="13" font-weight="bold" fill="#065f46">2n = 4</text>
+              <text x="158" y="74" text-anchor="middle" font-size="13" font-weight="bold" fill="#065f46">2n = 4</text>`,
+            meioSvg: `
+              <circle cx="46" cy="46" r="26" fill="#fef3c7" stroke="#d97706" stroke-width="2"/><text x="46" y="50" text-anchor="middle" font-size="11" font-weight="bold" fill="#92400e">n=2</text>
+              <circle cx="110" cy="46" r="26" fill="#fef3c7" stroke="#d97706" stroke-width="2"/><text x="110" y="50" text-anchor="middle" font-size="11" font-weight="bold" fill="#92400e">n=2</text>
+              <circle cx="46" cy="104" r="26" fill="#fef3c7" stroke="#d97706" stroke-width="2"/><text x="46" y="108" text-anchor="middle" font-size="11" font-weight="bold" fill="#92400e">n=2</text>
+              <circle cx="110" cy="104" r="26" fill="#fef3c7" stroke="#d97706" stroke-width="2"/><text x="110" y="108" text-anchor="middle" font-size="11" font-weight="bold" fill="#92400e">n=2</text>
+              <text x="178" y="74" text-anchor="middle" font-size="11" font-weight="bold" fill="#b45309">4 giao tử</text>`
+          }
         ];
         const st = steps[simState.divStep];
         bodyHtml = `
           <div class="space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <h4 class="text-base font-bold text-slate-900">So sánh trực quan Nguyên phân &amp; Giảm phân (SH 10 – Bài 16, 17)</h4>
-              <div class="flex gap-1.5">
+              <div>
+                <h4 class="text-base font-bold text-slate-900">Mô hình động Nguyên phân &amp; Giảm phân chuẩn SGK (2n = 4)</h4>
+                <p class="text-xs text-slate-500">Quan sát sự khác biệt về cách xếp hàng ở Kì giữa (1 hàng vs 2 hàng) và kết quả cuối cùng.</p>
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                <button id="btn-div-play" type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold text-white shadow-xs ${simState.divPlaying ? 'bg-slate-800' : 'bg-indigo-600 hover:bg-indigo-700'}">
+                  ${simState.divPlaying ? '⏸ Tạm dừng' : '▶ Chạy tự động'}
+                </button>
                 ${steps.map((s, i) => `<button type="button" data-divstep="${i}" class="px-3 py-1.5 rounded-xl text-xs font-bold ${simState.divStep === i ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-700'}">${s.name}</button>`).join('')}
               </div>
             </div>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-              <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 space-y-1.5">
-                <div class="text-xs font-bold uppercase text-emerald-700">Nguyên phân (Tế bào sinh dưỡng)</div>
+              <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 space-y-2.5">
+                <div class="text-xs font-bold uppercase text-emerald-700">Nguyên phân (Tế bào sinh dưỡng • 2n → 2 tế bào 2n)</div>
+                <svg viewBox="0 0 220 140" class="w-56 bg-white rounded-xl border border-emerald-200 mx-auto">${st.mitoSvg}</svg>
                 <p class="text-xs sm:text-sm text-slate-800 leading-relaxed">${st.mito}</p>
               </div>
-              <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 space-y-1.5">
-                <div class="text-xs font-bold uppercase text-amber-700">Giảm phân (Tế bào sinh dục chín)</div>
+              <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 space-y-2.5">
+                <div class="text-xs font-bold uppercase text-amber-700">Giảm phân (Tế bào sinh dục chín • 2n → 4 tế bào n)</div>
+                <svg viewBox="0 0 220 140" class="w-56 bg-white rounded-xl border border-amber-200 mx-auto">${st.meioSvg}</svg>
                 <p class="text-xs sm:text-sm text-slate-800 leading-relaxed">${st.meio}</p>
               </div>
             </div>
@@ -7080,6 +7394,39 @@
         renderSimulationArena();
       }));
       arena.querySelectorAll('[data-bp]').forEach(b => b.addEventListener('click', () => { simState.bpPreset = b.getAttribute('data-bp'); renderSimulationArena(); }));
+      arena.querySelectorAll('[data-foodtab]').forEach(b => b.addEventListener('click', () => { simState.foodTab = b.getAttribute('data-foodtab'); renderSimulationArena(); }));
+      arena.querySelectorAll('[data-chaintype]').forEach(b => b.addEventListener('click', () => { simState.chainType = b.getAttribute('data-chaintype'); renderSimulationArena(); }));
+      const ccPlay = document.getElementById('btn-cc-play');
+      if (ccPlay) ccPlay.addEventListener('click', () => {
+        simState.ccPlaying = !simState.ccPlaying;
+        if (simState.ccTimer) { clearInterval(simState.ccTimer); simState.ccTimer = null; }
+        if (simState.ccPlaying) {
+          const order = ['G1', 'S', 'G2', 'M'];
+          simState.ccTimer = setInterval(() => {
+            if (simState.active !== 'cell_cycle' || document.getElementById('simulation-arena')?.classList.contains('hidden')) {
+              clearInterval(simState.ccTimer); simState.ccTimer = null; simState.ccPlaying = false; return;
+            }
+            simState.ccPhase = order[(order.indexOf(simState.ccPhase) + 1) % 4];
+            renderSimulationArena();
+          }, 1400);
+        }
+        renderSimulationArena();
+      });
+      const divPlay = document.getElementById('btn-div-play');
+      if (divPlay) divPlay.addEventListener('click', () => {
+        simState.divPlaying = !simState.divPlaying;
+        if (simState.divTimer) { clearInterval(simState.divTimer); simState.divTimer = null; }
+        if (simState.divPlaying) {
+          simState.divTimer = setInterval(() => {
+            if (simState.active !== 'mitosis_meiosis' || document.getElementById('simulation-arena')?.classList.contains('hidden')) {
+              clearInterval(simState.divTimer); simState.divTimer = null; simState.divPlaying = false; return;
+            }
+            simState.divStep = (simState.divStep + 1) % 4;
+            renderSimulationArena();
+          }, 1500);
+        }
+        renderSimulationArena();
+      });
     }
 
     document.getElementById('btn-open-sim').addEventListener('click', () => {
