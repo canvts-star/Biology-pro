@@ -178,6 +178,9 @@
             <button id="btn-open-sim" type="button" class="px-4 py-2 rounded-xl bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-700 hover:to-indigo-700 text-white text-xs sm:text-sm font-bold shadow-xs flex items-center gap-1.5 transition shrink-0">
               <i data-lucide="play-circle" class="w-4 h-4"></i> Mô phỏng trực quan
             </button>
+            <button id="btn-open-vlab" type="button" class="px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white text-xs sm:text-sm font-bold shadow-xs flex items-center gap-1.5 transition shrink-0">
+              <i data-lucide="flask-conical" class="w-4 h-4"></i> Thí nghiệm ảo (10–11–12)
+            </button>
           </div>
         </div>
         <div id="theory-topic-tabs" class="flex flex-wrap gap-1.5 pt-2 border-t border-slate-100"></div>
@@ -187,6 +190,8 @@
       <div id="minigame-arena" class="hidden bg-white rounded-2xl border-2 border-amber-300 p-5 sm:p-6 shadow-md space-y-4 fade-in"></div>
       <!-- Interactive Simulation Arena -->
       <div id="simulation-arena" class="hidden bg-white rounded-2xl border-2 border-sky-300 p-5 sm:p-6 shadow-md space-y-4 fade-in"></div>
+      <!-- Virtual Lab Arena (All Practical Lessons Grades 10-11-12) -->
+      <div id="vlab-arena" class="hidden bg-white rounded-2xl border-2 border-emerald-300 p-5 sm:p-6 shadow-md space-y-4 fade-in"></div>
 
       <div id="theory-content" class="space-y-4"></div>
     </section>
@@ -947,28 +952,57 @@
     <section id="view-teacher" class="hidden space-y-6 fade-in">
 
       <!-- Teacher Login Gate -->
-      <div id="teacher-gate" class="max-w-md mx-auto bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-xs text-center space-y-4 mt-8">
+      <div id="teacher-gate" class="max-w-lg mx-auto bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-xs text-center space-y-4 mt-8">
         <div class="w-12 h-12 rounded-2xl bg-slate-900 text-white flex items-center justify-center mx-auto">
           <i data-lucide="lock" class="w-6 h-6"></i>
         </div>
         <div>
-          <h2 class="text-xl font-bold text-slate-900">Khu vực dành riêng cho Giáo viên</h2>
-          <p class="text-sm text-slate-500 mt-1">Học sinh không được phép xem bảng điểm tổng hợp. Vui lòng nhập mật khẩu giáo viên để mở khoá.</p>
+          <h2 class="text-xl font-bold text-slate-900">Khu vực Giáo viên &amp; Quản trị (Admin)</h2>
+          <p class="text-sm text-slate-500 mt-1">Đăng nhập bằng tài khoản <b>Admin</b> để tạo phòng cho từng giáo viên, hoặc chọn <b>Phòng Giáo viên</b> được cấp để quản lí lớp học của mình.</p>
         </div>
-        <div class="text-left space-y-2">
-          <label for="teacher-pwd-input" class="block text-xs font-semibold text-slate-600">Mật khẩu Giáo viên</label>
-          <input id="teacher-pwd-input" type="password" placeholder="Nhập mật khẩu..." class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-slate-900" />
+
+        <div class="inline-flex items-center gap-1 bg-slate-100 p-1 rounded-xl">
+          <button id="gate-tab-room" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white shadow-xs transition">Phòng Giáo viên</button>
+          <button id="gate-tab-admin" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition">Quản trị (Admin)</button>
         </div>
-        <button id="btn-teacher-login" type="button" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold transition">
-          Mở khoá bảng kết quả
-        </button>
+
+        <!-- Teacher Room Login -->
+        <div id="gate-panel-room" class="text-left space-y-3">
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label for="teacher-room-select" class="block text-xs font-semibold text-slate-600">Chọn Phòng học của Giáo viên</label>
+              <button id="btn-refresh-rooms-gate" type="button" class="text-[11px] font-semibold text-indigo-600 hover:underline">Làm mới danh sách</button>
+            </div>
+            <select id="teacher-room-select" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-indigo-500">
+              <option value="">-- Chưa có phòng giáo viên nào --</option>
+            </select>
+          </div>
+          <div>
+            <label for="teacher-room-pwd" class="block text-xs font-semibold text-slate-600 mb-1">Mật khẩu vào phòng</label>
+            <input id="teacher-room-pwd" type="password" placeholder="Nhập mật khẩu phòng do Admin cấp..." class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <button id="btn-room-login" type="button" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition">
+            Vào phòng Giáo viên
+          </button>
+        </div>
+
+        <!-- Admin Login -->
+        <div id="gate-panel-admin" class="hidden text-left space-y-3">
+          <div>
+            <label for="teacher-pwd-input" class="block text-xs font-semibold text-slate-600 mb-1">Mật khẩu Quản trị (Admin)</label>
+            <input id="teacher-pwd-input" type="password" placeholder="Nhập mật khẩu Admin..." class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-slate-900" />
+          </div>
+          <button id="btn-teacher-login" type="button" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold transition">
+            Mở khoá quyền Admin
+          </button>
+        </div>
       </div>
 
       <!-- Teacher Dashboard -->
       <div id="teacher-dashboard" class="hidden space-y-6">
         <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-900 text-white mb-1.5">
+            <span id="teacher-role-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-900 text-white mb-1.5">
               <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> Chế độ Giáo viên đã mở khoá
             </span>
             <h2 class="text-xl font-bold text-slate-900">Quản lí &amp; Thống kê kết quả làm bài của học sinh</h2>
@@ -998,6 +1032,59 @@
               <i data-lucide="log-out" class="w-4 h-4"></i> Khoá lại
             </button>
           </div>
+        </div>
+
+        <!-- ADMIN ONLY: Manage Teacher Rooms -->
+        <div id="admin-rooms-panel" class="hidden bg-white rounded-2xl border-2 border-slate-800/20 p-5 shadow-xs space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                <i data-lucide="building-2" class="w-4 h-4 text-slate-800"></i>
+                Quản trị (Admin): Tạo &amp; Quản lí Phòng học cho từng Giáo viên
+              </h3>
+              <p class="text-xs text-slate-500 mt-0.5">Admin tạo phòng kèm mật khẩu cho từng giáo viên; giáo viên vào phòng nào sẽ tự tạo lớp và quản lí riêng học sinh của mình.</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div>
+              <label for="ar-room-name" class="block text-xs font-semibold text-slate-600 mb-1">Tên phòng học *</label>
+              <input id="ar-room-name" type="text" placeholder="VD: Phòng Sinh 12 - Cô Lan" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <div>
+              <label for="ar-teacher-name" class="block text-xs font-semibold text-slate-600 mb-1">Họ tên Giáo viên *</label>
+              <input id="ar-teacher-name" type="text" placeholder="VD: Cô Nguyễn Thị Lan" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <div>
+              <label for="ar-room-pwd" class="block text-xs font-semibold text-slate-600 mb-1">Mật khẩu phòng *</label>
+              <input id="ar-room-pwd" type="text" placeholder="VD: LAN2026" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <div class="flex items-end">
+              <button id="btn-admin-create-room" type="button" class="w-full py-2 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold transition">
+                + Tạo phòng Giáo viên
+              </button>
+            </div>
+          </div>
+
+          <div id="admin-rooms-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+        </div>
+
+        <!-- TEACHER ROOM: Manage Own Classes -->
+        <div id="room-classes-panel" class="hidden bg-gradient-to-br from-emerald-50/70 to-white rounded-2xl border border-emerald-200 p-5 shadow-xs space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-base font-bold text-emerald-950 flex items-center gap-2">
+                <i data-lucide="users" class="w-4 h-4 text-emerald-600"></i>
+                Lớp học riêng của tôi (<span id="room-owner-label">Giáo viên</span>)
+              </h3>
+              <p class="text-xs text-emerald-800/80 mt-0.5">Thêm các lớp thầy/cô phụ trách (VD: 12A1, 12A2). Bảng điểm và thống kê sẽ tự động lọc theo học sinh thuộc các lớp và đề của phòng này.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <input id="room-new-class-input" type="text" placeholder="VD: 12A1" class="w-28 px-3 py-1.5 rounded-xl border border-emerald-300 text-sm bg-white uppercase" />
+              <button id="btn-room-add-class" type="button" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">+ Thêm lớp</button>
+            </div>
+          </div>
+          <div id="room-classes-chips" class="flex flex-wrap gap-2"></div>
         </div>
 
         <!-- Teacher: Create Online Test with Password -->
@@ -1100,9 +1187,14 @@
           </div>
 
                     <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
-            <button id="btn-create-online-test" type="button" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition shadow-xs">
-              <i data-lucide="send" class="w-4 h-4"></i> Phát hành bài kiểm tra Online
-            </button>
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="btn-preview-online-test" type="button" class="px-4 py-2.5 rounded-xl bg-white border border-indigo-300 hover:bg-indigo-50 text-indigo-800 text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition shadow-xs">
+                <i data-lucide="eye" class="w-4 h-4"></i> Xem trước đề
+              </button>
+              <button id="btn-create-online-test" type="button" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition shadow-xs">
+                <i data-lucide="send" class="w-4 h-4"></i> Phát hành bài kiểm tra Online
+              </button>
+            </div>
           </div>
 
           <div id="ot-created-link-box" class="hidden p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 space-y-2">
@@ -1469,6 +1561,8 @@
     let state = {
       activeTab: 'student',
       teacherUnlocked: false,
+      teacherRole: 'admin', // 'admin' | 'room'
+      activeRoomId: null,
       customExams: safeGetStorage(STORAGE_KEYS.CUSTOM_EXAMS, []),
       onlineTests: safeGetStorage(STORAGE_KEYS.ONLINE_TESTS, []),
       results: safeGetStorage(STORAGE_KEYS.RESULTS, []),
@@ -2134,6 +2228,7 @@
         breakdown,
         durationSec: qz.elapsedSec,
         exitCount: qz.exitCount || 0,
+        roomId: qz.roomId || (String(qz.examId || '').startsWith('OT_') ? (state.onlineTests.find(t => t.id === qz.examId)?.roomId || '') : ''),
         synced: false,
         submittedAt: new Date().toISOString(),
         details
@@ -3362,7 +3457,28 @@
     function renderTeacherView() {
       document.getElementById('teacher-gate').classList.toggle('hidden', state.teacherUnlocked);
       document.getElementById('teacher-dashboard').classList.toggle('hidden', !state.teacherUnlocked);
-      if (state.teacherUnlocked) {
+      if (!state.teacherUnlocked) {
+        renderGateRoomSelect();
+        syncTeacherRoomsFromFirebase().then(ok => { if (ok) renderGateRoomSelect(); });
+      } else {
+        const isAdmin = state.teacherRole === 'admin';
+        const room = isAdmin ? null : getActiveTeacherRoom();
+        const badgeEl = document.getElementById('teacher-role-badge');
+        if (badgeEl) {
+          badgeEl.innerHTML = isAdmin
+            ? '<i data-lucide="shield-check" class="w-3.5 h-3.5"></i> Quyền Quản trị (Admin) — Toàn hệ thống'
+            : `<i data-lucide="user-check" class="w-3.5 h-3.5"></i> Phòng: ${escapeHtml(room?.roomName || '')} (${escapeHtml(room?.teacherName || '')})`;
+        }
+        document.getElementById('admin-rooms-panel')?.classList.toggle('hidden', !isAdmin);
+        document.getElementById('room-classes-panel')?.classList.toggle('hidden', isAdmin);
+        document.getElementById('btn-change-pwd')?.classList.toggle('hidden', !isAdmin);
+        document.getElementById('btn-edit-author')?.classList.toggle('hidden', !isAdmin);
+        if (isAdmin) {
+          renderAdminRoomsList();
+          syncTeacherRoomsFromFirebase().then(ok => { if (ok && state.teacherUnlocked && state.teacherRole === 'admin') renderAdminRoomsList(); });
+        } else {
+          renderRoomClassesPanel();
+        }
         updateFbStatusUI();
         initOnlineTestSources();
         renderTeacherOnlineTests();
@@ -3384,6 +3500,8 @@
       const val = document.getElementById('teacher-pwd-input').value.trim();
       if (val === getTeacherPwd()) {
         state.teacherUnlocked = true;
+        state.teacherRole = 'admin';
+        state.activeRoomId = null;
         document.getElementById('teacher-pwd-input').value = '';
         renderTeacherView();
         showToast('Đăng nhập chế độ Giáo viên thành công!', 'success');
@@ -3398,6 +3516,7 @@
 
     document.getElementById('btn-teacher-logout').addEventListener('click', () => {
       state.teacherUnlocked = false;
+      state.activeRoomId = null;
       renderTeacherView();
       showToast('Đã khoá chế độ Giáo viên.', 'info');
     });
@@ -3458,13 +3577,27 @@
       return String(c || '').trim().toUpperCase().replace(/\s+/g, '');
     }
 
+    function getScopedTeacherResults() {
+      const all = state.results || [];
+      if (state.teacherRole !== 'room' || !state.activeRoomId) return all;
+      const room = getActiveTeacherRoom();
+      if (!room) return [];
+      const clsSet = new Set((room.classes || []).map(normalizeClassStr));
+      return all.filter(r => {
+        if (!r) return false;
+        if (r.roomId && r.roomId === room.id) return true;
+        if (clsSet.size > 0 && clsSet.has(normalizeClassStr(r.studentClass))) return true;
+        return false;
+      });
+    }
+
     function getFilteredTeacherResults() {
       const nameQ = (document.getElementById('filter-name')?.value || '').trim().toLowerCase();
       const clsQ = normalizeClassStr(document.getElementById('filter-class')?.value || '');
       const catQ = document.getElementById('filter-category')?.value || '';
       const topQ = document.getElementById('filter-topic')?.value || '';
 
-      return (state.results || []).filter(r => {
+      return getScopedTeacherResults().filter(r => {
         if (!r) return false;
         if (nameQ && !String(r.studentName || '').toLowerCase().includes(nameQ)) return false;
         if (clsQ && normalizeClassStr(r.studentClass) !== clsQ) return false;
@@ -3480,8 +3613,11 @@
       if (!clsSel || !topSel) return;
       const prevCls = clsSel.value;
       const prevTop = topSel.value;
-      const classes = [...new Set(state.results.map(r => normalizeClassStr(r && r.studentClass)).filter(Boolean))].sort();
-      const topics = [...new Set(state.results.map(r => String((r && r.examTitle) || '')).filter(Boolean))];
+      const scoped = getScopedTeacherResults();
+      const room = state.teacherRole === 'room' ? getActiveTeacherRoom() : null;
+      const roomClasses = room ? (room.classes || []).map(normalizeClassStr) : [];
+      const classes = [...new Set([...roomClasses, ...scoped.map(r => normalizeClassStr(r && r.studentClass))].filter(Boolean))].sort();
+      const topics = [...new Set(scoped.map(r => String((r && r.examTitle) || '')).filter(Boolean))];
       clsSel.innerHTML = '<option value="">Tất cả các lớp</option>' + classes.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
       topSel.innerHTML = '<option value="">Tất cả chủ đề / đề thi</option>' + topics.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('');
       if (prevCls && classes.includes(prevCls)) clsSel.value = prevCls;
@@ -4495,11 +4631,14 @@
       const listEl = document.getElementById('teacher-online-tests-list');
       if (!listEl) return;
       listEl.innerHTML = '';
-      if (state.onlineTests.length === 0) {
+      const visibleTests = state.teacherRole === 'room' && state.activeRoomId
+        ? state.onlineTests.filter(ot => ot.roomId === state.activeRoomId)
+        : state.onlineTests;
+      if (visibleTests.length === 0) {
         listEl.innerHTML = '<div class="col-span-full text-xs text-slate-400 text-center py-3">Chưa có bài kiểm tra online nào được phát hành.</div>';
         return;
       }
-      state.onlineTests.forEach(ot => {
+      visibleTests.forEach(ot => {
         const card = document.createElement('div');
         card.className = 'p-3.5 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between gap-3';
         card.innerHTML = `
@@ -4560,10 +4699,74 @@
       });
     }
 
-    document.getElementById('btn-create-online-test').addEventListener('click', () => {
-      const title = document.getElementById('ot-title').value.trim();
+    var otPreviewPool = null;
+
+    function buildOnlineTestPool() {
       const src = document.getElementById('ot-source').value;
       const count = Number(document.getElementById('ot-count').value);
+      const multiOt = getMultiSelectedPool('ot');
+      let pool = [];
+      if (otUploadedQuestions && otUploadedQuestions.length > 0) {
+        pool = otUploadedQuestions.map(q => ({ ...q, options: Array.isArray(q.options) ? [...q.options] : [], statements: Array.isArray(q.statements) ? q.statements.map(s => ({ ...s })) : undefined }));
+      } else if (otMatrixSpec) {
+        pool = buildQuestionsFromMatrixSpec(otMatrixSpec, count);
+      } else if (multiOt.used) {
+        if (!multiOt.pool.length) return [];
+        pool = shuffleArray(multiOt.pool).slice(0, count);
+      } else if (src === 'all' || src === 'multi_topics' || src === 'multi_lessons') {
+        pool = shuffleArray(BASE_QUESTIONS).slice(0, count);
+      } else if (src.startsWith('topic_')) {
+        const tid = Number(src.replace('topic_', ''));
+        pool = shuffleArray(BASE_QUESTIONS.filter(q => q.topic === tid)).slice(0, count);
+      } else if (src.startsWith('custom_')) {
+        const cid = src.replace('custom_', '');
+        const ex = state.customExams.find(x => x.id === cid);
+        pool = ex ? shuffleArray(ex.questions).slice(0, count) : [];
+      }
+      return pool;
+    }
+
+    document.getElementById('btn-preview-online-test').addEventListener('click', () => {
+      const pool = buildOnlineTestPool();
+      if (!pool.length) {
+        showToast('Chưa có câu hỏi phù hợp để xem trước (hãy kiểm tra nguồn câu hỏi hoặc chủ đề/bài đã chọn)!', 'warning');
+        return;
+      }
+      otPreviewPool = pool;
+      const letters = ['A', 'B', 'C', 'D'];
+      const title = document.getElementById('ot-title').value.trim() || 'Đề kiểm tra Online (Xem trước)';
+      const previewHtml = `
+        <div class="text-xs text-slate-500 mb-3">
+          <b>${escapeHtml(title)}</b> • Tổng: <b>${pool.length} câu</b> (Đáp án đúng được tô xanh)
+        </div>
+        <div class="space-y-2.5 max-h-[58vh] overflow-y-auto pr-1">
+          ${pool.map((q, i) => {
+            let ansBlock = '';
+            if (q.type === 'tf') {
+              ansBlock = (q.statements || []).map(s => `<div class="px-2 py-1 rounded text-xs ${s.ans ? 'bg-emerald-50 text-emerald-800 font-semibold' : 'bg-rose-50/70 text-rose-800'}">${escapeHtml(s.text)} → <b>${s.ans ? 'Đúng' : 'Sai'}</b></div>`).join('');
+            } else if (q.type === 'short') {
+              ansBlock = `<div class="px-2.5 py-1 rounded bg-emerald-50 text-emerald-800 text-xs font-bold">Đáp án ngắn: ${escapeHtml(q.ansText || '')}</div>`;
+            } else {
+              ansBlock = `<div class="grid grid-cols-1 sm:grid-cols-2 gap-1 text-xs">${(q.options || []).map((o, oi) => `<div class="px-2 py-1 rounded ${oi === q.ans ? 'bg-emerald-50 text-emerald-800 font-bold border border-emerald-200' : 'text-slate-600'}">${letters[oi]}. ${escapeHtml(o)}</div>`).join('')}</div>`;
+            }
+            return `
+              <div class="p-3 rounded-xl border border-slate-200 bg-slate-50/60 space-y-1.5">
+                <div class="text-xs font-bold text-slate-900">Câu ${i + 1} (${escapeHtml(q.level || 'Hiểu')}): ${escapeHtml(q.q)}</div>
+                ${ansBlock}
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+      openModal('Xem trước đề kiểm tra Online', previewHtml, [
+        { label: 'Đóng', cls: 'px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-xs font-semibold' },
+        { label: 'Đổi bộ câu khác', cls: 'px-4 py-2 rounded-xl bg-amber-500 text-white text-xs font-bold', onClick: () => { otPreviewPool = null; setTimeout(() => document.getElementById('btn-preview-online-test').click(), 60); } },
+        { label: 'Phát hành ngay đề này', cls: 'px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold', onClick: () => document.getElementById('btn-create-online-test').click() }
+      ]);
+    });
+
+    document.getElementById('btn-create-online-test').addEventListener('click', () => {
+      const title = document.getElementById('ot-title').value.trim();
       const durationMin = Number(document.getElementById('ot-duration').value);
       const password = document.getElementById('ot-password').value.trim();
       const startTime = document.getElementById('ot-start-time').value || '';
@@ -4578,28 +4781,8 @@
         return;
       }
 
-      let pool = [];
-      const multiOt = getMultiSelectedPool('ot');
-      if (otUploadedQuestions && otUploadedQuestions.length > 0) {
-        pool = otUploadedQuestions.map(q => ({ ...q, options: Array.isArray(q.options) ? [...q.options] : [], statements: Array.isArray(q.statements) ? q.statements.map(s => ({ ...s })) : undefined }));
-      } else if (otMatrixSpec) {
-        pool = buildQuestionsFromMatrixSpec(otMatrixSpec, count);
-      } else if (multiOt.used) {
-        if (!multiOt.pool.length) {
-          showToast('Không có câu hỏi cho các chủ đề/bài đã chọn!', 'warning');
-          return;
-        }
-        pool = shuffleArray(multiOt.pool).slice(0, count);
-      } else if (src === 'all') {
-        pool = shuffleArray(BASE_QUESTIONS).slice(0, count);
-      } else if (src.startsWith('topic_')) {
-        const tid = Number(src.replace('topic_', ''));
-        pool = shuffleArray(BASE_QUESTIONS.filter(q => q.topic === tid)).slice(0, count);
-      } else if (src.startsWith('custom_')) {
-        const cid = src.replace('custom_', '');
-        const ex = state.customExams.find(x => x.id === cid);
-        pool = ex ? shuffleArray(ex.questions).slice(0, count) : [];
-      }
+      const pool = otPreviewPool && otPreviewPool.length ? otPreviewPool : buildOnlineTestPool();
+      otPreviewPool = null;
 
       if (pool.length === 0) {
         showToast('Nguồn đề không có câu hỏi nào!', 'error');
@@ -4608,6 +4791,8 @@
 
       const testObj = {
         id: 'OT_' + Date.now(),
+        roomId: state.teacherRole === 'room' ? (state.activeRoomId || '') : 'ADMIN',
+        teacherName: state.teacherRole === 'room' ? (getActiveTeacherRoom()?.teacherName || 'Giáo viên') : 'Admin',
         title,
         durationMin,
         password,
@@ -8207,6 +8392,632 @@
         matrixClearBtn.classList.add('hidden');
       });
     }
+
+
+    // ==================== VIRTUAL LAB (THÍ NGHIỆM ẢO 3 KHỐI 10–11–12) ====================
+    const VLAB_CATALOG = [
+      // Lớp 12 (5 bài thực hành)
+      { id: 'b12_6',  grade: 12, title: 'Bài 6: Tách chiết DNA' },
+      { id: 'b12_14', grade: 12, title: 'Bài 14: Quan sát đột biến NST' },
+      { id: 'b12_17', grade: 12, title: 'Bài 17: Thường biến ở cây trồng' },
+      { id: 'b12_25', grade: 12, title: 'Bài 25: Kích thước quần thể' },
+      { id: 'b12_32', grade: 12, title: 'Bài 32: Hệ sinh thái nhân tạo' },
+      // Lớp 11 (4 bài thực hành)
+      { id: 'b11_thoat', grade: 11, title: 'TH 1A: Thoát hơi nước (CoCl₂)' },
+      { id: 'b11_hohap', grade: 11, title: 'TH 1A: Hô hấp hạt nảy mầm' },
+      { id: 'b11_tim',   grade: 11, title: 'TH 1B: Đo nhịp tim & huyết áp' },
+      { id: 'b11_huong', grade: 11, title: 'TH 2–3: Hướng sáng & Bấm ngọn' },
+      // Lớp 10 (6 bài thực hành)
+      { id: 'b10_6',  grade: 10, title: 'Bài 6: Nhận biết phân tử SH' },
+      { id: 'b10_9',  grade: 10, title: 'Bài 9: Quan sát tế bào (KHV)' },
+      { id: 'b10_11', grade: 10, title: 'Bài 11: Co & phản co nguyên sinh' },
+      { id: 'b10_15', grade: 10, title: 'Bài 15: Hoạt tính Enzyme Amylase' },
+      { id: 'b10_18', grade: 10, title: 'Bài 18: Tiêu bản Nguyên & Giảm phân' },
+      { id: 'b10_23', grade: 10, title: 'Bài 23: Lên men vi sinh vật' }
+    ];
+
+    const vlabState = {
+      grade: 12,
+      active: 'b12_6',
+      dnaStep: 0,
+      mutCase: 'normal',
+      modWater: 'full',
+      popM: 40, popC: 50, popR: 10,
+      ecoLight: true, ecoPlants: true,
+      coclSide: 'lower',
+      respTube: 'germinating',
+      bpState: 'rest',
+      tropLight: 'right',
+      bioMol: 'starch',
+      khvSample: 'onion',
+      osmosis: 'normal',
+      enzTemp: 37,
+      prepType: 'mito',
+      fermWarm: true
+    };
+
+    function renderVirtualLab() {
+      const arena = document.getElementById('vlab-arena');
+      if (!arena) return;
+      arena.classList.remove('hidden');
+
+      const gradeLabs = VLAB_CATALOG.filter(x => x.grade === vlabState.grade);
+      if (!gradeLabs.some(x => x.id === vlabState.active)) {
+        vlabState.active = gradeLabs[0].id;
+      }
+
+      let body = '';
+      const id = vlabState.active;
+
+      if (id === 'b12_6') {
+        const steps = [
+          { name: '1. Nghiền mẫu chuối', color: '#fef3c7', desc: 'Nghiền nhuyễn mô thực vật (chuối chín/dâu tây) để phá vỡ cơ học thành tế bào.' },
+          { name: '2. Nước rửa chén + NaCl', color: '#bae6fd', desc: 'Chất tẩy rửa hoà tan màng lipid; NaCl giúp tách protein histone và kết tụ DNA.' },
+          { name: '3. Rót cồn Ethanol lạnh', color: '#e0f2fe', desc: 'Rót nhẹ cồn 70–90° LẠNH lên thành ống nghiêng: DNA không tan trong cồn lạnh → nổi thành sợi trắng đục!' }
+        ];
+        const st = steps[vlabState.dnaStep];
+        body = `
+          <div class="flex flex-wrap gap-1.5 mb-3">
+            ${steps.map((s, i) => `<button type="button" data-vl-dnastep="${i}" class="px-3 py-1.5 rounded-xl text-xs font-bold ${vlabState.dnaStep === i ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-700'}">${s.name}</button>`).join('')}
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-[220px_1fr] gap-4 items-center bg-slate-50 p-4 rounded-2xl border border-slate-200">
+            <svg viewBox="0 0 180 175" class="w-44 mx-auto bg-white rounded-xl border border-slate-200">
+              <rect x="65" y="24" width="46" height="128" rx="20" fill="#f8fafc" stroke="#475569" stroke-width="2.5"/>
+              <rect x="67" y="76" width="42" height="74" rx="16" fill="${st.color}"/>
+              ${vlabState.dnaStep === 1 ? `<circle cx="80" cy="100" r="4" fill="#0284c7" class="sim-float"/><circle cx="96" cy="115" r="4" fill="#0284c7" class="sim-float"/>` : ''}
+              ${vlabState.dnaStep === 2 ? `
+                <rect x="67" y="42" width="42" height="36" fill="#eff6ff"/>
+                <path d="M 135 12 L 106 42" stroke="#38bdf8" stroke-width="4" stroke-linecap="round" class="sim-dash"/>
+                <path d="M 74 52 Q 88 45, 102 56 Q 78 62, 96 68" fill="none" stroke="#ffffff" stroke-width="3.5" class="sim-float"/>
+                <text x="88" y="18" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#0369a1">Cồn lạnh → DNA kết tủa</text>
+              ` : ''}
+            </svg>
+            <div class="space-y-2 text-xs sm:text-sm text-slate-700">
+              <div class="font-bold text-emerald-900">${st.name}</div>
+              <p>${st.desc}</p>
+            </div>
+          </div>
+        `;
+      } else if (id === 'b12_14') {
+        const cases = {
+          normal: { name: 'Người bình thường (2n = 46)', c21: 2, sex: 'XX / XY', note: 'Cặp NST số 21 có 2 chiếc bình thường; tổng cộng 46 NST.' },
+          down:   { name: 'Hội chứng Down (2n + 1 = 47)', c21: 3, sex: 'XX / XY', note: 'Cặp NST số 21 có 3 chiếc (thể ba 21) do không phân li trong giảm phân.' },
+          turner: { name: 'Hội chứng Turner (2n - 1 = 45)', c21: 2, sex: 'XO (1 NST X)', note: 'Mất 1 NST giới tính (44A + XO), biểu hiện ở nữ giới.' }
+        };
+        const cs = cases[vlabState.mutCase];
+        body = `
+          <div class="flex flex-wrap gap-1.5 mb-3">
+            <button type="button" data-vl-mut="normal" class="px-3 py-1.5 rounded-xl text-xs font-bold ${vlabState.mutCase === 'normal' ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-700'}">Bình thường (46)</button>
+            <button type="button" data-vl-mut="down" class="px-3 py-1.5 rounded-xl text-xs font-bold ${vlabState.mutCase === 'down' ? 'bg-rose-600 text-white' : 'bg-slate-100 text-slate-700'}">Hội chứng Down (47)</button>
+            <button type="button" data-vl-mut="turner" class="px-3 py-1.5 rounded-xl text-xs font-bold ${vlabState.mutCase === 'turner' ? 'bg-amber-500 text-white' : 'bg-slate-100 text-slate-700'}">Hội chứng Turner (45)</button>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-[220px_1fr] gap-4 items-center bg-slate-50 p-4 rounded-2xl border border-slate-200">
+            <svg viewBox="0 0 180 160" class="w-44 mx-auto bg-white rounded-full border-4 border-slate-700 shadow-xs">
+              <text x="90" y="34" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#475569">Karyotype (Cặp 21 &amp; GT)</text>
+              <g class="sim-float">
+                <line x1="48" y1="55" x2="48" y2="85" stroke="#059669" stroke-width="5" stroke-linecap="round"/>
+                <line x1="60" y1="55" x2="60" y2="85" stroke="#059669" stroke-width="5" stroke-linecap="round"/>
+                ${cs.c21 === 3 ? `<line x1="72" y1="55" x2="72" y2="85" stroke="#e11d48" stroke-width="5" stroke-linecap="round"/>` : ''}
+                <text x="60" y="100" text-anchor="middle" font-size="9" font-weight="bold" fill="#0f172a">Cặp 21 (${cs.c21})</text>
+              </g>
+              <g class="sim-orbit">
+                <line x1="115" y1="50" x2="115" y2="88" stroke="#2563eb" stroke-width="5" stroke-linecap="round"/>
+                ${vlabState.mutCase !== 'turner' ? `<line x1="130" y1="50" x2="130" y2="88" stroke="#7c3aed" stroke-width="5" stroke-linecap="round"/>` : ''}
+                <text x="122" y="102" text-anchor="middle" font-size="9" font-weight="bold" fill="#1e3a8a">${cs.sex}</text>
+              </g>
+            </svg>
+            <div class="space-y-2 text-xs sm:text-sm">
+              <div class="font-bold text-slate-900">${cs.name}</div>
+              <p class="text-slate-700">${cs.note}</p>
+            </div>
+          </div>
+        `;
+      } else if (id === 'b12_17') {
+        const full = vlabState.modWater === 'full';
+        body = `
+          <div class="flex gap-1.5 mb-3">
+            <button type="button" data-vl-mod="full" class="px-3 py-1.5 rounded-xl text-xs font-bold ${full ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-700'}">Lô đối chứng (Tưới hằng ngày)</button>
+            <button type="button" data-vl-mod="dry" class="px-3 py-1.5 rounded-xl text-xs font-bold ${!full ? 'bg-amber-500 text-white' : 'bg-slate-100 text-slate-700'}">Lô thực nghiệm (Tưới 1 lần/tuần)</button>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-[220px_1fr] gap-4 items-center bg-emerald-50/70 border border-emerald-200 p-4 rounded-2xl">
+            <svg viewBox="0 0 180 165" class="w-44 mx-auto bg-white rounded-xl border border-emerald-200">
+              <rect x="60" y="120" width="60" height="30" rx="6" fill="#b45309"/>
+              <line x1="90" y1="120" x2="90" y2="${full ? 35 : 80}" stroke="#15803d" stroke-width="5" stroke-linecap="round"/>
+              <ellipse cx="70" cy="${full ? 55 : 92}" rx="${full ? 20 : 12}" ry="${full ? 10 : 6}" fill="#22c55e" class="sim-float"/>
+              <ellipse cx="110" cy="${full ? 45 : 88}" rx="${full ? 20 : 12}" ry="${full ? 10 : 6}" fill="#16a34a" class="sim-float"/>
+              ${full ? `<line x1="50" y1="15" x2="50" y2="55" stroke="#0ea5e9" stroke-width="2.5" class="sim-dash"/><line x1="130" y1="15" x2="130" y2="55" stroke="#0ea5e9" stroke-width="2.5" class="sim-dash"/>` : ''}
+              <text x="90" y="22" text-anchor="middle" font-size="10" font-weight="bold" fill="#065f46">${full ? 'Cao ~45 cm' : 'Cao ~22 cm'}</text>
+            </svg>
+            <div class="text-xs sm:text-sm">
+              <div class="font-bold text-emerald-950">${full ? 'Cây rau muống cao, thân mập, lá xanh to' : 'Cây rau muống thấp, thân mảnh, lá nhỏ'}</div>
+              <p class="text-slate-700 mt-1">Cùng 1 kiểu gene (cắt từ 1 cây mẹ), môi trường nước khác nhau tạo kiểu hình khác nhau → <b>Thường biến</b> (không di truyền).</p>
+            </div>
+          </div>
+        `;
+      } else if (id === 'b12_25') {
+        const est = Math.round((vlabState.popM * vlabState.popC) / Math.max(1, vlabState.popR));
+        body = `
+          <div class="grid grid-cols-1 md:grid-cols-[220px_1fr] gap-4 items-center bg-slate-50 p-4 rounded-2xl border border-slate-200 text-xs sm:text-sm">
+            <svg viewBox="0 0 180 140" class="w-44 mx-auto bg-sky-50 rounded-xl border border-sky-200">
+              <circle cx="42" cy="45" r="7" fill="#e11d48" class="sim-orbit"/><circle cx="115" cy="38" r="7" fill="#e11d48" class="sim-orbit"/>
+              <circle cx="80" cy="85" r="7" fill="#0284c7" class="sim-float"/><circle cx="140" cy="95" r="7" fill="#0284c7" class="sim-float"/>
+              <circle cx="45" cy="105" r="7" fill="#0284c7" class="sim-orbit"/><circle cx="125" cy="70" r="7" fill="#0284c7" class="sim-float"/>
+              <text x="90" y="130" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#0369a1">Đỏ: Có dấu (R) • Xanh: Không dấu</text>
+            </svg>
+            <div class="space-y-3">
+              <div class="font-bold text-slate-900">Bắt – Đánh dấu – Thả lại (Lincoln–Petersen):</div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <div><label class="font-semibold">M: <b>${vlabState.popM}</b></label><input id="vl-pop-m" type="range" min="20" max="100" value="${vlabState.popM}" class="w-full accent-emerald-600"/></div>
+                <div><label class="font-semibold">C: <b>${vlabState.popC}</b></label><input id="vl-pop-c" type="range" min="20" max="100" value="${vlabState.popC}" class="w-full accent-sky-600"/></div>
+                <div><label class="font-semibold">R: <b>${vlabState.popR}</b></label><input id="vl-pop-r" type="range" min="5" max="40" value="${vlabState.popR}" class="w-full accent-rose-600"/></div>
+              </div>
+              <div class="p-2.5 rounded-xl bg-white border border-emerald-200 font-bold text-emerald-800">N = (${vlabState.popM} × ${vlabState.popC}) / ${vlabState.popR} ≈ ${est} cá thể</div>
+            </div>
+          </div>
+        `;
+      } else if (id === 'b12_32') {
+        const balanced = vlabState.ecoLight && vlabState.ecoPlants;
+        body = `
+          <div class="flex flex-wrap gap-2 mb-3">
+            <button id="vl-eco-light" type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold ${vlabState.ecoLight ? 'bg-amber-500 text-white' : 'bg-slate-200 text-slate-700'}">☀️ Ánh sáng: ${vlabState.ecoLight ? 'BẬT' : 'TẮT'}</button>
+            <button id="vl-eco-plant" type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold ${vlabState.ecoPlants ? 'bg-emerald-600 text-white' : 'bg-slate-200 text-slate-700'}">🌿 Rong thuỷ sinh: ${vlabState.ecoPlants ? 'CÓ' : 'KHÔNG'}</button>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-[220px_1fr] gap-4 items-center p-4 rounded-2xl border ${balanced ? 'bg-emerald-50 border-emerald-200' : 'bg-rose-50 border-rose-200'} text-xs sm:text-sm">
+            <svg viewBox="0 0 180 150" class="w-44 mx-auto bg-white rounded-xl border border-slate-300">
+              ${vlabState.ecoLight ? `<circle cx="150" cy="24" r="14" fill="#fbbf24" class="sim-float"/>` : ''}
+              <rect x="20" y="35" width="140" height="95" rx="10" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+              ${vlabState.ecoPlants ? `<path d="M 45 128 Q 52 90, 44 65 M 60 128 Q 68 95, 58 70" fill="none" stroke="#16a34a" stroke-width="4" stroke-linecap="round"/><circle cx="52" cy="58" r="3.5" fill="#10b981" class="sim-float"/>` : ''}
+              <text x="112" y="88" font-size="22" class="sim-orbit">🐟</text>
+              <text x="90" y="144" text-anchor="middle" font-size="9.5" font-weight="bold" fill="${balanced ? '#047857' : '#be123c'}">${balanced ? 'O₂ ↔ CO₂ Cân bằng' : 'Thiếu O₂!'}</text>
+            </svg>
+            <div class="space-y-1.5">
+              <div class="font-bold">${balanced ? '✓ Bể thuỷ sinh cân bằng bền vững!' : '⚠ Bể thuỷ sinh mất cân bằng (cá thiếu O₂)!'}</div>
+              <p class="text-slate-700">${balanced ? 'Rong thuỷ sinh nhận ánh sáng quang hợp tạo O₂ cho cá và hấp thụ CO₂, chất thải khoáng.' : 'Thiếu ánh sáng hoặc thiếu thực vật sản xuất → không tạo đủ O₂ và tích tụ chất độc.'}</p>
+            </div>
+          </div>
+        `;
+      } else if (id === 'b11_thoat') {
+        const lower = vlabState.coclSide === 'lower';
+        body = `
+          <div class="flex gap-1.5 mb-3">
+            <button type="button" data-vl-cocl="upper" class="px-3 py-1.5 rounded-xl text-xs font-bold ${!lower ? 'bg-sky-600 text-white' : 'bg-slate-100 text-slate-700'}">Áp giấy CoCl₂ mặt TRÊN lá</button>
+            <button type="button" data-vl-cocl="lower" class="px-3 py-1.5 rounded-xl text-xs font-bold ${lower ? 'bg-rose-600 text-white' : 'bg-slate-100 text-slate-700'}">Áp giấy CoCl₂ mặt DƯỚI lá</button>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-[220px_1fr] gap-4 items-center bg-slate-50 p-4 rounded-2xl border border-slate-200 text-xs sm:text-sm">
+            <svg viewBox="0 0 180 140" class="w-44 mx-auto bg-white rounded-xl border border-slate-200">
+              <ellipse cx="90" cy="70" rx="68" ry="26" fill="#22c55e" stroke="#15803d" stroke-width="2"/>
+              <rect x="65" y="${lower ? 82 : 34}" width="50" height="20" rx="4" fill="${lower ? '#f9a8d4' : '#7dd3fc'}" stroke="#334155" stroke-width="1.5"/>
+              <text x="90" y="${lower ? 96 : 48}" text-anchor="middle" font-size="9" font-weight="bold">CoCl₂</text>
+              ${lower ? `<path d="M 75 112 L 75 130 M 105 112 L 105 130" stroke="#0ea5e9" stroke-width="2.5" class="sim-dash"/>` : ''}
+            </svg>
+            <p class="text-slate-700">${lower ? 'Giấy CoCl₂ (xanh khô) chuyển sang màu <b>HỒNG NHANH</b> ở mặt dưới lá vì mặt dưới có nhiều khí khổng thoát hơi nước mạnh.' : 'Mặt trên lá ít khí khổng và có tầng cutin dày nên giấy CoCl₂ chuyển hồng rất chậm.'}</p>
+          </div>
+        `;
+      } else if (id === 'b11_hohap') {
+        const germ = vlabState.respTube === 'germinating';
+        body = `
+          <div class="flex gap-1.5 mb-3">
+            <button type="button" data-vl-resp="germinating" class="px-3 py-1.5 rounded-xl text-xs font-bold ${germ ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-700'}">Bình hạt đậu nảy mầm</button>
+            <button type="button" data-vl-resp="boiled" class="px-3 py-1.5 rounded-xl text-xs font-bold ${!germ ? 'bg-slate-700 text-white' : 'bg-slate-100 text-slate-700'}">Bình hạt luộc chín (Đối chứng)</button>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-[240px_1fr] gap-4 items-center bg-slate-50 p-4 rounded-2xl border border-slate-200 text-xs sm:text-sm">
+            <svg viewBox="0 0 220 150" class="w-52 mx-auto bg-white rounded-xl border border-slate-200">
+              <rect x="20" y="40" width="65" height="90" rx="10" fill="#fef3c7" stroke="#475569" stroke-width="2"/>
+              <circle cx="42" cy="112" r="6" fill="#16a34a"/><circle cx="62" cy="115" r="6" fill="#16a34a"/><circle cx="52" cy="100" r="6" fill="#16a34a"/>
+              <path d="M 52 40 L 52 20 L 165 20 L 165 95" fill="none" stroke="#0284c7" stroke-width="3" ${germ ? 'class="sim-dash"' : ''}/>
+              <rect x="135" y="55" width="55" height="75" rx="10" fill="${germ ? '#e2e8f0' : '#f8fafc'}" stroke="#475569" stroke-width="2"/>
+              <text x="162" y="142" text-anchor="middle" font-size="8.5" font-weight="bold">Ca(OH)₂</text>
+              <text x="52" y="142" text-anchor="middle" font-size="8.5" font-weight="bold">${germ ? 'CO₂↑ O₂↓' : 'Không HH'}</text>
+            </svg>
+            <div class="space-y-1.5">
+              <div class="font-bold ${germ ? 'text-emerald-800' : 'text-slate-700'}">${germ ? 'Que diêm TẮT NGAY + Nước vôi trong vẩn đục trắng!' : 'Que diêm vẫn cháy, nước vôi trong giữ nguyên.'}</div>
+              <p class="text-slate-700">${germ ? 'Hạt nảy mầm hô hấp mạnh lấy hết O₂ và thải nhiều khí CO₂.' : 'Hạt luộc chín đã chết enzyme nên không thực hiện hô hấp.'}</p>
+            </div>
+          </div>
+        `;
+      } else if (id === 'b11_tim') {
+        const rest = vlabState.bpState === 'rest';
+        body = `
+          <div class="flex gap-1.5 mb-3">
+            <button type="button" data-vl-bp="rest" class="px-3 py-1.5 rounded-xl text-xs font-bold ${rest ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-700'}">Trạng thái Nghỉ ngơi</button>
+            <button type="button" data-vl-bp="run" class="px-3 py-1.5 rounded-xl text-xs font-bold ${!rest ? 'bg-rose-600 text-white' : 'bg-slate-100 text-slate-700'}">Sau chạy nhanh 2 phút</button>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-[200px_1fr] gap-4 items-center bg-rose-50/70 border border-rose-200 p-4 rounded-2xl text-xs sm:text-sm">
+            <div class="bg-white p-3 rounded-xl border border-rose-200 text-center">
+              <div class="sim-heart-beat text-5xl" style="--beat-dur:${rest ? '0.81s' : '0.43s'}">❤️</div>
+              <div class="text-xs font-bold text-rose-700 mt-1">${rest ? '74 nhịp/phút' : '138 nhịp/phút'}</div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div class="p-3 bg-white rounded-xl border border-rose-200"><b>Nhịp tim:</b> <span class="text-rose-700 font-bold">${rest ? '74 nhịp/phút' : '138 nhịp/phút'}</span></div>
+              <div class="p-3 bg-white rounded-xl border border-rose-200"><b>Huyết áp:</b> <span class="text-rose-700 font-bold">${rest ? '118 / 76 mmHg' : '152 / 86 mmHg'}</span></div>
+            </div>
+          </div>
+        `;
+      } else if (id === 'b11_huong') {
+        const r = vlabState.tropLight === 'right';
+        body = `
+          <div class="flex gap-1.5 mb-3">
+            <button type="button" data-vl-trop="right" class="px-3 py-1.5 rounded-xl text-xs font-bold ${r ? 'bg-amber-500 text-white' : 'bg-slate-100 text-slate-700'}">Chiếu sáng 1 phía</button>
+            <button type="button" data-vl-trop="cut" class="px-3 py-1.5 rounded-xl text-xs font-bold ${!r ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-700'}">Bấm ngọn (Ưu thế ngọn)</button>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-[220px_1fr] gap-4 items-center bg-amber-50/70 border border-amber-200 p-4 rounded-2xl text-xs sm:text-sm">
+            <svg viewBox="0 0 180 150" class="w-44 mx-auto bg-white rounded-xl border border-amber-200">
+              <rect x="65" y="110" width="50" height="25" rx="5" fill="#b45309"/>
+              ${r ? `
+                <circle cx="152" cy="30" r="14" fill="#fbbf24" class="sim-float"/>
+                <path d="M 90 110 Q 92 60, 125 40" fill="none" stroke="#16a34a" stroke-width="6" stroke-linecap="round"/>
+                <circle cx="84" cy="70" r="3" fill="#e11d48" class="sim-float"/><circle cx="96" cy="56" r="3" fill="#e11d48" class="sim-float"/>
+              ` : `
+                <line x1="90" y1="110" x2="90" y2="55" stroke="#15803d" stroke-width="6"/>
+                <path d="M 90 80 L 58 62 M 90 75 L 122 58" stroke="#22c55e" stroke-width="4" stroke-linecap="round" class="sim-float"/>
+              `}
+            </svg>
+            <div>
+              <div class="font-bold">${r ? '🌱 Ngọn cây uốn cong về phía ánh sáng!' : '🌳 Các chồi bên bung mọc mạnh mẽ!'}</div>
+              <p class="text-slate-700 mt-1">${r ? 'Auxin di chuyển sang phía tối kích thích tế bào phía tối dãn dài nhanh hơn.' : 'Bấm ngọn làm giảm Auxin ức chế từ đỉnh, giúp chồi nách phát triển.'}</p>
+            </div>
+          </div>
+        `;
+      } else if (id === 'b10_6') {
+        const tests = {
+          starch: { name: 'Hồ tinh bột + Thuốc thử Iodine', color: '#312e81', txt: 'Xanh tím đậm đặc trưng' },
+          sugar:  { name: 'Glucose + Benedict (đun nóng)', color: '#dc2626', txt: 'Kết tủa đỏ gạch (Cu₂O)' },
+          protein:{ name: 'Lòng trắng trứng + Thuốc thử Biuret', color: '#7e22ce', txt: 'Màu tím đặc trưng (liên kết peptide)' }
+        };
+        const t = tests[vlabState.bioMol];
+        body = `
+          <div class="flex flex-wrap gap-1.5 mb-3">
+            <button type="button" data-vl-bm="starch" class="px-3 py-1.5 rounded-xl text-xs font-bold ${vlabState.bioMol === 'starch' ? 'bg-indigo-700 text-white' : 'bg-slate-100 text-slate-700'}">1. Tinh bột + Iodine</button>
+            <button type="button" data-vl-bm="sugar" class="px-3 py-1.5 rounded-xl text-xs font-bold ${vlabState.bioMol === 'sugar' ? 'bg-rose-600 text-white' : 'bg-slate-100 text-slate-700'}">2. Glucose + Benedict</button>
+            <button type="button" data-vl-bm="protein" class="px-3 py-1.5 rounded-xl text-xs font-bold ${vlabState.bioMol === 'protein' ? 'bg-purple-700 text-white' : 'bg-slate-100 text-slate-700'}">3. Protein + Biuret</button>
+          </div>
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex items-center gap-4 text-xs sm:text-sm">
+            <svg viewBox="0 0 90 130" class="w-20 mx-auto bg-white rounded-xl border border-slate-200 shrink-0">
+              <rect x="26" y="18" width="38" height="92" rx="16" fill="#f8fafc" stroke="#475569" stroke-width="2.5"/>
+              <rect x="28" y="54" width="34" height="54" rx="14" fill="${t.color}"/>
+              ${vlabState.bioMol === 'sugar' ? `<path d="M 38 122 Q 45 110, 52 122" fill="#f97316" class="sim-float"/>` : `<circle cx="45" cy="36" r="4" fill="${t.color}" class="sim-float"/>`}
+            </svg>
+            <div><div class="font-bold text-slate-900">${t.name}</div><p class="text-slate-700 mt-1">Hiện tượng: <b>${t.txt}</b>.</p></div>
+          </div>
+        `;
+      } else if (id === 'b10_9') {
+        const onion = vlabState.khvSample === 'onion';
+        body = `
+          <div class="flex gap-1.5 mb-3">
+            <button type="button" data-vl-khv="onion" class="px-3 py-1.5 rounded-xl text-xs font-bold ${onion ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-700'}">Biểu bì hành tây (Nhân thực)</button>
+            <button type="button" data-vl-khv="bac" class="px-3 py-1.5 rounded-xl text-xs font-bold ${!onion ? 'bg-sky-600 text-white' : 'bg-slate-100 text-slate-700'}">Vi khuẩn sữa chua (Nhân sơ)</button>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-[200px_1fr] gap-4 items-center bg-slate-50 p-4 rounded-2xl border border-slate-200 text-xs sm:text-sm">
+            <svg viewBox="0 0 150 150" class="w-36 mx-auto bg-white rounded-full border-4 border-slate-700">
+              ${onion ? `
+                <rect x="25" y="35" width="50" height="35" fill="#ecfdf5" stroke="#059669" stroke-width="2"/><circle cx="50" cy="52" r="6" fill="#2563eb"/>
+                <rect x="75" y="35" width="50" height="35" fill="#ecfdf5" stroke="#059669" stroke-width="2"/><circle cx="100" cy="52" r="6" fill="#2563eb"/>
+                <rect x="25" y="70" width="50" height="35" fill="#ecfdf5" stroke="#059669" stroke-width="2"/><circle cx="50" cy="87" r="6" fill="#2563eb"/>
+                <rect x="75" y="70" width="50" height="35" fill="#ecfdf5" stroke="#059669" stroke-width="2"/><circle cx="100" cy="87" r="6" fill="#2563eb"/>
+              ` : `
+                <rect x="40" y="45" width="20" height="6" rx="3" fill="#0284c7" class="sim-orbit"/>
+                <rect x="82" y="65" width="20" height="6" rx="3" fill="#0284c7" class="sim-float"/>
+                <circle cx="55" cy="95" r="4" fill="#0284c7" class="sim-orbit"/>
+                <rect x="92" y="100" width="18" height="6" rx="3" fill="#0284c7" class="sim-float"/>
+              `}
+            </svg>
+            <div class="font-medium text-slate-800">${onion ? 'Vật kính 40× (400×): Thấy rõ thành cellulose hình chữ nhật xếp khít và nhân bắt màu xanh methylene.' : 'Vật kính 100× dầu: Vi khuẩn hình que/cầu kích thước siêu nhỏ (1–5 µm), chưa có màng nhân.'}</div>
+          </div>
+        `;
+      } else if (id === 'b10_11') {
+        const os = vlabState.osmosis;
+        body = `
+          <div class="flex flex-wrap gap-1.5 mb-3">
+            <button type="button" data-vl-os="normal" class="px-3 py-1.5 rounded-xl text-xs font-bold ${os === 'normal' ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-700'}">1. Ban đầu (Nước thường)</button>
+            <button type="button" data-vl-os="pl" class="px-3 py-1.5 rounded-xl text-xs font-bold ${os === 'pl' ? 'bg-rose-600 text-white' : 'bg-slate-100 text-slate-700'}">2. Nhỏ NaCl 10% (Ưu trương)</button>
+            <button type="button" data-vl-os="depl" class="px-3 py-1.5 rounded-xl text-xs font-bold ${os === 'depl' ? 'bg-sky-600 text-white' : 'bg-slate-100 text-slate-700'}">3. Nhỏ Nước cất (Phản co NS)</button>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-[200px_1fr] gap-4 items-center bg-purple-50/70 border border-purple-200 p-4 rounded-2xl text-xs sm:text-sm">
+            <svg viewBox="0 0 160 120" class="w-40 mx-auto bg-white rounded-xl border border-purple-200">
+              <rect x="25" y="20" width="110" height="80" rx="10" fill="#ecfdf5" stroke="#047857" stroke-width="4"/>
+              <rect x="${os === 'pl' ? 48 : 30}" y="${os === 'pl' ? 36 : 25}" width="${os === 'pl' ? 64 : 100}" height="${os === 'pl' ? 48 : 70}" rx="${os === 'pl' ? 22 : 8}" fill="#9333ea" opacity="0.85"/>
+              ${os === 'pl' ? `<path d="M 10 60 L 36 60 M 150 60 L 124 60" stroke="#e11d48" stroke-width="2.5" class="sim-dash"/>` : ''}
+              ${os === 'depl' ? `<path d="M 36 60 L 10 60 M 124 60 L 150 60" stroke="#0284c7" stroke-width="2.5" class="sim-dash"/>` : ''}
+            </svg>
+            <p class="text-slate-800">${os === 'pl' ? '<b>Co nguyên sinh:</b> Nước thoát ra ngoài làm khối nguyên sinh chất màu tím co tròn tách khỏi thành tế bào.' : (os === 'depl' ? '<b>Phản co nguyên sinh:</b> Nước thấm trở lại chứng tỏ tế bào vẫn còn sống.' : 'Tế bào biểu bì lá thài lài tía bình thường có không bào tím áp sát thành tế bào.')}</p>
+          </div>
+        `;
+      } else if (id === 'b10_15') {
+        const t = vlabState.enzTemp;
+        body = `
+          <div class="flex flex-wrap gap-1.5 mb-3">
+            ${[0, 37, 100].map(v => `<button type="button" data-vl-et="${v}" class="px-3 py-1.5 rounded-xl text-xs font-bold ${t === v ? 'bg-amber-500 text-white' : 'bg-slate-100 text-slate-700'}">Ống nghiệm ${v}°C</button>`).join('')}
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-[220px_1fr] gap-4 items-center bg-slate-50 p-4 rounded-2xl border border-slate-200 text-xs sm:text-sm">
+            <svg viewBox="0 0 180 130" class="w-44 mx-auto bg-white rounded-xl border border-slate-200">
+              <rect x="28" y="25" width="28" height="78" rx="12" fill="${t === 0 ? '#312e81' : '#e2e8f0'}" stroke="#475569" stroke-width="2"/>
+              <rect x="76" y="25" width="28" height="78" rx="12" fill="${t === 37 ? '#fde68a' : '#e2e8f0'}" stroke="#475569" stroke-width="2"/>
+              <rect x="124" y="25" width="28" height="78" rx="12" fill="${t === 100 ? '#312e81' : '#e2e8f0'}" stroke="#475569" stroke-width="2"/>
+              <text x="42" y="118" text-anchor="middle" font-size="9.5" font-weight="bold">0°C</text>
+              <text x="90" y="118" text-anchor="middle" font-size="9.5" font-weight="bold">37°C</text>
+              <text x="138" y="118" text-anchor="middle" font-size="9.5" font-weight="bold">100°C</text>
+            </svg>
+            <div class="font-bold ${t === 37 ? 'text-emerald-700' : 'text-indigo-900'}">
+              ${t === 37 ? '✓ Nhỏ Iodine: KHÔNG chuyển xanh tím (Tinh bột đã bị Amylase phân giải hết ở 37°C)!' : (t === 0 ? 'Nhỏ Iodine: Xanh tím đậm (0°C enzyme bị ức chế tạm thời).' : 'Nhỏ Iodine: Xanh tím đậm (100°C enzyme Amylase bị biến tính hoàn toàn).')}
+            </div>
+          </div>
+        `;
+      } else if (id === 'b10_18') {
+        const m = vlabState.prepType === 'mito';
+        body = `
+          <div class="flex gap-1.5 mb-3">
+            <button type="button" data-vl-prep="mito" class="px-3 py-1.5 rounded-xl text-xs font-bold ${m ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-700'}">Tiêu bản Đỉnh rễ hành (Nguyên phân)</button>
+            <button type="button" data-vl-prep="meio" class="px-3 py-1.5 rounded-xl text-xs font-bold ${!m ? 'bg-amber-500 text-white' : 'bg-slate-100 text-slate-700'}">Tiêu bản Châu chấu đực (Giảm phân)</button>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-[200px_1fr] gap-4 items-center bg-slate-50 p-4 rounded-2xl border border-slate-200 text-xs sm:text-sm">
+            <svg viewBox="0 0 150 150" class="w-36 mx-auto bg-white rounded-full border-4 border-slate-700">
+              <ellipse cx="75" cy="75" rx="48" ry="34" fill="${m ? '#ecfdf5' : '#fffbeb'}" stroke="${m ? '#059669' : '#d97706'}" stroke-width="2"/>
+              <g class="sim-float">
+                <path d="M 68 55 L 82 67 M 82 55 L 68 67" stroke="#be123c" stroke-width="3" stroke-linecap="round"/>
+                <path d="M 68 82 L 82 94 M 82 82 L 68 94" stroke="#2563eb" stroke-width="3" stroke-linecap="round"/>
+              </g>
+            </svg>
+            <p class="text-slate-800">${m ? 'Cố định bằng Carnoy, nhuộm Orcein acetic hoặc Carmine: quan sát rõ các tế bào vùng mô phân sinh đỉnh đang ở kì giữa (1 hàng) và kì sau.' : 'Tinh hoàn châu chấu đực cho thấy rõ cặp NST tương đồng tiếp hợp, trao đổi chéo ở kì đầu I và xếp 2 hàng ở kì giữa I.'}</p>
+          </div>
+        `;
+      } else {
+        const w = vlabState.fermWarm;
+        body = `
+          <div class="flex gap-1.5 mb-3">
+            <button type="button" data-vl-ferm="1" class="px-3 py-1.5 rounded-xl text-xs font-bold ${w ? 'bg-amber-500 text-white' : 'bg-slate-100 text-slate-700'}">Nước đường ấm (30–35°C) + Nấm men</button>
+            <button type="button" data-vl-ferm="0" class="px-3 py-1.5 rounded-xl text-xs font-bold ${!w ? 'bg-slate-600 text-white' : 'bg-slate-100 text-slate-700'}">Nước lạnh (4°C) + Nấm men</button>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-[200px_1fr] gap-4 items-center bg-amber-50/70 border border-amber-200 p-4 rounded-2xl text-xs sm:text-sm">
+            <svg viewBox="0 0 150 160" class="w-36 mx-auto bg-white rounded-xl border border-amber-200">
+              <ellipse cx="75" cy="${w ? 34 : 52}" rx="${w ? 28 : 10}" ry="${w ? 24 : 8}" fill="#f43f5e" class="${w ? 'sim-float' : ''}"/>
+              <path d="M 60 58 L 90 58 L 108 135 L 42 135 Z" fill="#fef3c7" stroke="#475569" stroke-width="2.5"/>
+              ${w ? `<circle cx="65" cy="110" r="3" fill="#ffffff" class="sim-float"/><circle cx="82" cy="95" r="3.5" fill="#ffffff" class="sim-float"/>` : ''}
+            </svg>
+            <p class="text-slate-800">${w ? '<b>Bóng bay phồng to nhanh!</b> Nấm men lên men rượu kị khí phân giải glucose tạo ethanol và nhiều khí CO₂.' : 'Nhiệt độ lạnh ức chế enzyme nấm men nên gần như không có khí CO₂ sinh ra.'}</p>
+          </div>
+        `;
+      }
+
+      arena.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+          <div class="text-sm font-bold text-emerald-900 flex items-center gap-2">
+            <i data-lucide="flask-conical" class="w-4 h-4 text-emerald-600"></i>
+            Phòng Thí Nghiệm Ảo — Mô hình động chuẩn SGK (Lớp 10, 11 &amp; 12)
+          </div>
+          <button id="btn-close-vlab" type="button" class="px-3 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700">Đóng</button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          ${[12, 11, 10].map(g => `<button type="button" data-vl-grade="${g}" class="px-3 py-1.5 rounded-xl text-xs font-bold ${vlabState.grade === g ? 'bg-emerald-600 text-white shadow-xs' : 'bg-slate-100 text-slate-700'}">Sinh học ${g}</button>`).join('')}
+        </div>
+
+        <div class="flex flex-wrap gap-1.5 bg-slate-50 p-3 rounded-2xl border border-slate-200">
+          ${gradeLabs.map(l => `<button type="button" data-vl-lab="${l.id}" class="px-2.5 py-1.5 rounded-xl text-xs font-bold transition ${vlabState.active === l.id ? 'bg-teal-600 text-white shadow-xs' : 'bg-white border border-slate-200 text-slate-700 hover:bg-teal-50'}">${l.title}</button>`).join('')}
+        </div>
+
+        <div>${body}</div>
+      `;
+
+      refreshIcons();
+      document.getElementById('btn-close-vlab').addEventListener('click', () => arena.classList.add('hidden'));
+      arena.querySelectorAll('[data-vl-grade]').forEach(b => b.addEventListener('click', () => { vlabState.grade = Number(b.getAttribute('data-vl-grade')); renderVirtualLab(); }));
+      arena.querySelectorAll('[data-vl-lab]').forEach(b => b.addEventListener('click', () => { vlabState.active = b.getAttribute('data-vl-lab'); renderVirtualLab(); }));
+      arena.querySelectorAll('[data-vl-dnastep]').forEach(b => b.addEventListener('click', () => { vlabState.dnaStep = Number(b.getAttribute('data-vl-dnastep')); renderVirtualLab(); }));
+      arena.querySelectorAll('[data-vl-mut]').forEach(b => b.addEventListener('click', () => { vlabState.mutCase = b.getAttribute('data-vl-mut'); renderVirtualLab(); }));
+      arena.querySelectorAll('[data-vl-mod]').forEach(b => b.addEventListener('click', () => { vlabState.modWater = b.getAttribute('data-vl-mod'); renderVirtualLab(); }));
+      document.getElementById('vl-pop-m')?.addEventListener('input', e => { vlabState.popM = Number(e.target.value); renderVirtualLab(); });
+      document.getElementById('vl-pop-c')?.addEventListener('input', e => { vlabState.popC = Number(e.target.value); renderVirtualLab(); });
+      document.getElementById('vl-pop-r')?.addEventListener('input', e => { vlabState.popR = Number(e.target.value); renderVirtualLab(); });
+      document.getElementById('vl-eco-light')?.addEventListener('click', () => { vlabState.ecoLight = !vlabState.ecoLight; renderVirtualLab(); });
+      document.getElementById('vl-eco-plant')?.addEventListener('click', () => { vlabState.ecoPlants = !vlabState.ecoPlants; renderVirtualLab(); });
+      arena.querySelectorAll('[data-vl-cocl]').forEach(b => b.addEventListener('click', () => { vlabState.coclSide = b.getAttribute('data-vl-cocl'); renderVirtualLab(); }));
+      arena.querySelectorAll('[data-vl-resp]').forEach(b => b.addEventListener('click', () => { vlabState.respTube = b.getAttribute('data-vl-resp'); renderVirtualLab(); }));
+      arena.querySelectorAll('[data-vl-bp]').forEach(b => b.addEventListener('click', () => { vlabState.bpState = b.getAttribute('data-vl-bp'); renderVirtualLab(); }));
+      arena.querySelectorAll('[data-vl-trop]').forEach(b => b.addEventListener('click', () => { vlabState.tropLight = b.getAttribute('data-vl-trop'); renderVirtualLab(); }));
+      arena.querySelectorAll('[data-vl-bm]').forEach(b => b.addEventListener('click', () => { vlabState.bioMol = b.getAttribute('data-vl-bm'); renderVirtualLab(); }));
+      arena.querySelectorAll('[data-vl-khv]').forEach(b => b.addEventListener('click', () => { vlabState.khvSample = b.getAttribute('data-vl-khv'); renderVirtualLab(); }));
+      arena.querySelectorAll('[data-vl-os]').forEach(b => b.addEventListener('click', () => { vlabState.osmosis = b.getAttribute('data-vl-os'); renderVirtualLab(); }));
+      arena.querySelectorAll('[data-vl-et]').forEach(b => b.addEventListener('click', () => { vlabState.enzTemp = Number(b.getAttribute('data-vl-et')); renderVirtualLab(); }));
+      arena.querySelectorAll('[data-vl-prep]').forEach(b => b.addEventListener('click', () => { vlabState.prepType = b.getAttribute('data-vl-prep'); renderVirtualLab(); }));
+      arena.querySelectorAll('[data-vl-ferm]').forEach(b => b.addEventListener('click', () => { vlabState.fermWarm = b.getAttribute('data-vl-ferm') === '1'; renderVirtualLab(); }));
+    }
+
+    document.getElementById('btn-open-vlab')?.addEventListener('click', () => {
+      document.getElementById('minigame-arena')?.classList.add('hidden');
+      document.getElementById('simulation-arena')?.classList.add('hidden');
+      vlabState.grade = activeGrade || 12;
+      renderVirtualLab();
+    });
+
+
+    // ==================== ADMIN ROOMS & TEACHER CLASSES ====================
+    var STORAGE_TEACHER_ROOMS = 'bio12_teacher_rooms_v1';
+    var teacherRooms = safeGetStorage('bio12_teacher_rooms_v1', []);
+
+    function saveTeacherRoomsLocal() {
+      safeSetStorage('bio12_teacher_rooms_v1', teacherRooms);
+    }
+
+    function getActiveTeacherRoom() {
+      return teacherRooms.find(r => r.id === state.activeRoomId) || null;
+    }
+
+    async function syncTeacherRoomsFromFirebase() {
+      const remote = await fbGetAll('teacher_rooms');
+      if (!Array.isArray(remote)) return false;
+      const map = new Map();
+      teacherRooms.forEach(r => { if (r && r.id) map.set(r.id, r); });
+      remote.forEach(r => { if (r && r.id) map.set(r.id, r); });
+      teacherRooms = Array.from(map.values()).sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+      saveTeacherRoomsLocal();
+      return true;
+    }
+
+    function renderGateRoomSelect() {
+      const sel = document.getElementById('teacher-room-select');
+      if (!sel) return;
+      const activeRooms = teacherRooms.filter(r => r && r.active !== false);
+      if (activeRooms.length === 0) {
+        sel.innerHTML = '<option value="">-- Chưa có phòng giáo viên nào (Admin cần tạo trước) --</option>';
+      } else {
+        sel.innerHTML = activeRooms.map(r => `<option value="${escapeHtml(r.id)}">${escapeHtml(r.roomName)} (${escapeHtml(r.teacherName)})</option>`).join('');
+      }
+    }
+
+    function renderAdminRoomsList() {
+      const listEl = document.getElementById('admin-rooms-list');
+      if (!listEl) return;
+      if (teacherRooms.length === 0) {
+        listEl.innerHTML = '<div class="col-span-full text-xs text-slate-400 text-center py-3">Chưa tạo phòng học nào cho giáo viên.</div>';
+        return;
+      }
+      listEl.innerHTML = teacherRooms.map(r => `
+        <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <div class="text-sm font-bold text-slate-900 truncate">${escapeHtml(r.roomName)}</div>
+            <div class="text-xs text-slate-600">GV: <b>${escapeHtml(r.teacherName)}</b> • Mật khẩu: <b class="text-indigo-700">${escapeHtml(r.password)}</b></div>
+            <div class="text-[11px] text-slate-500 mt-0.5">Lớp riêng: ${(r.classes && r.classes.length) ? r.classes.map(c => escapeHtml(c)).join(', ') : 'GV tự tạo khi vào phòng'}</div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button data-ar-toggle="${escapeHtml(r.id)}" type="button" class="px-2.5 py-1 rounded-lg text-xs font-semibold ${r.active !== false ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600'}">${r.active !== false ? 'Đang mở' : 'Đã khoá'}</button>
+            <button data-ar-del="${escapeHtml(r.id)}" type="button" class="px-2 py-1 rounded-lg text-rose-600 hover:bg-rose-50 text-xs font-semibold">Xoá</button>
+          </div>
+        </div>
+      `).join('');
+
+      listEl.querySelectorAll('[data-ar-toggle]').forEach(b => {
+        b.addEventListener('click', async () => {
+          const r = teacherRooms.find(x => x.id === b.getAttribute('data-ar-toggle'));
+          if (!r) return;
+          r.active = r.active === false ? true : false;
+          saveTeacherRoomsLocal();
+          renderAdminRoomsList();
+          await fbPut(`teacher_rooms/${r.id}`, r);
+        });
+      });
+
+      listEl.querySelectorAll('[data-ar-del]').forEach(b => {
+        b.addEventListener('click', async () => {
+          const id = b.getAttribute('data-ar-del');
+          teacherRooms = teacherRooms.filter(x => x.id !== id);
+          saveTeacherRoomsLocal();
+          renderAdminRoomsList();
+          await fbDelete(`teacher_rooms/${id}`);
+          showToast('Đã xoá phòng Giáo viên.', 'info');
+        });
+      });
+    }
+
+    function renderRoomClassesPanel() {
+      const room = getActiveTeacherRoom();
+      if (!room) return;
+      const ownerEl = document.getElementById('room-owner-label');
+      if (ownerEl) ownerEl.textContent = `${room.teacherName} • ${room.roomName}`;
+      const chipsEl = document.getElementById('room-classes-chips');
+      if (!chipsEl) return;
+      const classes = room.classes || [];
+      if (classes.length === 0) {
+        chipsEl.innerHTML = '<span class="text-xs text-slate-400">Chưa thêm lớp nào. Nhập tên lớp (VD: 12A1) rồi bấm "+ Thêm lớp".</span>';
+        return;
+      }
+      chipsEl.innerHTML = classes.map(c => `
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-white border border-emerald-300 text-xs font-bold text-emerald-900 shadow-2xs">
+          ${escapeHtml(c)}
+          <button type="button" data-rm-cls="${escapeHtml(c)}" class="text-rose-500 hover:text-rose-700 font-bold" title="Xoá lớp">×</button>
+        </span>
+      `).join('');
+
+      chipsEl.querySelectorAll('[data-rm-cls]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const cls = btn.getAttribute('data-rm-cls');
+          room.classes = (room.classes || []).filter(x => x !== cls);
+          saveTeacherRoomsLocal();
+          renderRoomClassesPanel();
+          populateTeacherFilters();
+          renderTeacherDashboard();
+          await fbPut(`teacher_rooms/${room.id}`, room);
+        });
+      });
+    }
+
+    document.getElementById('gate-tab-room')?.addEventListener('click', () => {
+      document.getElementById('gate-panel-room').classList.remove('hidden');
+      document.getElementById('gate-panel-admin').classList.add('hidden');
+      document.getElementById('gate-tab-room').className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white shadow-xs transition';
+      document.getElementById('gate-tab-admin').className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition';
+    });
+    document.getElementById('gate-tab-admin')?.addEventListener('click', () => {
+      document.getElementById('gate-panel-admin').classList.remove('hidden');
+      document.getElementById('gate-panel-room').classList.add('hidden');
+      document.getElementById('gate-tab-admin').className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white shadow-xs transition';
+      document.getElementById('gate-tab-room').className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition';
+    });
+    document.getElementById('btn-refresh-rooms-gate')?.addEventListener('click', async () => {
+      const ok = await syncTeacherRoomsFromFirebase();
+      renderGateRoomSelect();
+      showToast(ok ? 'Đã cập nhật danh sách phòng Giáo viên!' : 'Không kết nối được máy chủ.', ok ? 'success' : 'warning');
+    });
+
+    document.getElementById('btn-room-login')?.addEventListener('click', () => {
+      const rid = document.getElementById('teacher-room-select')?.value;
+      const pwd = document.getElementById('teacher-room-pwd')?.value.trim();
+      const room = teacherRooms.find(r => r.id === rid);
+      if (!room) { showToast('Vui lòng chọn phòng Giáo viên!', 'warning'); return; }
+      if (room.active === false) { showToast('Phòng này đang bị Admin khoá tạm thời!', 'error'); return; }
+      if (pwd !== room.password) { showToast('Mật khẩu phòng không chính xác!', 'error'); return; }
+      state.teacherUnlocked = true;
+      state.teacherRole = 'room';
+      state.activeRoomId = room.id;
+      document.getElementById('teacher-room-pwd').value = '';
+      renderTeacherView();
+      showToast(`Chào mừng ${room.teacherName} vào ${room.roomName}!`, 'success');
+    });
+
+    document.getElementById('btn-admin-create-room')?.addEventListener('click', async () => {
+      const roomName = document.getElementById('ar-room-name').value.trim();
+      const teacherName = document.getElementById('ar-teacher-name').value.trim();
+      const password = document.getElementById('ar-room-pwd').value.trim();
+      if (!roomName || !teacherName || !password) {
+        showToast('Vui lòng nhập đủ Tên phòng, Tên Giáo viên và Mật khẩu phòng!', 'warning');
+        return;
+      }
+      const room = {
+        id: 'RM_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+        roomName,
+        teacherName,
+        password,
+        classes: [],
+        active: true,
+        createdAt: new Date().toISOString()
+      };
+      teacherRooms.unshift(room);
+      saveTeacherRoomsLocal();
+      renderAdminRoomsList();
+      document.getElementById('ar-room-name').value = '';
+      document.getElementById('ar-teacher-name').value = '';
+      document.getElementById('ar-room-pwd').value = '';
+      const synced = await fbPut(`teacher_rooms/${room.id}`, room);
+      showToast(synced ? `Đã tạo & đồng bộ phòng "${roomName}"!` : `Đã tạo phòng "${roomName}" trên máy này!`, 'success');
+    });
+
+    document.getElementById('btn-room-add-class')?.addEventListener('click', async () => {
+      const room = getActiveTeacherRoom();
+      if (!room) return;
+      const inp = document.getElementById('room-new-class-input');
+      const cls = normalizeClassStr(inp.value);
+      if (!cls) { showToast('Vui lòng nhập tên lớp (VD: 12A1)!', 'warning'); return; }
+      room.classes = room.classes || [];
+      if (!room.classes.includes(cls)) room.classes.push(cls);
+      inp.value = '';
+      saveTeacherRoomsLocal();
+      renderRoomClassesPanel();
+      populateTeacherFilters();
+      renderTeacherDashboard();
+      await fbPut(`teacher_rooms/${room.id}`, room);
+      showToast(`Đã thêm lớp ${cls} vào phòng của bạn!`, 'success');
+    });
+
+    syncTeacherRoomsFromFirebase();
 
   </script>
 </body>
