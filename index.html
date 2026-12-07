@@ -1525,57 +1525,85 @@
       );
     }
 
+    let _fbBasePendingPromise = null;
+
+    async function fetchWithTimeout(url, options = {}, timeoutMs = 8000) {
+      const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const tid = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : null;
+      try {
+        return await fetch(url, ctrl ? { ...options, signal: ctrl.signal } : options);
+      } finally {
+        if (tid) clearTimeout(tid);
+      }
+    }
+
     async function getFirebaseBase(forceRecheck = false) {
       if (resolvedFirebaseBase && !forceRecheck) return resolvedFirebaseBase;
-      const list = getFirebaseCandidateList();
+      if (_fbBasePendingPromise && !forceRecheck) return await _fbBasePendingPromise;
 
-      let found401 = false;
-      for (const base of list) {
-        try {
-          const r = await fetch(`${base}/ping.json`, { cache: 'no-store' });
-          if (r.ok) {
-            if (forceRecheck) {
-              // Also verify write permission so read-only rules are caught immediately
-              const wr = await fetch(`${base}/ping.json`, {
-                method: 'PUT',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ t: Date.now() })
-              });
-              if (wr.status === 401 || wr.status === 403) {
-                found401 = true;
-                continue;
+      _fbBasePendingPromise = (async () => {
+        const list = getFirebaseCandidateList();
+        let found401 = false;
+        for (const base of list) {
+          try {
+            const r = await fetchWithTimeout(`${base}/ping.json`, { cache: 'no-store' }, 6000);
+            if (r.ok) {
+              // Resolve final origin in case .firebaseio.com redirected to regional .firebasedatabase.app
+              let finalBase = base;
+              try {
+                if (r.url && r.url.startsWith('http')) {
+                  finalBase = new URL(r.url).origin;
+                }
+              } catch (e) {}
+
+              if (forceRecheck) {
+                const wr = await fetchWithTimeout(`${finalBase}/ping.json`, {
+                  method: 'PUT',
+                  headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+                  body: JSON.stringify({ t: Date.now() })
+                }, 6000);
+                if (wr.status === 401 || wr.status === 403) {
+                  found401 = true;
+                  continue;
+                }
               }
+              resolvedFirebaseBase = finalBase;
+              safeSetStorage(STORAGE_KEYS.FB_BASE, finalBase);
+              lastFbStatus = { state: 'ok', msg: 'Đã kết nối' };
+              updateFbStatusUI();
+              return finalBase;
             }
-            resolvedFirebaseBase = base;
-            safeSetStorage(STORAGE_KEYS.FB_BASE, base);
-            lastFbStatus = { state: 'ok', msg: 'Đã kết nối' };
-            updateFbStatusUI();
-            return base;
-          }
-          if (r.status === 401 || r.status === 403) {
-            found401 = true;
-          }
-        } catch (e) {}
-      }
+            if (r.status === 401 || r.status === 403) {
+              found401 = true;
+            }
+          } catch (e) {}
+        }
 
-      if (found401) {
-        lastFbStatus = { state: '401', msg: 'Firebase đang khoá quyền đọc/ghi (401)' };
-      } else {
-        lastFbStatus = { state: 'err', msg: 'Không thể kết nối tới Firebase (kiểm tra mạng hoặc Realtime Database)' };
+        if (found401) {
+          lastFbStatus = { state: '401', msg: 'Firebase đang khoá quyền đọc/ghi (401)' };
+        } else {
+          lastFbStatus = { state: 'err', msg: 'Không thể kết nối tới Firebase (kiểm tra mạng hoặc Realtime Database)' };
+        }
+        updateFbStatusUI();
+        return null;
+      })();
+
+      try {
+        return await _fbBasePendingPromise;
+      } finally {
+        _fbBasePendingPromise = null;
       }
-      updateFbStatusUI();
-      return null;
     }
 
     async function fbPut(pathKey, data, retry = true) {
       try {
         const base = await getFirebaseBase();
         if (!base) return false;
-        const r = await fetch(`${base}/${pathKey}.json`, {
+        const r = await fetchWithTimeout(`${base}/${pathKey}.json`, {
           method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
           body: JSON.stringify(data)
-        });
+        }, 10000);
         if (r.ok) return true;
         if (r.status === 401 || r.status === 403) {
           lastFbStatus = { state: '401', msg: 'Firebase đang khoá quyền đọc/ghi (401)' };
@@ -1600,7 +1628,7 @@
       try {
         const base = await getFirebaseBase();
         if (!base) return false;
-        const r = await fetch(`${base}/${pathKey}.json`, { method: 'DELETE' });
+        const r = await fetchWithTimeout(`${base}/${pathKey}.json`, { method: 'DELETE' }, 8000);
         return r.ok;
       } catch (e) {
         return false;
@@ -1611,7 +1639,7 @@
       try {
         const base = await getFirebaseBase();
         if (!base) return null;
-        const r = await fetch(`${base}/${collection}.json`, { cache: 'no-store' });
+        const r = await fetchWithTimeout(`${base}/${collection}.json`, { cache: 'no-store' }, 10000);
         if (r.status === 401 || r.status === 403) {
           lastFbStatus = { state: '401', msg: 'Firebase đang khoá quyền đọc/ghi (401)' };
           updateFbStatusUI();
@@ -9499,11 +9527,12 @@
 
     async function trackAppVisit() {
       let localCount = Number(safeGetStorage(STORAGE_VISIT_COUNT, 0)) || 0;
-      const alreadyCounted = sessionStorage.getItem('bio12_visit_counted') === '1';
+      let alreadyCounted = false;
+      try { alreadyCounted = sessionStorage.getItem('bio12_visit_counted') === '1'; } catch (e) {}
       if (!alreadyCounted) {
         localCount += 1;
         safeSetStorage(STORAGE_VISIT_COUNT, localCount);
-        sessionStorage.setItem('bio12_visit_counted', '1');
+        try { sessionStorage.setItem('bio12_visit_counted', '1'); } catch (e) {}
       }
       updateVisitCounterUI(localCount);
 
