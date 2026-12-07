@@ -804,6 +804,19 @@
             </div>
           </div>
 
+          <!-- Multi-Topic & Multi-Lesson Picker (Clone) -->
+          <div class="bg-indigo-50/50 border border-indigo-200 rounded-xl p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-bold text-indigo-950">Tuỳ chọn nâng cao: Chọn nhiều Chủ đề &amp; nhiều Bài cùng lúc (bỏ trống nếu dùng "Nguồn đề gốc" ở trên)</span>
+              <button id="clone-clear-multi" type="button" class="px-2.5 py-1 rounded-lg bg-white border border-indigo-200 text-[11px] font-semibold text-indigo-700 hover:bg-indigo-100">Bỏ chọn tất cả</button>
+            </div>
+            <div id="clone-multi-topics" class="flex flex-wrap gap-1.5 max-h-36 overflow-y-auto"></div>
+            <div id="clone-multi-lessons-wrap" class="hidden pt-2 border-t border-indigo-100 space-y-1.5">
+              <div class="text-[11px] font-bold text-indigo-800">Chọn các Bài học cụ thể (có thể chọn nhiều bài):</div>
+              <div id="clone-multi-lessons" class="flex flex-wrap gap-1.5 max-h-36 overflow-y-auto"></div>
+            </div>
+          </div>
+
           <div class="flex flex-wrap items-center gap-4 text-sm text-slate-700 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
             <label class="flex items-center gap-2 cursor-pointer">
               <input id="clone-mutate-math" type="checkbox" checked class="rounded text-indigo-600 focus:ring-indigo-500" />
@@ -965,7 +978,7 @@
           </div>
           <div class="flex flex-wrap gap-2">
             <button id="btn-export-csv" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5">
-              <i data-lucide="file-spreadsheet" class="w-4 h-4"></i> Xuất CSV (Excel)
+              <i data-lucide="file-spreadsheet" class="w-4 h-4"></i> Xuất Excel (.xlsx)
             </button>
             <button id="btn-export-results-json" type="button" class="px-3.5 py-2 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold flex items-center gap-1.5">
               <i data-lucide="download" class="w-4 h-4"></i> Sao lưu JSON
@@ -1041,19 +1054,52 @@
               <label for="ot-end-time" class="block text-xs font-semibold text-slate-600 mb-1">Thời gian kết thúc (tuỳ chọn)</label>
               <input id="ot-end-time" type="datetime-local" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm bg-white" />
             </div>
-            <div class="sm:col-span-2">
-              <label class="block text-xs font-semibold text-slate-600 mb-1">Hoặc Upload file đề (.docx / .html tô đỏ đáp án đúng)</label>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Hoặc Upload file đề (.docx tô đỏ)</label>
               <div class="flex flex-wrap items-center gap-2">
-                <label for="ot-file-upload" class="px-3.5 py-2 rounded-xl border border-indigo-300 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 text-xs font-semibold cursor-pointer flex items-center gap-1.5">
-                  <i data-lucide="file-up" class="w-4 h-4"></i> Chọn file đề (.docx tô đỏ)
+                <label for="ot-file-upload" class="px-3 py-2 rounded-xl border border-indigo-300 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 text-xs font-semibold cursor-pointer flex items-center gap-1.5">
+                  <i data-lucide="file-up" class="w-4 h-4"></i> Chọn file đề
                   <input id="ot-file-upload" type="file" accept=".docx,.html,.htm,.txt" class="hidden" />
                 </label>
-                <span id="ot-upload-status" class="text-xs text-slate-500">Chưa chọn file (đang lấy theo Nguồn câu hỏi ở trên)</span>
+                <span id="ot-upload-status" class="text-[11px] text-slate-500">Chưa chọn file đề</span>
               </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Hoặc Upload Ma trận / Bản đặc tả (.docx, .csv, .txt)</label>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <label for="ot-matrix-upload" class="px-3 py-2 rounded-xl border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-semibold cursor-pointer flex items-center gap-1.5">
+                  <i data-lucide="table-2" class="w-4 h-4"></i> Chọn Ma trận / Đặc tả
+                  <input id="ot-matrix-upload" type="file" accept=".docx,.csv,.txt,.html,.htm" class="hidden" />
+                </label>
+                <button id="ot-matrix-clear" type="button" class="hidden px-2 py-1.5 rounded-lg bg-rose-50 text-rose-700 text-[11px] font-semibold">Xoá</button>
+              </div>
+              <div id="ot-matrix-status" class="text-[11px] text-slate-500 mt-1">Chưa tải ma trận / bản đặc tả</div>
             </div>
           </div>
 
-          <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+          <!-- Multi-Topic & Multi-Lesson Picker (Teacher Online Test) -->
+          <div id="ot-multi-box" class="bg-indigo-50/50 border border-indigo-200 rounded-xl p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs font-bold text-indigo-950">Chọn phạm vi đề kiểm tra (có thể chọn nhiều):</span>
+                <div class="inline-flex items-center gap-1 bg-white p-0.5 rounded-lg border border-indigo-200">
+                  <button id="ot-mp-tab-topics" type="button" class="px-2.5 py-1 rounded-md text-[11px] font-bold bg-indigo-600 text-white transition">Chọn nhiều Chủ đề</button>
+                  <button id="ot-mp-tab-lessons" type="button" class="px-2.5 py-1 rounded-md text-[11px] font-bold text-slate-600 hover:text-indigo-700 transition">Chọn nhiều Bài cụ thể</button>
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span id="ot-mp-summary" class="text-[11px] font-semibold text-emerald-700"></span>
+                <button id="ot-clear-multi" type="button" class="px-2.5 py-1 rounded-lg bg-white border border-indigo-200 text-[11px] font-semibold text-indigo-700 hover:bg-indigo-100">Bỏ chọn tất cả</button>
+              </div>
+            </div>
+            <div id="ot-multi-topics" class="flex flex-wrap gap-1.5 max-h-40 overflow-y-auto"></div>
+            <div id="ot-multi-lessons-wrap" class="hidden pt-2 border-t border-indigo-100 space-y-1.5">
+              <div class="text-[11px] font-bold text-indigo-800">Tích chọn trực tiếp nhiều Bài học (hoặc lọc theo chủ đề đã chọn):</div>
+              <div id="ot-multi-lessons" class="flex flex-wrap gap-1.5 max-h-48 overflow-y-auto"></div>
+            </div>
+          </div>
+
+                    <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
             <button id="btn-create-online-test" type="button" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition shadow-xs">
               <i data-lucide="send" class="w-4 h-4"></i> Phát hành bài kiểm tra Online
             </button>
@@ -1409,6 +1455,13 @@
         localStorage.setItem(key, JSON.stringify(val));
         return true;
       } catch (e) {
+        if (key === STORAGE_KEYS.RESULTS && Array.isArray(val) && val.length > 20) {
+          try {
+            const compacted = val.map((r, idx) => idx < 60 ? r : { ...r, details: [] });
+            localStorage.setItem(key, JSON.stringify(compacted));
+            return true;
+          } catch (e2) {}
+        }
         return false;
       }
     }
@@ -2057,15 +2110,12 @@
         if (isCorrect) breakdown[lvl].correct++;
         return {
           type: q.type || 'mcq',
-          q: q.q,
-          level: q.level,
-          options: q.options || [],
-          statements: q.statements || [],
+          q: String(q.q || '').slice(0, 220),
+          level: q.level || 'Biết',
           ans: q.ans,
           ansText: q.ansText,
           userAns,
-          isCorrect,
-          exp: q.exp
+          isCorrect
         };
       });
 
@@ -2075,7 +2125,7 @@
       const record = {
         id: 'RES_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
         studentName: qz.studentName,
-        studentClass: qz.studentClass,
+        studentClass: normalizeClassStr(qz.studentClass),
         examId: qz.examId,
         examTitle: qz.title,
         totalQuestions: qz.questions.length,
@@ -2607,7 +2657,9 @@
       const doShuffle = document.getElementById('clone-shuffle').checked;
       const customTitle = document.getElementById('clone-title').value.trim();
 
-      const pool = src === 'all' ? [...BASE_QUESTIONS] : BASE_QUESTIONS.filter(q => q.topic === Number(src));
+      const multiPool = getMultiSelectedPool('clone');
+      const pool = multiPool.used ? multiPool.pool : (src === 'all' ? [...BASE_QUESTIONS] : BASE_QUESTIONS.filter(q => q.topic === Number(src)));
+      if (!pool.length) { showToast('Không tìm thấy câu hỏi cho các chủ đề/bài đã chọn!', 'warning'); return; }
       const matrix = qty === 40
         ? { 'Biết': 15, 'Hiểu': 12, 'Vận dụng thấp': 8, 'Bài tập': 5 }
         : qty === 20
@@ -2619,7 +2671,7 @@
         const sub = shuffleArray(pool.filter(q => q.level === lvl));
         for (let i = 0; i < count; i++) {
           if (lvl === 'Bài tập' && mutateMath) {
-            const tId = src === 'all' ? randInt(1, 8) : Number(src);
+            const tId = multiPool.used && multiPool.topicIds.length ? multiPool.topicIds[randInt(0, multiPool.topicIds.length - 1)] : (src === 'all' ? randInt(1, 8) : Number(src));
             selected.push(generateParametricExercise(tId));
           } else if (sub[i % sub.length]) {
             selected.push({ ...sub[i % sub.length] });
@@ -2631,7 +2683,7 @@
         selected = shuffleArray(selected).map(shuffleQuestionOptions);
       }
 
-      const srcName = src === 'all' ? 'Tổng hợp 21 chủ đề (Lớp 12, 11 &amp; 10)' : TOPICS.find(t => t.id === Number(src)).name;
+      const srcName = multiPool.used ? multiPool.label : (src === 'all' ? 'Tổng hợp 21 chủ đề (Lớp 12, 11 & 10)' : TOPICS.find(t => t.id === Number(src)).name);
       const title = customTitle || `Đề tương tự • ${srcName} (${qty} câu)`;
       state.generatedDraft = {
         id: 'EX_' + Date.now(),
@@ -2804,26 +2856,21 @@
 
     // Parse segments: array of { text, isRed } per paragraph/line
     function parseLinesToQuestions(paragraphSegments, defaultLevel) {
-      // Split paragraphs that contain multiple options on the same line (e.g., "A. ... B. ... C. ... D. ...")
       const expandedLines = [];
       paragraphSegments.forEach(segs => {
-        // Combine text to check inline options
         const fullText = segs.map(s => s.text).join('');
         if (!fullText.trim()) return;
-        // Find option boundaries like "A.", "B.", "C.", "D." preceded by start or whitespace
-        const optMatches = [...fullText.matchAll(/(?:^|\s)([A-D][\.)])\s*/g)];
+        const optMatches = [...fullText.matchAll(/(?:^|\s)([A-Da-d][\.)])\s*/g)];
         if (optMatches.length <= 1) {
           expandedLines.push({
             text: fullText.trim(),
             hasRed: segs.some(s => s.isRed && s.text.trim().length > 0)
           });
         } else {
-          // Split by option positions and map character-level redness
           const charRed = [];
           segs.forEach(s => {
             for (let i = 0; i < s.text.length; i++) charRed.push(s.isRed);
           });
-          // Any text before first option
           const firstStart = optMatches[0].index;
           if (firstStart > 0 && fullText.slice(0, firstStart).trim()) {
             const sliceRed = charRed.slice(0, firstStart).some(Boolean);
@@ -2844,14 +2891,39 @@
       const qStartRe = /^(?:Câu|Bài)\s*\d+\s*[\.:\)]\s*(.*)$/i;
       const numStartRe = /^(\d+)[\.)]\s+(.+)$/;
       const optRe = /^([A-D])[\.)]\s*(.*)$/;
+      const tfRe = /^([a-d])[\.)]\s*(.*)$/;
+      const shortAnsRe = /^(?:Đáp\s*án|ĐA)\s*[:\-–=]\s*(.+)$/i;
       const expRe = /^(?:Giải thích|Hướng dẫn|Lời giải)\s*:\s*(.*)$/i;
 
       function finalizeCur() {
         if (!cur) return;
-        if (cur.options.length >= 2) {
+        if (cur.statements.length >= 2) {
+          const stmts = cur.statements.slice(0, 4);
+          const anyRed = stmts.some(s => s.ans);
+          questions.push({
+            type: 'tf',
+            topic: 0,
+            level: 'Đúng/Sai',
+            q: cur.q.trim(),
+            statements: stmts,
+            redDetected: anyRed,
+            exp: cur.exp.trim() || 'Ý Đúng được nhận diện từ phần tô đỏ; ý không tô đỏ là Sai.'
+          });
+        } else if (cur.isShort || (cur.ansText && cur.options.length === 0)) {
+          questions.push({
+            type: 'short',
+            topic: 0,
+            level: 'Trả lời ngắn',
+            q: cur.q.trim(),
+            ansText: cur.ansText.trim(),
+            redDetected: true,
+            exp: cur.exp.trim() || 'Đáp án Trả lời ngắn được nhận diện từ mục "Đáp án: ..." trong file.'
+          });
+        } else if (cur.options.length >= 2) {
           while (cur.options.length < 4) cur.options.push('(Không có nội dung)');
           const detectedRed = cur.ans !== null;
           questions.push({
+            type: 'mcq',
             topic: 0,
             level: defaultLevel || 'Hiểu',
             q: cur.q.trim(),
@@ -2868,12 +2940,12 @@
         const t = line.text;
         let m = t.match(qStartRe);
         if (!m && !cur) m = t.match(numStartRe);
-        else if (!m && cur && cur.options.length === 4) m = t.match(numStartRe);
+        else if (!m && cur && (cur.options.length === 4 || cur.statements.length === 4 || cur.isShort)) m = t.match(numStartRe);
 
         if (m) {
           finalizeCur();
           const qBody = m[2] !== undefined ? m[2] : m[1];
-          cur = { q: qBody || '', options: [], ans: null, exp: '' };
+          cur = { q: qBody || '', options: [], statements: [], ans: null, ansText: '', isShort: false, exp: '' };
           return;
         }
 
@@ -2885,8 +2957,25 @@
           return;
         }
 
+        const sm = t.match(shortAnsRe);
+        if (sm) {
+          cur.ansText = sm[1].trim();
+          cur.isShort = true;
+          return;
+        }
+
+        const tm = t.match(tfRe);
+        if (tm && cur.options.length === 0) {
+          const letter = tm[1].toLowerCase();
+          cur.statements.push({
+            text: `${letter}) ${tm[2].trim()}`,
+            ans: Boolean(line.hasRed)
+          });
+          return;
+        }
+
         const om = t.match(optRe);
-        if (om) {
+        if (om && cur.statements.length === 0) {
           const letterIdx = 'ABCD'.indexOf(om[1].toUpperCase());
           const optText = om[2].trim();
           if (letterIdx === cur.options.length) {
@@ -2900,9 +2989,12 @@
           return;
         }
 
-        // Continuation line
         if (cur.exp) {
           cur.exp += ' ' + t;
+        } else if (cur.statements.length > 0) {
+          const lastSt = cur.statements[cur.statements.length - 1];
+          lastSt.text += ' ' + t;
+          if (line.hasRed) lastSt.ans = true;
         } else if (cur.options.length > 0) {
           const lastIdx = cur.options.length - 1;
           cur.options[lastIdx] += ' ' + t;
@@ -3072,18 +3164,53 @@
       draft.questions.forEach((q, idx) => {
         const div = document.createElement('div');
         div.className = 'p-3.5 rounded-xl border border-slate-200 bg-slate-50/50 text-sm';
+        let bodyPreview = '';
+        if (q.type === 'tf') {
+          bodyPreview = `
+            <div class="space-y-1.5 text-xs mb-1.5">
+              ${(q.statements || []).map((st, si) => `
+                <button type="button" data-fix-tf-q="${idx}" data-fix-tf-s="${si}" class="w-full text-left px-2.5 py-1.5 rounded-lg border flex items-center justify-between gap-2 transition ${st.ans ? 'bg-emerald-50 border-emerald-300 text-emerald-900' : 'bg-rose-50/70 border-rose-200 text-rose-900'}">
+                  <span>${escapeHtml(st.text)}</span>
+                  <span class="px-2 py-0.5 rounded font-bold shrink-0 ${st.ans ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white'}">${st.ans ? 'ĐÚNG' : 'SAI'}</span>
+                </button>
+              `).join('')}
+            </div>
+          `;
+        } else if (q.type === 'short') {
+          bodyPreview = `
+            <div class="px-3 py-2 rounded-lg bg-emerald-50 border border-emerald-300 text-xs font-bold text-emerald-900 mb-1.5">
+              Đáp án trả lời ngắn: ${escapeHtml(q.ansText || '')}
+            </div>
+          `;
+        } else {
+          bodyPreview = `
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs text-slate-600 mb-1.5">
+              ${(q.options || []).map((o, oi) => `<button type="button" data-fix-q="${idx}" data-fix-opt="${oi}" class="text-left px-2 py-1 rounded-lg border transition ${oi === q.ans ? 'bg-emerald-50 border-emerald-300 text-emerald-800 font-bold' : 'bg-white border-slate-200 hover:bg-slate-100'}">${letters[oi]}. ${escapeHtml(o)}</button>`).join('')}
+            </div>
+          `;
+        }
         div.innerHTML = `
           <div class="flex items-center gap-2 mb-1.5">
             <span class="font-bold text-slate-800">Câu ${idx + 1}</span>
-            <span class="text-[11px] font-semibold px-2 py-0.5 rounded ${levelBadgeClass(q.level)}">${q.level}</span>
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded ${levelBadgeClass(q.level)}">${escapeHtml(q.level || 'Hiểu')}</span>
           </div>
           <p class="font-medium text-slate-900 mb-2">${escapeHtml(q.q)}</p>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs text-slate-600 mb-1.5">
-            ${q.options.map((o, oi) => `<button type="button" data-fix-q="${idx}" data-fix-opt="${oi}" class="text-left px-2 py-1 rounded-lg border transition ${oi === q.ans ? 'bg-emerald-50 border-emerald-300 text-emerald-800 font-bold' : 'bg-white border-slate-200 hover:bg-slate-100'}">${letters[oi]}. ${escapeHtml(o)}</button>`).join('')}
-          </div>
-          <div class="text-xs text-slate-500"><i>Giải thích: ${escapeHtml(q.exp)}</i></div>
+          ${bodyPreview}
+          <div class="text-xs text-slate-500"><i>Giải thích: ${escapeHtml(q.exp || '')}</i></div>
         `;
         list.appendChild(div);
+      });
+      list.querySelectorAll('[data-fix-tf-q]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const qi = Number(btn.getAttribute('data-fix-tf-q'));
+          const si = Number(btn.getAttribute('data-fix-tf-s'));
+          const st = state.generatedDraft?.questions?.[qi]?.statements?.[si];
+          if (st) {
+            st.ans = !st.ans;
+            safeSetStorage(STORAGE_KEYS.CUSTOM_EXAMS, state.customExams);
+            renderGeneratedPreview();
+          }
+        });
       });
       list.querySelectorAll('[data-fix-q]').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -3243,7 +3370,7 @@
         populateTeacherFilters();
         renderTeacherDashboard();
         syncOnlineTestsFromFirebase().then(ok => { if (ok && state.teacherUnlocked) renderTeacherOnlineTests(); });
-        syncResultsFromFirebase().then(ok => {
+        syncPendingResultsToFirebase().then(() => syncResultsFromFirebase()).then(ok => {
           if (ok && state.teacherUnlocked) {
             populateTeacherFilters();
             renderTeacherDashboard();
@@ -3327,13 +3454,38 @@
       );
     });
 
+    function normalizeClassStr(c) {
+      return String(c || '').trim().toUpperCase().replace(/\s+/g, '');
+    }
+
+    function getFilteredTeacherResults() {
+      const nameQ = (document.getElementById('filter-name')?.value || '').trim().toLowerCase();
+      const clsQ = normalizeClassStr(document.getElementById('filter-class')?.value || '');
+      const catQ = document.getElementById('filter-category')?.value || '';
+      const topQ = document.getElementById('filter-topic')?.value || '';
+
+      return (state.results || []).filter(r => {
+        if (!r) return false;
+        if (nameQ && !String(r.studentName || '').toLowerCase().includes(nameQ)) return false;
+        if (clsQ && normalizeClassStr(r.studentClass) !== clsQ) return false;
+        if (catQ && getResultCategory(r) !== catQ) return false;
+        if (topQ && String(r.examTitle || '') !== topQ) return false;
+        return true;
+      });
+    }
+
     function populateTeacherFilters() {
       const clsSel = document.getElementById('filter-class');
       const topSel = document.getElementById('filter-topic');
-      const classes = [...new Set(state.results.map(r => r.studentClass))].sort();
-      const topics = [...new Set(state.results.map(r => r.examTitle))];
+      if (!clsSel || !topSel) return;
+      const prevCls = clsSel.value;
+      const prevTop = topSel.value;
+      const classes = [...new Set(state.results.map(r => normalizeClassStr(r && r.studentClass)).filter(Boolean))].sort();
+      const topics = [...new Set(state.results.map(r => String((r && r.examTitle) || '')).filter(Boolean))];
       clsSel.innerHTML = '<option value="">Tất cả các lớp</option>' + classes.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
       topSel.innerHTML = '<option value="">Tất cả chủ đề / đề thi</option>' + topics.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('');
+      if (prevCls && classes.includes(prevCls)) clsSel.value = prevCls;
+      if (prevTop && topics.includes(prevTop)) topSel.value = prevTop;
     }
 
     ['filter-name', 'filter-class', 'filter-category', 'filter-topic'].forEach(id => {
@@ -3342,18 +3494,7 @@
     });
 
     function renderTeacherDashboard() {
-      const nameQ = document.getElementById('filter-name').value.trim().toLowerCase();
-      const clsQ = document.getElementById('filter-class').value;
-      const catQ = document.getElementById('filter-category').value;
-      const topQ = document.getElementById('filter-topic').value;
-
-      const filtered = state.results.filter(r => {
-        if (nameQ && !r.studentName.toLowerCase().includes(nameQ)) return false;
-        if (clsQ && r.studentClass !== clsQ) return false;
-        if (catQ && getResultCategory(r) !== catQ) return false;
-        if (topQ && r.examTitle !== topQ) return false;
-        return true;
-      });
+      const filtered = getFilteredTeacherResults();
 
       const total = filtered.length;
       const avg = total ? (filtered.reduce((s, r) => s + r.score, 0) / total).toFixed(2) : '0.00';
@@ -3460,7 +3601,8 @@
                 <div class="p-2.5 rounded-lg border text-xs ${d.isCorrect ? 'border-emerald-200 bg-emerald-50/40' : 'border-rose-200 bg-rose-50/40'}">
                   <div class="font-semibold text-slate-800">Câu ${i + 1} (${d.level}): ${escapeHtml(d.q)}</div>
                   <div class="mt-1 ${d.isCorrect ? 'text-emerald-700' : 'text-rose-700'}">
-                    HS chọn: <b>${d.userAns !== null ? letters[d.userAns] : 'Bỏ trống'}</b> | Đáp án đúng: <b>${letters[d.ans]}</b>
+                    HS chọn: <b>${d.type === 'short' ? escapeHtml(d.userAns || 'Bỏ trống') : (d.type === 'tf' ? (Array.isArray(d.userAns) ? d.userAns.map(x => x === true ? 'Đ' : (x === false ? 'S' : '-')).join('') : 'Bỏ trống') : (d.userAns !== null && d.userAns !== undefined ? (letters[d.userAns] || d.userAns) : 'Bỏ trống'))}</b>
+                    | Đáp án đúng: <b>${d.type === 'short' ? escapeHtml(d.ansText || '') : (d.type === 'tf' ? 'Đúng/Sai' : (letters[d.ans] || ''))}</b>
                   </div>
                 </div>
               `).join('')}
@@ -3483,7 +3625,7 @@
     }
 
     function downloadFile(content, filename, mime) {
-      const blob = new Blob([content], { type: mime });
+      const blob = content instanceof Blob ? content : new Blob([content], { type: mime });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
@@ -3491,28 +3633,138 @@
       document.body.appendChild(a);
       a.click();
       a.remove();
-      URL.revokeObjectURL(url);
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
     }
 
-    document.getElementById('btn-export-csv').addEventListener('click', () => {
-      if (state.results.length === 0) {
-        showToast('Chưa có dữ liệu kết quả để xuất!', 'warning');
+    function xmlEsc(v) {
+      return String(v === undefined || v === null ? '' : v)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&apos;');
+    }
+
+    function colLetter(idx) {
+      let s = '';
+      let n = idx + 1;
+      while (n > 0) {
+        const rem = (n - 1) % 26;
+        s = String.fromCharCode(65 + rem) + s;
+        n = Math.floor((n - 1) / 26);
+      }
+      return s;
+    }
+
+    async function exportResultsToXlsx(rowsData, filename) {
+      const zip = new JSZip();
+      const headers = ['STT', 'Họ tên', 'Lớp', 'Chủ đề / Đề thi', 'Số câu đúng', 'Tổng câu', 'Điểm', 'Thời gian (giây)', 'Thoát màn hình (lần)', 'Ngày nộp'];
+      const aoa = [headers];
+      rowsData.forEach((r, idx) => {
+        const dtStr = r.submittedAt ? new Date(r.submittedAt).toLocaleString('vi-VN') : '';
+        aoa.push([
+          idx + 1,
+          String(r.studentName || ''),
+          normalizeClassStr(r.studentClass),
+          String(r.examTitle || ''),
+          Number(r.totalCorrect || 0),
+          Number(r.totalQuestions || 0),
+          Number(r.score || 0),
+          Number(r.durationSec || 0),
+          Number(r.exitCount || 0),
+          dtStr
+        ]);
+      });
+
+      const sheetRowsXml = aoa.map((row, rIdx) => {
+        const cellsXml = row.map((val, cIdx) => {
+          const ref = colLetter(cIdx) + (rIdx + 1);
+          if (typeof val === 'number' && !Number.isNaN(val)) {
+            return `<c r="${ref}"><v>${val}</v></c>`;
+          }
+          return `<c r="${ref}" t="inlineStr"><is><t>${xmlEsc(val)}</t></is></c>`;
+        }).join('');
+        return `<row r="${rIdx + 1}">${cellsXml}</row>`;
+      }).join('');
+
+      zip.file('[Content_Types].xml',
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+        '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+        '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+        '<Default Extension="xml" ContentType="application/xml"/>' +
+        '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>' +
+        '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>' +
+        '</Types>'
+      );
+      zip.file('_rels/.rels',
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+        '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+        '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>' +
+        '</Relationships>'
+      );
+      zip.file('xl/workbook.xml',
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+        '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
+        '<sheets><sheet name="KetQuaSinhHoc" sheetId="1" r:id="rId1"/></sheets>' +
+        '</workbook>'
+      );
+      zip.file('xl/_rels/workbook.xml.rels',
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+        '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+        '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>' +
+        '</Relationships>'
+      );
+      zip.file('xl/worksheets/sheet1.xml',
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+        '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+        '<cols>' +
+        '<col min="1" max="1" width="6" customWidth="1"/>' +
+        '<col min="2" max="2" width="24" customWidth="1"/>' +
+        '<col min="3" max="3" width="10" customWidth="1"/>' +
+        '<col min="4" max="4" width="38" customWidth="1"/>' +
+        '<col min="5" max="9" width="14" customWidth="1"/>' +
+        '<col min="10" max="10" width="22" customWidth="1"/>' +
+        '</cols>' +
+        `<sheetData>${sheetRowsXml}</sheetData>` +
+        '</worksheet>'
+      );
+
+      const blob = await zip.generateAsync({
+        type: 'blob',
+        mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+      });
+      downloadFile(blob, filename, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    }
+
+    document.getElementById('btn-export-csv').addEventListener('click', async () => {
+      const toExport = getFilteredTeacherResults();
+      if (toExport.length === 0) {
+        showToast('Chưa có dữ liệu kết quả phù hợp để xuất!', 'warning');
         return;
       }
+      const clsVal = normalizeClassStr(document.getElementById('filter-class')?.value || '');
+      const fname = clsVal ? `ket_qua_lop_${clsVal}.xlsx` : 'ket_qua_sinh_hoc_2026_2027.xlsx';
+      try {
+        if (typeof JSZip !== 'undefined') {
+          await exportResultsToXlsx(toExport, fname);
+          showToast(`Đã xuất ${toExport.length} kết quả ra file Excel (${fname})!`, 'success');
+          return;
+        }
+      } catch (err) {}
       const header = ['Họ tên', 'Lớp', 'Chủ đề/Đề', 'Số câu đúng', 'Tổng câu', 'Điểm', 'Thời gian (s)', 'Thoát màn hình (lần)', 'Ngày nộp'];
-      const rows = state.results.map(r => [
-        `"${r.studentName.replace(/"/g, '""')}"`,
-        `"${r.studentClass}"`,
-        `"${r.examTitle.replace(/"/g, '""')}"`,
-        r.totalCorrect,
-        r.totalQuestions,
-        r.score,
-        r.durationSec,
-        r.exitCount || 0,
-        `"${new Date(r.submittedAt).toLocaleString('vi-VN')}"`
+      const rows = toExport.map(r => [
+        `"${String(r.studentName || '').replace(/"/g, '""')}"`,
+        `"${normalizeClassStr(r.studentClass)}"`,
+        `"${String(r.examTitle || '').replace(/"/g, '""')}"`,
+        Number(r.totalCorrect || 0),
+        Number(r.totalQuestions || 0),
+        Number(r.score || 0),
+        Number(r.durationSec || 0),
+        Number(r.exitCount || 0),
+        `"${r.submittedAt ? new Date(r.submittedAt).toLocaleString('vi-VN') : ''}"`
       ].join(','));
       const csv = '\uFEFF' + [header.join(','), ...rows].join('\n');
-      downloadFile(csv, 'ket_qua_sinh_hoc_12.csv', 'text/csv;charset=utf-8;');
+      downloadFile(csv, fname.replace(/\.xlsx$/, '.csv'), 'text/csv;charset=utf-8;');
     });
 
     document.getElementById('btn-export-results-json').addEventListener('click', () => {
@@ -4164,6 +4416,9 @@
 
     // ==================== ONLINE TESTS (PASSWORD PROTECTED) ====================
     let otUploadedQuestions = null;
+      otMatrixSpec = null;
+      const ms = document.getElementById('ot-matrix-status'); if (ms) ms.textContent = 'Chưa tải ma trận / bản đặc tả';
+      const mc = document.getElementById('ot-matrix-clear'); if (mc) mc.classList.add('hidden');
 
     document.getElementById('ot-file-upload').addEventListener('change', async (e) => {
       const file = e.target.files[0];
@@ -4184,7 +4439,10 @@
           document.getElementById('ot-title').value = file.name.replace(/\.[^.]+$/, '');
         }
         statusEl.className = 'text-xs text-emerald-700 font-semibold';
-        statusEl.textContent = `✓ Đã nạp ${qs.length} câu (${redCnt}/${qs.length} câu tô đỏ) từ "${file.name}"`;
+        const mcqCnt = qs.filter(q => !q.type || q.type === 'mcq').length;
+        const tfCnt = qs.filter(q => q.type === 'tf').length;
+        const shCnt = qs.filter(q => q.type === 'short').length;
+        statusEl.textContent = `✓ Đã nạp ${qs.length} câu (TN:${mcqCnt}, Đ/S:${tfCnt}, TLN:${shCnt} • ${redCnt} tô đỏ) từ "${file.name}"`;
         showToast(`Đã nhận diện ${qs.length} câu từ file "${file.name}"!`, 'success');
       } catch (err) {
         otUploadedQuestions = null;
@@ -4216,7 +4474,9 @@
     function initOnlineTestSources() {
       const sel = document.getElementById('ot-source');
       if (!sel) return;
-      sel.innerHTML = '<option value="all">Tổng hợp cả 21 chủ đề (Lớp 12, 11 &amp; 10)</option>';
+      sel.innerHTML = '<option value="all">Tổng hợp cả 21 chủ đề (Lớp 12, 11 &amp; 10)</option>'
+        + '<option value="multi_topics">✓ Tuỳ chọn: Chọn nhiều Chủ đề theo ý muốn...</option>'
+        + '<option value="multi_lessons">✓ Tuỳ chọn: Chọn nhiều Bài học cụ thể theo ý muốn...</option>';
       TOPICS.forEach(t => {
         const o = document.createElement('option');
         o.value = `topic_${t.id}`;
@@ -4319,8 +4579,17 @@
       }
 
       let pool = [];
+      const multiOt = getMultiSelectedPool('ot');
       if (otUploadedQuestions && otUploadedQuestions.length > 0) {
-        pool = otUploadedQuestions.map(q => ({ ...q, options: [...q.options] }));
+        pool = otUploadedQuestions.map(q => ({ ...q, options: Array.isArray(q.options) ? [...q.options] : [], statements: Array.isArray(q.statements) ? q.statements.map(s => ({ ...s })) : undefined }));
+      } else if (otMatrixSpec) {
+        pool = buildQuestionsFromMatrixSpec(otMatrixSpec, count);
+      } else if (multiOt.used) {
+        if (!multiOt.pool.length) {
+          showToast('Không có câu hỏi cho các chủ đề/bài đã chọn!', 'warning');
+          return;
+        }
+        pool = shuffleArray(multiOt.pool).slice(0, count);
       } else if (src === 'all') {
         pool = shuffleArray(BASE_QUESTIONS).slice(0, count);
       } else if (src.startsWith('topic_')) {
@@ -7564,6 +7833,380 @@
       if (saved === 'mobile' || saved === 'desktop') applyViewMode(saved);
       else applyViewMode(window.innerWidth < 768 ? 'mobile' : 'desktop');
     })();
+
+
+    // ==================== MULTI-TOPIC & MULTI-LESSON PICKER ====================
+    const multiPickerState = {
+      clone: { topics: new Set(), lessons: new Set(), mode: 'topics' },
+      ot: { topics: new Set(), lessons: new Set(), mode: 'topics' }
+    };
+
+    function getLessonsForTopic(topicId) {
+      if (topicId < 100 && typeof MINDMAP_BIO12 !== 'undefined') {
+        const ch = MINDMAP_BIO12.find(c => c.chapter === topicId);
+        if (ch) {
+          return ch.lessons.map(l => ({
+            id: l.id,
+            topicId,
+            label: l.title,
+            keywords: [
+              ...l.title.replace(/^Bài\s*\d+:\s*/i, '').toLowerCase().split(/[\s,–\-()]+/).filter(w => w.length >= 3),
+              ...l.branches.map(b => b.title.toLowerCase())
+            ]
+          }));
+        }
+      }
+      const th = THEORY_DATA.find(t => t.topic === topicId);
+      if (th) {
+        return th.sections.map((s, idx) => ({
+          id: `T${topicId}_S${idx + 1}`,
+          topicId,
+          label: `${formatTopicBadge(topicId)} • ${s.heading}`,
+          keywords: s.heading.toLowerCase().split(/[\s,–\-()&.]+/).filter(w => w.length >= 3)
+        }));
+      }
+      return [];
+    }
+
+    function getAllLessonsAcrossTopics() {
+      const out = [];
+      TOPICS.forEach(t => {
+        getLessonsForTopic(t.id).forEach(ls => out.push(ls));
+      });
+      return out;
+    }
+
+    function renderMultiPicker(prefix) {
+      const tContainer = document.getElementById(`${prefix}-multi-topics`);
+      const lWrap = document.getElementById(`${prefix}-multi-lessons-wrap`);
+      const lContainer = document.getElementById(`${prefix}-multi-lessons`);
+      if (!tContainer || !lWrap || !lContainer) return;
+
+      const st = multiPickerState[prefix];
+      const showAllLessons = prefix === 'ot' && st.mode === 'lessons';
+
+      if (prefix === 'ot') {
+        const tabT = document.getElementById('ot-mp-tab-topics');
+        const tabL = document.getElementById('ot-mp-tab-lessons');
+        if (tabT && tabL) {
+          tabT.className = st.mode === 'topics'
+            ? 'px-2.5 py-1 rounded-md text-[11px] font-bold bg-indigo-600 text-white transition'
+            : 'px-2.5 py-1 rounded-md text-[11px] font-bold text-slate-600 hover:text-indigo-700 transition';
+          tabL.className = st.mode === 'lessons'
+            ? 'px-2.5 py-1 rounded-md text-[11px] font-bold bg-emerald-600 text-white transition'
+            : 'px-2.5 py-1 rounded-md text-[11px] font-bold text-slate-600 hover:text-emerald-700 transition';
+        }
+        tContainer.classList.toggle('hidden', showAllLessons);
+        const sumEl = document.getElementById('ot-mp-summary');
+        if (sumEl) {
+          const parts = [];
+          if (st.topics.size) parts.push(`${st.topics.size} chủ đề`);
+          if (st.lessons.size) parts.push(`${st.lessons.size} bài`);
+          sumEl.textContent = parts.length ? `Đang chọn: ${parts.join(' • ')}` : '';
+        }
+      }
+
+      tContainer.innerHTML = TOPICS.map(t => {
+        const checked = st.topics.has(t.id);
+        return `
+          <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-[11px] font-semibold cursor-pointer border transition ${checked ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs' : 'bg-white text-slate-700 border-slate-200 hover:border-indigo-300'}">
+            <input type="checkbox" data-mp-topic="${t.id}" ${checked ? 'checked' : ''} class="hidden" />
+            <span>${escapeHtml(formatTopicBadge(t.id))}</span>
+          </label>
+        `;
+      }).join('');
+
+      tContainer.querySelectorAll('[data-mp-topic]').forEach(cb => {
+        cb.addEventListener('change', () => {
+          const tid = Number(cb.getAttribute('data-mp-topic'));
+          if (cb.checked) st.topics.add(tid);
+          else {
+            st.topics.delete(tid);
+            getLessonsForTopic(tid).forEach(ls => st.lessons.delete(ls.id));
+          }
+          renderMultiPicker(prefix);
+        });
+      });
+
+      const allLessons = [];
+      if (showAllLessons) {
+        if (st.topics.size > 0) {
+          st.topics.forEach(tid => getLessonsForTopic(tid).forEach(ls => allLessons.push(ls)));
+        } else {
+          getAllLessonsAcrossTopics().forEach(ls => allLessons.push(ls));
+        }
+      } else {
+        st.topics.forEach(tid => getLessonsForTopic(tid).forEach(ls => allLessons.push(ls)));
+      }
+
+      if (allLessons.length === 0) {
+        lWrap.classList.add('hidden');
+        lContainer.innerHTML = '';
+      } else {
+        lWrap.classList.remove('hidden');
+        lContainer.innerHTML = allLessons.map(ls => {
+          const checked = st.lessons.has(ls.id);
+          return `
+            <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-[11px] font-semibold cursor-pointer border transition ${checked ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs' : 'bg-white text-slate-700 border-slate-200 hover:border-emerald-300'}">
+              <input type="checkbox" data-mp-lesson="${escapeHtml(ls.id)}" ${checked ? 'checked' : ''} class="hidden" />
+              <span>${escapeHtml(ls.label)}</span>
+            </label>
+          `;
+        }).join('');
+
+        lContainer.querySelectorAll('[data-mp-lesson]').forEach(cb => {
+          cb.addEventListener('change', () => {
+            const lid = cb.getAttribute('data-mp-lesson');
+            if (cb.checked) st.lessons.add(lid);
+            else st.lessons.delete(lid);
+            renderMultiPicker(prefix);
+          });
+        });
+      }
+    }
+
+    function getMultiSelectedPool(prefix) {
+      const st = multiPickerState[prefix];
+      if (!st || (st.topics.size === 0 && st.lessons.size === 0)) return { used: false, pool: [], topicIds: [], label: '' };
+
+      const allLs = getAllLessonsAcrossTopics();
+      const selectedLessonObjs = allLs.filter(ls => st.lessons.has(ls.id));
+      const derivedTopics = new Set(st.topics);
+      selectedLessonObjs.forEach(ls => derivedTopics.add(ls.topicId));
+      const topicIds = [...derivedTopics];
+      const topicPool = BASE_QUESTIONS.filter(q => derivedTopics.has(q.topic));
+
+      if (selectedLessonObjs.length === 0) {
+        return {
+          used: true,
+          pool: topicPool,
+          topicIds,
+          label: `${topicIds.length} chủ đề đã chọn`
+        };
+      }
+
+      const matched = topicPool.filter(q => {
+        const hay = (q.q + ' ' + (q.exp || '')).toLowerCase();
+        return selectedLessonObjs.some(ls => ls.topicId === q.topic && ls.keywords.some(kw => hay.includes(kw)));
+      });
+
+      return {
+        used: true,
+        pool: matched.length >= 5 ? matched : [...matched, ...topicPool.filter(q => !matched.includes(q))],
+        topicIds,
+        label: `${topicIds.length} chủ đề • ${selectedLessonObjs.length} bài đã chọn`
+      };
+    }
+
+    document.getElementById('ot-mp-tab-topics')?.addEventListener('click', () => {
+      multiPickerState.ot.mode = 'topics';
+      renderMultiPicker('ot');
+    });
+    document.getElementById('ot-mp-tab-lessons')?.addEventListener('click', () => {
+      multiPickerState.ot.mode = 'lessons';
+      renderMultiPicker('ot');
+    });
+    document.getElementById('ot-source')?.addEventListener('change', (e) => {
+      const v = e.target.value;
+      if (v === 'multi_topics') {
+        multiPickerState.ot.mode = 'topics';
+        renderMultiPicker('ot');
+        document.getElementById('ot-multi-box')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      } else if (v === 'multi_lessons') {
+        multiPickerState.ot.mode = 'lessons';
+        renderMultiPicker('ot');
+        document.getElementById('ot-multi-box')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    });
+
+    ['clone', 'ot'].forEach(prefix => {
+      renderMultiPicker(prefix);
+      const clr = document.getElementById(`${prefix}-clear-multi`);
+      if (clr) clr.addEventListener('click', () => {
+        multiPickerState[prefix].topics.clear();
+        multiPickerState[prefix].lessons.clear();
+        renderMultiPicker(prefix);
+      });
+    });
+
+
+    // ==================== MATRIX / SPECIFICATION UPLOAD PARSER (TEACHER) ====================
+    var otMatrixSpec = null;
+
+    async function extractPlainTextFromUpload(file) {
+      const name = (file.name || '').toLowerCase();
+      if (name.endsWith('.docx')) {
+        if (typeof JSZip === 'undefined') throw new Error('Thiếu JSZip');
+        const buf = await file.arrayBuffer();
+        const zip = await JSZip.loadAsync(buf);
+        const docXml = await zip.file('word/document.xml')?.async('text');
+        if (!docXml) return '';
+        const parser = new DOMParser();
+        const xmlDoc = parser.parseFromString(docXml, 'application/xml');
+        const rows = Array.from(xmlDoc.getElementsByTagName('w:tr'));
+        const rowLines = rows.map(tr => {
+          const cells = Array.from(tr.getElementsByTagName('w:tc')).map(tc =>
+            Array.from(tc.getElementsByTagName('w:t')).map(t => t.textContent || '').join('')
+          );
+          return cells.join(' | ');
+        });
+        const paras = Array.from(xmlDoc.getElementsByTagName('w:p')).map(p =>
+          Array.from(p.getElementsByTagName('w:t')).map(t => t.textContent || '').join('')
+        );
+        return [...rowLines, ...paras].filter(Boolean).join('\n');
+      }
+      const raw = await file.text();
+      if (name.endsWith('.html') || name.endsWith('.htm')) {
+        const tmp = document.createElement('div');
+        tmp.innerHTML = raw;
+        return tmp.textContent || tmp.innerText || '';
+      }
+      return raw;
+    }
+
+    function parseMatrixOrSpecText(text) {
+      const lower = String(text || '').toLowerCase();
+      const matchedTopics = new Set();
+      const matchedLessons = new Set();
+
+      // Detect Grade 12 lessons (Bài 1..Bài 35)
+      const baiRegex = /bài\s*(\d{1,2})/gi;
+      let m;
+      while ((m = baiRegex.exec(lower)) !== null) {
+        const num = Number(m[1]);
+        if (num >= 1 && num <= 35 && typeof MINDMAP_BIO12 !== 'undefined') {
+          MINDMAP_BIO12.forEach(ch => {
+            const found = ch.lessons.find(l => l.id === `B${num}`);
+            if (found) {
+              matchedTopics.add(ch.chapter);
+              matchedLessons.add(found.id);
+            }
+          });
+        }
+      }
+
+      // Detect Topics by keywords / chapter names
+      TOPICS.forEach(t => {
+        const cleanName = t.name.replace(/^Chủ đề \d+.*?:\s*|^Chương .*?:\s*/i, '').toLowerCase();
+        const kws = cleanName.split(/[\s,–\-&()]+/).filter(w => w.length >= 4);
+        const hits = kws.filter(kw => lower.includes(kw)).length;
+        if (hits >= 2 || lower.includes(cleanName)) {
+          matchedTopics.add(t.id);
+        }
+      });
+
+      // Extract cognitive level / format counts if mentioned
+      const extractCount = (patterns) => {
+        for (const rx of patterns) {
+          const mm = lower.match(rx);
+          if (mm) {
+            const val = Number(mm[1] || mm[2]);
+            if (val > 0 && val <= 60) return val;
+          }
+        }
+        return 0;
+      };
+
+      const nBiet = extractCount([/(?:nhận\s*biết|biết)\s*[:\-–|]?\s*(\d{1,2})/, /(\d{1,2})\s*(?:câu\s*)?(?:nhận\s*biết|biết)/]);
+      const nHieu = extractCount([/(?:thông\s*hiểu|hiểu)\s*[:\-–|]?\s*(\d{1,2})/, /(\d{1,2})\s*(?:câu\s*)?(?:thông\s*hiểu|hiểu)/]);
+      const nVd   = extractCount([/(?:vận\s*dụng\s*thấp|vận\s*dụng)\s*[:\-–|]?\s*(\d{1,2})/, /(\d{1,2})\s*(?:câu\s*)?(?:vận\s*dụng\s*thấp|vận\s*dụng)/]);
+      const nVdc  = extractCount([/(?:vận\s*dụng\s*cao|bài\s*tập)\s*[:\-–|]?\s*(\d{1,2})/, /(\d{1,2})\s*(?:câu\s*)?(?:vận\s*dụng\s*cao|bài\s*tập)/]);
+      const nTf   = extractCount([/(?:đúng\s*[\/\-]?\s*sai)\s*[:\-–|]?\s*(\d{1,2})/, /(\d{1,2})\s*(?:câu\s*)?(?:đúng\s*[\/\-]?\s*sai)/]);
+      const nShort= extractCount([/(?:trả\s*lời\s*ngắn)\s*[:\-–|]?\s*(\d{1,2})/, /(\d{1,2})\s*(?:câu\s*)?(?:trả\s*lời\s*ngắn)/]);
+
+      return {
+        topicIds: [...matchedTopics],
+        lessonIds: [...matchedLessons],
+        counts: { 'Biết': nBiet, 'Hiểu': nHieu, 'Vận dụng thấp': nVd, 'Bài tập': nVdc, tf: nTf, short: nShort }
+      };
+    }
+
+    function buildQuestionsFromMatrixSpec(spec, fallbackTotal) {
+      const multi = getMultiSelectedPool('ot');
+      let pool = multi.used && multi.pool.length
+        ? multi.pool
+        : (spec.topicIds.length ? BASE_QUESTIONS.filter(q => spec.topicIds.includes(q.topic)) : [...BASE_QUESTIONS]);
+      if (!pool.length) pool = [...BASE_QUESTIONS];
+
+      const c = spec.counts || {};
+      const hasExplicitCounts = (c['Biết'] + c['Hiểu'] + c['Vận dụng thấp'] + c['Bài tập'] + c.tf + c.short) > 0;
+      const result = [];
+
+      if (hasExplicitCounts) {
+        ['Biết', 'Hiểu', 'Vận dụng thấp', 'Bài tập'].forEach(lvl => {
+          const need = c[lvl] || 0;
+          if (need > 0) {
+            const sub = shuffleArray(pool.filter(q => q.level === lvl));
+            const src = sub.length ? sub : shuffleArray(pool);
+            for (let i = 0; i < need; i++) result.push({ ...src[i % src.length] });
+          }
+        });
+        if (c.tf > 0) {
+          const tfPool = shuffleArray(HARD_QUESTIONS.filter(q => q.type === 'tf' && (!spec.topicIds.length || spec.topicIds.includes(q.topic))));
+          const fallbackTf = tfPool.length ? tfPool : shuffleArray(HARD_QUESTIONS.filter(q => q.type === 'tf'));
+          for (let i = 0; i < c.tf; i++) {
+            const h = fallbackTf[i % fallbackTf.length];
+            result.push({ type: 'tf', topic: h.topic, level: 'Đúng/Sai', q: h.q, statements: h.items || h.statements || [], exp: h.exp });
+          }
+        }
+        if (c.short > 0) {
+          const shPool = shuffleArray(HARD_QUESTIONS.filter(q => q.type === 'short' && (!spec.topicIds.length || spec.topicIds.includes(q.topic))));
+          const fallbackSh = shPool.length ? shPool : shuffleArray(HARD_QUESTIONS.filter(q => q.type === 'short'));
+          for (let i = 0; i < c.short; i++) {
+            const h = fallbackSh[i % fallbackSh.length];
+            result.push({ type: 'short', topic: h.topic, level: 'Trả lời ngắn', q: h.q, ansText: String(h.ans !== undefined ? h.ans : h.ansText || ''), exp: h.exp });
+          }
+        }
+      } else {
+        result.push(...shuffleArray(pool).slice(0, fallbackTotal).map(q => ({ ...q })));
+      }
+      return result;
+    }
+
+    const matrixInput = document.getElementById('ot-matrix-upload');
+    const matrixClearBtn = document.getElementById('ot-matrix-clear');
+    const matrixStatusEl = document.getElementById('ot-matrix-status');
+    if (matrixInput) {
+      matrixInput.addEventListener('change', async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        try {
+          const text = await extractPlainTextFromUpload(file);
+          const spec = parseMatrixOrSpecText(text);
+          otMatrixSpec = spec;
+          otUploadedQuestions = null;
+
+          // Auto-populate multi-picker UI with matched topics & lessons
+          multiPickerState.ot.topics = new Set(spec.topicIds);
+          multiPickerState.ot.lessons = new Set(spec.lessonIds);
+          renderMultiPicker('ot');
+
+          const c = spec.counts;
+          const totalDetected = c['Biết'] + c['Hiểu'] + c['Vận dụng thấp'] + c['Bài tập'] + c.tf + c.short;
+          const parts = [];
+          if (spec.topicIds.length) parts.push(`${spec.topicIds.length} chủ đề`);
+          if (spec.lessonIds.length) parts.push(`${spec.lessonIds.length} bài`);
+          if (totalDetected > 0) {
+            parts.push(`${totalDetected} câu (Biết:${c['Biết']}, Hiểu:${c['Hiểu']}, VD:${c['Vận dụng thấp']}, BT/VDC:${c['Bài tập']}, Đ/S:${c.tf}, TLN:${c.short})`);
+          } else {
+            parts.push('dùng số câu đã chọn ở trên');
+          }
+          matrixStatusEl.innerHTML = `<span class="text-emerald-700 font-semibold">✓ Đã nhận diện ma trận: ${parts.join(' • ')}</span>`;
+          matrixClearBtn.classList.remove('hidden');
+          showToast('Đã phân tích xong Ma trận / Bản đặc tả!', 'success');
+        } catch (err) {
+          showToast('Không thể đọc file Ma trận / Bản đặc tả này.', 'error');
+        }
+        matrixInput.value = '';
+      });
+    }
+    if (matrixClearBtn) {
+      matrixClearBtn.addEventListener('click', () => {
+        otMatrixSpec = null;
+        matrixStatusEl.textContent = 'Chưa tải ma trận / bản đặc tả';
+        matrixClearBtn.classList.add('hidden');
+      });
+    }
 
   </script>
 </body>
