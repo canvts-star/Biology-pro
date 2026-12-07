@@ -1078,6 +1078,9 @@
             </div>
           </div>
           <div class="flex flex-wrap gap-2">
+            <button id="btn-sync-results-now" type="button" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5 shadow-xs transition">
+              <i data-lucide="refresh-cw" class="w-4 h-4"></i> Đồng bộ kết quả
+            </button>
             <button id="btn-export-csv" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5">
               <i data-lucide="file-spreadsheet" class="w-4 h-4"></i> Xuất Excel (.xlsx)
             </button>
@@ -1372,6 +1375,10 @@
         <!-- Filters & Table -->
         <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-4">
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+            <label id="room-scope-toggle-wrap" class="hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-indigo-200 bg-indigo-50/50 text-xs font-semibold text-indigo-900 cursor-pointer select-none">
+              <input id="chk-room-only" type="checkbox" checked class="rounded text-indigo-600 focus:ring-indigo-500" />
+              <span>Chỉ lớp/phòng của tôi</span>
+            </label>
             <select id="filter-room" class="hidden px-3.5 py-2 rounded-xl border border-indigo-300 text-sm bg-indigo-50/40 font-semibold text-indigo-950">
               <option value="">Tất cả phòng Giáo viên</option>
             </select>
@@ -1509,7 +1516,7 @@
       let found401 = false;
       for (const base of list) {
         try {
-          const r = await fetch(`${base}/ping.json`);
+          const r = await fetch(`${base}/ping.json`, { cache: 'no-store' });
           if (r.ok) {
             resolvedFirebaseBase = base;
             safeSetStorage(STORAGE_KEYS.FB_BASE, base);
@@ -1532,7 +1539,7 @@
       return null;
     }
 
-    async function fbPut(pathKey, data) {
+    async function fbPut(pathKey, data, retry = true) {
       try {
         const base = await getFirebaseBase();
         if (!base) return false;
@@ -1541,8 +1548,22 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(data)
         });
-        return r.ok;
+        if (r.ok) return true;
+        if (r.status === 401 || r.status === 403) {
+          lastFbStatus = { state: '401', msg: 'Firebase đang khoá quyền đọc/ghi (401)' };
+          updateFbStatusUI();
+          return false;
+        }
+        if (retry) {
+          resolvedFirebaseBase = null;
+          return await fbPut(pathKey, data, false);
+        }
+        return false;
       } catch (e) {
+        if (retry) {
+          resolvedFirebaseBase = null;
+          return await fbPut(pathKey, data, false);
+        }
         return false;
       }
     }
@@ -1562,7 +1583,12 @@
       try {
         const base = await getFirebaseBase();
         if (!base) return null;
-        const r = await fetch(`${base}/${collection}.json`);
+        const r = await fetch(`${base}/${collection}.json`, { cache: 'no-store' });
+        if (r.status === 401 || r.status === 403) {
+          lastFbStatus = { state: '401', msg: 'Firebase đang khoá quyền đọc/ghi (401)' };
+          updateFbStatusUI();
+          return null;
+        }
         if (!r.ok) return null;
         const data = await r.json();
         if (!data || typeof data !== 'object') return [];
@@ -1670,12 +1696,14 @@
         localStorage.setItem(key, JSON.stringify(val));
         return true;
       } catch (e) {
-        if (key === STORAGE_KEYS.RESULTS && Array.isArray(val) && val.length > 20) {
-          try {
-            const compacted = val.map((r, idx) => idx < 60 ? r : { ...r, details: [] });
-            localStorage.setItem(key, JSON.stringify(compacted));
-            return true;
-          } catch (e2) {}
+        if (key === STORAGE_KEYS.RESULTS && Array.isArray(val)) {
+          for (const keep of [40, 15, 3, 0]) {
+            try {
+              const compacted = val.map((r, idx) => idx < keep ? r : { ...r, details: [] });
+              localStorage.setItem(key, JSON.stringify(compacted));
+              return true;
+            } catch (e2) {}
+          }
         }
         return false;
       }
@@ -2339,10 +2367,16 @@
       const score = hasNewFormat
         ? Number(Math.min(10, weightedScore).toFixed(2))
         : Number(((totalCorrect / qz.questions.length) * 10).toFixed(2));
+      const normCls = normalizeClassStr(qz.studentClass);
+      let resolvedRoomId = qz.roomId || (String(qz.examId || '').startsWith('OT_') ? (state.onlineTests.find(t => t.id === qz.examId)?.roomId || '') : '');
+      if (!resolvedRoomId && normCls && Array.isArray(teacherRooms)) {
+        const matchedRm = teacherRooms.find(rm => rm && (rm.classes || []).some(c => normalizeClassStr(c) === normCls));
+        if (matchedRm) resolvedRoomId = matchedRm.id;
+      }
       const record = {
         id: 'RES_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
         studentName: qz.studentName,
-        studentClass: normalizeClassStr(qz.studentClass),
+        studentClass: normCls,
         examId: qz.examId,
         examTitle: qz.title,
         totalQuestions: qz.questions.length,
@@ -2351,7 +2385,7 @@
         breakdown,
         durationSec: qz.elapsedSec,
         exitCount: qz.exitCount || 0,
-        roomId: qz.roomId || (String(qz.examId || '').startsWith('OT_') ? (state.onlineTests.find(t => t.id === qz.examId)?.roomId || '') : ''),
+        roomId: resolvedRoomId,
         synced: false,
         submittedAt: new Date().toISOString(),
         details
@@ -2366,17 +2400,31 @@
       document.getElementById('student-result').classList.remove('hidden');
       renderStudentResult(record);
       showToast('Đã nộp bài! Hệ thống đang tự động đồng bộ kết quả cho Giáo viên...', 'success');
-      fbPut(`results/${record.id}`, { ...record, synced: true }).then(ok => {
+
+      const uploadResultToCloud = async () => {
+        let ok = await fbPut(`results/${record.id}`, { ...record, synced: true });
+        if (!ok) {
+          // Retry once with compact details in case payload was too large or network hiccupped
+          const compactRec = { ...record, synced: true, details: (record.details || []).map(d => ({ type: d.type, level: d.level, isCorrect: d.isCorrect })) };
+          ok = await fbPut(`results/${record.id}`, compactRec);
+        }
+        const b = document.getElementById('res-saved-badge');
         if (ok) {
           record.synced = true;
           safeSetStorage(STORAGE_KEYS.RESULTS, state.results);
-          const b = document.getElementById('res-saved-badge');
           if (b) {
             b.innerHTML = '<i data-lucide="cloud-check" class="w-3.5 h-3.5"></i> Hệ thống đã tự động ghi nhận &amp; đồng bộ về Giáo viên';
             refreshIcons();
           }
+        } else {
+          if (b) {
+            b.innerHTML = `<span class="text-rose-700 font-semibold">Chưa đồng bộ được lên máy chủ</span> <button id="btn-retry-sync-res" type="button" class="ml-1 px-2 py-0.5 rounded bg-rose-600 text-white text-[11px] font-bold">Thử lại</button>`;
+            document.getElementById('btn-retry-sync-res')?.addEventListener('click', uploadResultToCloud);
+          }
+          showToast('Chưa đồng bộ được kết quả lên máy chủ. Em hãy bấm "Thử lại" hoặc kiểm tra mạng!', 'warning');
         }
-      });
+      };
+      uploadResultToCloud();
 
 
     }
@@ -3611,10 +3659,13 @@
         populateTeacherFilters();
         renderTeacherDashboard();
         syncOnlineTestsFromFirebase().then(ok => { if (ok && state.teacherUnlocked) renderTeacherOnlineTests(); });
-        syncPendingResultsToFirebase().then(() => syncResultsFromFirebase()).then(ok => {
-          if (ok && state.teacherUnlocked) {
+        syncTeacherRoomsFromFirebase().then(() => syncPendingResultsToFirebase()).then(() => syncResultsFromFirebase()).then(ok => {
+          if (state.teacherUnlocked) {
             populateTeacherFilters();
             renderTeacherDashboard();
+            if (!ok) {
+              showToast('Chưa tải được dữ liệu từ Firebase. Kiểm tra trạng thái kết nối bên trên.', 'warning');
+            }
           }
         });
       }
@@ -3699,7 +3750,7 @@
     });
 
     function normalizeClassStr(c) {
-      return String(c || '').trim().toUpperCase().replace(/\s+/g, '');
+      return String(c || '').trim().toUpperCase().replace(/^LỚP\s*/i, '').replace(/\s+/g, '');
     }
 
     function resolveResultRoom(r) {
@@ -3764,15 +3815,18 @@
     function getScopedTeacherResults() {
       const all = state.results || [];
       if (state.teacherRole !== 'room' || !state.activeRoomId) return all;
+      const roomOnlyEl = document.getElementById('chk-room-only');
+      if (roomOnlyEl && !roomOnlyEl.checked) return all;
       const room = getActiveTeacherRoom();
-      if (!room) return [];
+      if (!room) return all;
       const clsSet = new Set((room.classes || []).map(normalizeClassStr));
-      return all.filter(r => {
+      const matched = all.filter(r => {
         if (!r) return false;
         if (r.roomId && r.roomId === room.id) return true;
         if (clsSet.size > 0 && clsSet.has(normalizeClassStr(r.studentClass))) return true;
         return false;
       });
+      return matched;
     }
 
     function getFilteredTeacherResults() {
@@ -3798,6 +3852,10 @@
     }
 
     function populateTeacherFilters() {
+      const roomScopeWrap = document.getElementById('room-scope-toggle-wrap');
+      if (roomScopeWrap) {
+        roomScopeWrap.classList.toggle('hidden', state.teacherRole !== 'room');
+      }
       const roomSel = document.getElementById('filter-room');
       if (roomSel) {
         const isAdmin = state.teacherRole === 'admin';
@@ -9642,8 +9700,8 @@
       const subjEl = document.getElementById('qa-subject-input');
       const textEl = document.getElementById('qa-question-text');
 
-      const sName = (nameEl?.value || document.getElementById('student-name')?.value || '').trim();
-      const sClass = normalizeClassStr(clsEl?.value || document.getElementById('student-class')?.value || '');
+      const sName = (nameEl?.value || document.getElementById('stu-name')?.value || '').trim();
+      const sClass = normalizeClassStr(clsEl?.value || document.getElementById('stu-class')?.value || '');
       const targetId = targetEl?.value || 'ADMIN';
       const subject = (subjEl?.value || '').trim();
       const question = (textEl?.value || '').trim();
@@ -9685,12 +9743,34 @@
       showToast(synced ? 'Đã gửi thắc mắc đến Thầy/Cô thành công!' : 'Đã lưu thắc mắc trên máy này!', 'success');
     });
 
+    document.getElementById('chk-room-only')?.addEventListener('change', () => {
+      populateTeacherFilters();
+      renderTeacherDashboard();
+    });
+
+    document.getElementById('btn-sync-results-now')?.addEventListener('click', async () => {
+      const btn = document.getElementById('btn-sync-results-now');
+      if (btn) btn.disabled = true;
+      await getFirebaseBase(true);
+      await syncTeacherRoomsFromFirebase();
+      await syncPendingResultsToFirebase();
+      const ok = await syncResultsFromFirebase();
+      populateTeacherFilters();
+      renderTeacherDashboard();
+      if (btn) btn.disabled = false;
+      if (ok) {
+        showToast(`Đã đồng bộ ${state.results.length} kết quả học sinh từ máy chủ!`, 'success');
+      } else {
+        showToast(lastFbStatus.state === '401' ? 'Firebase đang khoá quyền đọc/ghi (401) — bấm Mở quyền ở trên!' : 'Không kết nối được máy chủ Firebase!', 'error');
+      }
+    });
+
     // Auto-fill student name & class into Q&A inputs when student types them above
-    document.getElementById('student-name')?.addEventListener('input', (e) => {
+    document.getElementById('stu-name')?.addEventListener('input', (e) => {
       const qaName = document.getElementById('qa-student-name');
       if (qaName && !qaName.value) qaName.value = e.target.value;
     });
-    document.getElementById('student-class')?.addEventListener('input', (e) => {
+    document.getElementById('stu-class')?.addEventListener('input', (e) => {
       const qaCls = document.getElementById('qa-student-class');
       if (qaCls && !qaCls.value) qaCls.value = e.target.value;
     });
