@@ -99,13 +99,19 @@
             <p class="text-[11px] sm:text-xs text-slate-500 truncate"><span id="header-author-name" class="font-semibold text-emerald-700">Thầy Trương Trung Can – Trường THPT Võ Thị Sáu – Phường Châu Đốc – Tỉnh An Giang</span></p>
           </div>
         </div>
-        <div class="inline-flex items-center gap-0.5 bg-slate-100 p-0.5 rounded-xl border border-slate-200 shrink-0" title="Chọn chế độ hiển thị">
+        <div class="flex items-center gap-2 shrink-0">
+          <span id="visit-counter-badge" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-emerald-50 border border-emerald-200 text-[11px] font-semibold text-emerald-800" title="Tổng số lượt truy cập ứng dụng">
+            <i data-lucide="eye" class="w-3.5 h-3.5 text-emerald-600"></i>
+            <span>Lượt truy cập: <b id="visit-count-header" class="font-extrabold">...</b></span>
+          </span>
+          <div class="inline-flex items-center gap-0.5 bg-slate-100 p-0.5 rounded-xl border border-slate-200 shrink-0" title="Chọn chế độ hiển thị">
           <button id="btn-mode-desktop" type="button" class="px-2 py-1 rounded-lg text-[11px] font-bold flex items-center gap-1 transition">
             <i data-lucide="monitor" class="w-3.5 h-3.5"></i><span class="hidden sm:inline">Máy tính</span>
           </button>
           <button id="btn-mode-mobile" type="button" class="px-2 py-1 rounded-lg text-[11px] font-bold flex items-center gap-1 transition">
             <i data-lucide="smartphone" class="w-3.5 h-3.5"></i><span class="hidden sm:inline">Điện thoại</span>
           </button>
+          </div>
         </div>
       </div>
 
@@ -424,6 +430,67 @@
             </button>
           </div>
           <div id="custom-exams-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+        </div>
+
+        <!-- Student Q&A Box: Gửi câu hỏi thắc mắc cho Thầy Cô / Admin -->
+        <div id="student-qa-box" class="bg-white rounded-2xl border border-sky-200 p-5 shadow-xs space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                <i data-lucide="message-circle-question" class="w-4 h-4 text-sky-600"></i>
+                Gửi câu hỏi thắc mắc cho Thầy Cô
+              </h3>
+              <p class="text-xs text-slate-500 mt-0.5">Chọn gửi trực tiếp đến Phòng Giáo viên bộ môn của lớp em hoặc gửi cho Admin để được giải đáp.</p>
+            </div>
+            <button id="btn-qa-refresh-rooms" type="button" class="px-3 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 text-xs font-semibold border border-sky-200 flex items-center gap-1 transition">
+              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Làm mới phòng GV
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Họ và tên học sinh *</label>
+              <input id="qa-student-name" type="text" placeholder="VD: Nguyễn Minh Anh" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-sky-500 outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Lớp</label>
+              <input id="qa-student-class" type="text" placeholder="VD: 12A1" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-sky-500 outline-none" />
+            </div>
+            <div class="sm:col-span-2 lg:col-span-1">
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Gửi thắc mắc đến *</label>
+              <select id="qa-target-select" class="w-full px-3 py-2 rounded-xl border border-sky-300 bg-sky-50/40 text-sm font-semibold text-slate-800 focus:ring-2 focus:ring-sky-500 outline-none">
+                <option value="ADMIN">Admin – Quản trị viên (Thầy Trương Trung Can)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Chủ đề / Bài học liên quan (không bắt buộc)</label>
+              <input id="qa-subject-input" type="text" placeholder="VD: Sinh học 12 – Bài 3: Điều hoà biểu hiện gene" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-sky-500 outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Nội dung câu hỏi thắc mắc *</label>
+              <textarea id="qa-question-text" rows="3" placeholder="Em chưa rõ phần nào, câu nào hoặc bài tập nào? Hãy ghi cụ thể để Thầy/Cô giải đáp..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-sky-500 outline-none"></textarea>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-[11px] text-slate-500">Câu hỏi và phản hồi sẽ tự động đồng bộ qua hệ thống.</span>
+            <button id="btn-submit-qa" type="button" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs sm:text-sm font-bold shadow-xs flex items-center gap-1.5 transition">
+              <i data-lucide="send" class="w-4 h-4"></i> Gửi thắc mắc
+            </button>
+          </div>
+
+          <div class="pt-3 border-t border-slate-100 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <h4 class="text-xs font-bold uppercase tracking-wide text-slate-600">Thắc mắc đã gửi &amp; Phản hồi từ Thầy Cô</h4>
+              <button id="btn-qa-refresh-list" type="button" class="text-xs font-semibold text-sky-600 hover:text-sky-700 flex items-center gap-1">
+                <i data-lucide="rotate-cw" class="w-3 h-3"></i> Cập nhật phản hồi
+              </button>
+            </div>
+            <div id="student-qa-list" class="space-y-2.5 max-h-80 overflow-y-auto pr-1"></div>
+          </div>
         </div>
       </div>
 
@@ -1143,12 +1210,21 @@
             </div>
             <div>
               <label class="block text-xs font-semibold text-slate-600 mb-1">Hoặc Upload file đề (.docx tô đỏ)</label>
-              <div class="flex flex-wrap items-center gap-2">
+              <div class="flex flex-wrap items-center gap-1.5">
                 <label for="ot-file-upload" class="px-3 py-2 rounded-xl border border-indigo-300 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 text-xs font-semibold cursor-pointer flex items-center gap-1.5">
                   <i data-lucide="file-up" class="w-4 h-4"></i> Chọn file đề
                   <input id="ot-file-upload" type="file" accept=".docx,.html,.htm,.txt" class="hidden" />
                 </label>
-                <span id="ot-upload-status" class="text-[11px] text-slate-500">Chưa chọn file đề</span>
+                <button id="btn-dl-ot-template" type="button" class="px-2.5 py-2 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold flex items-center gap-1" title="Tải file Word mẫu có sẵn định dạng tô đỏ cho cả 3 dạng câu hỏi">
+                  <i data-lucide="file-down" class="w-3.5 h-3.5"></i> Tải mẫu (.docx)
+                </button>
+              </div>
+              <span id="ot-upload-status" class="block text-[11px] text-slate-500 mt-1">Chưa chọn file đề</span>
+              <div class="mt-1.5 p-2.5 rounded-xl bg-amber-50/80 border border-amber-200 text-[11px] text-amber-950 space-y-0.5 leading-snug">
+                <div><b>Hướng dẫn mẫu tô đỏ:</b></div>
+                <div>• <b>Trắc nghiệm:</b> <code class="bg-white px-1 rounded">Câu 1: ...</code> và <code class="bg-white px-1 rounded">A. B. C. D.</code> (tô đỏ chữ/nền đáp án đúng).</div>
+                <div>• <b>Đúng/Sai:</b> <code class="bg-white px-1 rounded">a) b) c) d)</code> (ý <b>Đúng tô đỏ</b>, ý <b>Sai không tô đỏ</b>).</div>
+                <div>• <b>Trả lời ngắn:</b> ghi dòng <code class="bg-white px-1 rounded text-rose-700 font-bold">Đáp án: ...</code> (tô đỏ).</div>
               </div>
             </div>
             <div>
@@ -1208,8 +1284,36 @@
           <div id="teacher-online-tests-list" class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2 border-t border-slate-100"></div>
         </div>
 
+        <!-- Student Q&A Management Panel for Teacher / Admin -->
+        <div id="teacher-qa-panel" class="bg-white rounded-2xl border border-sky-200 p-5 shadow-xs space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                <i data-lucide="message-square-reply" class="w-5 h-5 text-sky-600"></i>
+                Giải đáp thắc mắc học sinh
+                <span id="teacher-qa-pending-badge" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">0 chờ trả lời</span>
+              </h3>
+              <p id="teacher-qa-subtitle" class="text-xs text-slate-500 mt-0.5">Xem và trả lời câu hỏi học sinh gửi về phòng của bạn.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="teacher-qa-filter" class="hidden px-3 py-1.5 rounded-xl border border-sky-300 bg-sky-50/40 text-xs font-semibold text-slate-800">
+                <option value="ALL">Tất cả thắc mắc</option>
+                <option value="ADMIN">Gửi riêng Admin</option>
+              </select>
+              <button id="btn-teacher-qa-refresh" type="button" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold flex items-center gap-1 transition">
+                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Tải lại
+              </button>
+            </div>
+          </div>
+          <div id="teacher-qa-list" class="space-y-3 max-h-[420px] overflow-y-auto pr-1"></div>
+        </div>
+
         <!-- KPI Cards -->
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="grid grid-cols-2 lg:grid-cols-5 gap-4">
+          <div class="bg-white rounded-2xl border border-emerald-200 p-4 shadow-xs">
+            <div class="text-xs font-medium text-emerald-700">Lượt truy cập App</div>
+            <div id="teacher-visit-count" class="text-2xl font-extrabold text-emerald-700 mt-1">0</div>
+          </div>
           <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
             <div class="text-xs font-semibold text-slate-500">Tổng lượt nộp bài</div>
             <div id="kpi-total" class="text-2xl font-extrabold text-slate-900 mt-1">0</div>
@@ -1318,6 +1422,7 @@
   <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-500 px-4">
     <div>Ôn thi TNTHPT môn Sinh học (2026-2027)</div>
     <div class="mt-1 font-medium text-slate-600">Phát triển bởi: <span id="footer-author-name" class="text-emerald-700 font-semibold">Thầy Trương Trung Can – Trường THPT Võ Thị Sáu – Phường Châu Đốc – Tỉnh An Giang</span></div>
+    <div class="mt-1 text-[11px] text-slate-400">Tổng lượt truy cập hệ thống: <b id="visit-count-footer" class="text-emerald-700 font-bold">...</b></div>
   </footer>
 
   <script>
@@ -3497,6 +3602,8 @@
         } else {
           renderRoomClassesPanel();
         }
+        renderTeacherQaList();
+        syncStudentQuestionsFromFirebase().then(ok => { if (ok && state.teacherUnlocked) renderTeacherQaList(); });
         updateFbStatusUI();
         initOnlineTestSources();
         renderTeacherOnlineTests();
@@ -8521,6 +8628,7 @@
     const vlabState = {
       grade: 12,
       active: 'b12_6',
+      muted: false,
       dnaStep: 0,
       mutCase: 'normal',
       modWater: 'full',
@@ -8538,6 +8646,24 @@
       fermWarm: true
     };
 
+    const VLAB_QUIZ = {
+      b12_6:     { q: 'Trong tách chiết DNA, tại sao phải dùng cồn ethanol lạnh (70–90°)?', opts: ['Để DNA kết tủa nổi lên khỏi dung dịch', 'Để hoà tan hoàn toàn DNA', 'Để làm chín chuối'], ans: 0 },
+      b12_14:    { q: 'Người mắc hội chứng Down có bộ nhiễm sắc thể trong tế bào sinh dưỡng là bao nhiêu?', opts: ['45 NST (thiếu 1 NST X)', '47 NST (thừa 1 NST số 21)', '46 NST bình thường'], ans: 1 },
+      b12_17:    { q: 'Thí nghiệm trồng rau muống cùng kiểu gene ở 2 chế độ nước chứng minh điều gì?', opts: ['Thường biến do môi trường tác động, không di truyền', 'Đột biến gene mới phát sinh', 'Nước làm thay đổi số lượng NST'], ans: 0 },
+      b12_25:    { q: 'Trong công thức bắt–đánh dấu–thả lại N = (M × C) / R, đại lượng R là gì?', opts: ['Số cá thể đánh dấu lần 1', 'Số cá thể có dấu bắt lại được ở lần 2', 'Tổng diện tích ao hồ'], ans: 1 },
+      b12_32:    { q: 'Trong bể thuỷ sinh khép kín, rong đuôi chó (SV sản xuất) cung cấp trực tiếp gì cho cá?', opts: ['Khí O₂ và chất hữu cơ', 'Khí CO₂ độc hại', 'Muối ăn NaCl'], ans: 0 },
+      b11_thoat: { q: 'Vì sao giấy tẩm CoCl₂ ở mặt dưới lá chuyển hồng nhanh hơn mặt trên?', opts: ['Mặt dưới có nhiều khí khổng tập trung hơn', 'Mặt trên không có tế bào', 'Mặt dưới nhận nhiều nắng hơn'], ans: 0 },
+      b11_hohap: { q: 'Vì sao que diêm đang cháy lại tắt khi đưa vào bình chứa hạt đậu đang nảy mầm?', opts: ['Hạt hô hấp lấy hết khí O₂ và thải nhiều CO₂', 'Hạt thải ra quá nhiều khí O₂', 'Hạt đóng băng không khí'], ans: 0 },
+      b11_tim:   { q: 'Khi chạy bộ nhanh, nhịp tim và huyết áp tăng lên nhằm mục đích gì?', opts: ['Tăng cung cấp O₂ và glucose kịp thời cho cơ bắp', 'Giảm lưu lượng máu về tim', 'Ngừng hô hấp tế bào'], ans: 0 },
+      b11_huong: { q: 'Trong tính hướng sáng, ngọn cây uốn cong về phía ánh sáng là do đâu?', opts: ['Auxin dồn sang phía tối kích thích tế bào phía tối dãn dài nhanh hơn', 'Auxin tập trung hết ở phía sáng', 'Rễ cây đẩy ngọn cong'], ans: 0 },
+      b10_6:     { q: 'Khi nhỏ thuốc thử Biuret vào dung dịch lòng trắng trứng, dung dịch chuyển màu gì?', opts: ['Màu tím đặc trưng', 'Màu đỏ gạch', 'Màu xanh tím'], ans: 0 },
+      b10_9:     { q: 'Khi quan sát tế bào biểu bì hành tây bằng thị kính 10× và vật kính 40×, độ phóng đại là:', opts: ['50 lần', '400 lần', '40 lần'], ans: 1 },
+      b10_11:    { q: 'Nhỏ NaCl 10% lên lá thài lài tía gây hiện tượng gì?', opts: ['Co nguyên sinh (nước thoát ra ngoài)', 'Vỡ tế bào do hút no nước', 'Quang hợp tăng gấp đôi'], ans: 0 },
+      b10_15:    { q: 'Nhỏ Iodine vào 3 ống hồ tinh bột + amylase ở 0°C, 37°C, 100°C: ống nào KHÔNG hoá xanh tím?', opts: ['Ống 0°C', 'Ống 37°C (tinh bột đã phân giải hết)', 'Ống 100°C'], ans: 1 },
+      b10_18:    { q: 'Ở kì giữa nguyên phân, các NST kép xếp như thế nào trên mặt phẳng xích đạo?', opts: ['Xếp thành 1 hàng', 'Xếp thành 2 hàng', 'Phân li về 2 cực'], ans: 0 },
+      b10_23:    { q: 'Khí làm phồng quả bóng bay trong thí nghiệm ủ nấm men với nước đường ấm là khí gì?', opts: ['Khí CO₂ từ lên men rượu', 'Khí O₂ từ quang hợp', 'Khí N₂ từ không khí'], ans: 0 }
+    };
+
     function renderVirtualLab() {
       const arena = document.getElementById('vlab-arena');
       if (!arena) return;
@@ -8553,38 +8679,47 @@
 
       if (id === 'b12_6') {
         const steps = [
-          { name: '1. Nghiền mẫu chuối', color: '#fef3c7', desc: 'Nghiền nhuyễn mô thực vật (chuối chín/dâu tây) để phá vỡ cơ học thành tế bào.' },
-          { name: '2. Nước rửa chén + NaCl', color: '#bae6fd', desc: 'Chất tẩy rửa hoà tan màng lipid; NaCl giúp tách protein histone và kết tụ DNA.' },
-          { name: '3. Rót cồn Ethanol lạnh', color: '#e0f2fe', desc: 'Rót nhẹ cồn 70–90° LẠNH lên thành ống nghiêng: DNA không tan trong cồn lạnh → nổi thành sợi trắng đục!' }
+          { name: 'Bước 1: Nghiền mẫu chuối', color: '#fef08a', desc: 'Nghiền nhuyễn mô thực vật (chuối chín/dâu tây) trong cối chày để phá vỡ cơ học thành tế bào.' },
+          { name: 'Bước 2: Nước rửa chén + NaCl', color: '#7dd3fc', desc: 'Chất tẩy rửa hoà tan lớp lipid màng sinh chất & màng nhân; NaCl giúp tách protein histone khỏi DNA.' },
+          { name: 'Bước 3: Rót cồn Ethanol lạnh', color: '#e0f2fe', desc: 'Rót nhẹ cồn 70–90° LẠNH theo thành ống nghiêng: DNA không tan trong cồn lạnh → kết tủa thành từng sợi trắng đục nổi lên!' }
         ];
         const st = steps[vlabState.dnaStep];
         body = `
           <div class="flex flex-wrap gap-1.5 mb-3">
-            ${steps.map((s, i) => `<button type="button" data-vl-dnastep="${i}" class="px-3 py-1.5 rounded-xl text-xs font-bold ${vlabState.dnaStep === i ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-700'}">${s.name}</button>`).join('')}
+            ${steps.map((s, i) => `<button type="button" data-vl-dnastep="${i}" class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${vlabState.dnaStep === i ? 'bg-emerald-600 text-white shadow-xs' : 'bg-slate-100 text-slate-700 hover:bg-emerald-50'}">${s.name}</button>`).join('')}
           </div>
-          <div class="grid grid-cols-1 md:grid-cols-[220px_1fr] gap-4 items-center bg-slate-50 p-4 rounded-2xl border border-slate-200">
-            <svg viewBox="0 0 180 175" class="w-44 mx-auto bg-white rounded-xl border border-slate-200">
-              <rect x="65" y="24" width="46" height="128" rx="20" fill="#f8fafc" stroke="#475569" stroke-width="2.5"/>
-              <rect x="67" y="76" width="42" height="74" rx="16" fill="${st.color}"/>
-              ${vlabState.dnaStep === 1 ? `<circle cx="80" cy="100" r="4" fill="#0284c7" class="sim-float"/><circle cx="96" cy="115" r="4" fill="#0284c7" class="sim-float"/>` : ''}
+          <div class="grid grid-cols-1 lg:grid-cols-[360px_1fr] gap-4 items-center">
+            <svg viewBox="0 0 360 200" class="w-full bg-slate-900 rounded-2xl border border-emerald-500/30 shadow-inner">
+              <rect x="0" y="168" width="360" height="32" fill="#1e293b"/>
+              <!-- Beaker 1: Mortar / Sample -->
+              <path d="M 35 90 L 42 155 Q 65 162, 88 155 L 95 90 Z" fill="#fef08a" stroke="#94a3b8" stroke-width="2"/>
+              <text x="65" y="185" text-anchor="middle" font-size="9.5" fill="#cbd5e1" font-weight="bold">Mẫu chuối</text>
+              <path d="M 98 120 L 145 120" stroke="#10b981" stroke-width="2.5" class="sim-dash"/>
+              <!-- Main Test Tube -->
+              <rect x="155" y="34" width="54" height="130" rx="24" fill="#0f172a" stroke="#cbd5e1" stroke-width="3"/>
+              <rect x="158" y="88" width="48" height="73" rx="20" fill="${st.color}" opacity="0.92"/>
+              ${vlabState.dnaStep >= 1 ? `<circle cx="172" cy="115" r="4" fill="#0284c7" class="sim-float"/><circle cx="190" cy="132" r="4.5" fill="#38bdf8" class="sim-orbit"/>` : ''}
               ${vlabState.dnaStep === 2 ? `
-                <rect x="67" y="42" width="42" height="36" fill="#eff6ff"/>
-                <path d="M 135 12 L 106 42" stroke="#38bdf8" stroke-width="4" stroke-linecap="round" class="sim-dash"/>
-                <path d="M 74 52 Q 88 45, 102 56 Q 78 62, 96 68" fill="none" stroke="#ffffff" stroke-width="3.5" class="sim-float"/>
-                <text x="88" y="18" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#0369a1">Cồn lạnh → DNA kết tủa</text>
+                <rect x="158" y="54" width="48" height="36" fill="#bae6fd" opacity="0.75"/>
+                <path d="M 255 18 L 204 52" stroke="#38bdf8" stroke-width="5" stroke-linecap="round" class="sim-dash"/>
+                <text x="275" y="22" font-size="10" fill="#7dd3fc" font-weight="bold">Cồn lạnh 90°</text>
+                <path d="M 166 64 Q 182 56, 198 68 Q 170 76, 194 82" fill="none" stroke="#ffffff" stroke-width="3.5" class="sim-float"/>
+                <text x="182" y="24" text-anchor="middle" font-size="10.5" fill="#34d399" font-weight="bold">✨ Sợi DNA trắng nổi lên!</text>
               ` : ''}
+              <text x="182" y="185" text-anchor="middle" font-size="9.5" fill="#cbd5e1" font-weight="bold">Ống nghiệm phản ứng</text>
             </svg>
-            <div class="space-y-2 text-xs sm:text-sm text-slate-700">
-              <div class="font-bold text-emerald-900">${st.name}</div>
-              <p>${st.desc}</p>
+            <div class="space-y-2.5 text-xs sm:text-sm text-slate-700 bg-slate-50 p-4 rounded-2xl border border-slate-200">
+              <div class="font-bold text-emerald-900 text-sm">${st.name}</div>
+              <p class="leading-relaxed">${st.desc}</p>
+              <div class="text-xs text-slate-500 pt-1">💡 <b>Lưu ý thực hành:</b> Phải rót cồn thật nhẹ theo thành ống để tạo lớp phân cách, tránh khuấy mạnh làm đứt gãy sợi DNA.</div>
             </div>
           </div>
         `;
       } else if (id === 'b12_14') {
         const cases = {
-          normal: { name: 'Người bình thường (2n = 46)', c21: 2, sex: 'XX / XY', note: 'Cặp NST số 21 có 2 chiếc bình thường; tổng cộng 46 NST.' },
-          down:   { name: 'Hội chứng Down (2n + 1 = 47)', c21: 3, sex: 'XX / XY', note: 'Cặp NST số 21 có 3 chiếc (thể ba 21) do không phân li trong giảm phân.' },
-          turner: { name: 'Hội chứng Turner (2n - 1 = 45)', c21: 2, sex: 'XO (1 NST X)', note: 'Mất 1 NST giới tính (44A + XO), biểu hiện ở nữ giới.' }
+          normal: { name: 'Người bình thường (2n = 46 NST)', c21: 2, sex: 'XX / XY', note: 'Cặp NST số 21 có 2 chiếc bình thường; cặp giới tính XX (nữ) hoặc XY (nam).' },
+          down:   { name: 'Hội chứng Down (2n + 1 = 47 NST)', c21: 3, sex: 'XX / XY', note: 'Cặp NST số 21 có 3 chiếc (thể ba 21) do rối loạn phân li NST trong giảm phân.' },
+          turner: { name: 'Hội chứng Turner (2n - 1 = 45 NST)', c21: 2, sex: 'XO (1 NST X)', note: 'Mất 1 NST giới tính (44A + XO), chỉ gặp ở nữ giới.' }
         };
         const cs = cases[vlabState.mutCase];
         body = `
@@ -8593,22 +8728,23 @@
             <button type="button" data-vl-mut="down" class="px-3 py-1.5 rounded-xl text-xs font-bold ${vlabState.mutCase === 'down' ? 'bg-rose-600 text-white' : 'bg-slate-100 text-slate-700'}">Hội chứng Down (47)</button>
             <button type="button" data-vl-mut="turner" class="px-3 py-1.5 rounded-xl text-xs font-bold ${vlabState.mutCase === 'turner' ? 'bg-amber-500 text-white' : 'bg-slate-100 text-slate-700'}">Hội chứng Turner (45)</button>
           </div>
-          <div class="grid grid-cols-1 md:grid-cols-[220px_1fr] gap-4 items-center bg-slate-50 p-4 rounded-2xl border border-slate-200">
-            <svg viewBox="0 0 180 160" class="w-44 mx-auto bg-white rounded-full border-4 border-slate-700 shadow-xs">
-              <text x="90" y="34" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#475569">Karyotype (Cặp 21 &amp; GT)</text>
+          <div class="grid grid-cols-1 lg:grid-cols-[340px_1fr] gap-4 items-center">
+            <svg viewBox="0 0 340 190" class="w-full bg-slate-900 rounded-2xl border border-emerald-500/30">
+              <circle cx="170" cy="95" r="78" fill="#ffffff" stroke="#38bdf8" stroke-width="5"/>
+              <text x="170" y="38" text-anchor="middle" font-size="10" font-weight="bold" fill="#0f172a">Thị trường kính hiển vi</text>
               <g class="sim-float">
-                <line x1="48" y1="55" x2="48" y2="85" stroke="#059669" stroke-width="5" stroke-linecap="round"/>
-                <line x1="60" y1="55" x2="60" y2="85" stroke="#059669" stroke-width="5" stroke-linecap="round"/>
-                ${cs.c21 === 3 ? `<line x1="72" y1="55" x2="72" y2="85" stroke="#e11d48" stroke-width="5" stroke-linecap="round"/>` : ''}
-                <text x="60" y="100" text-anchor="middle" font-size="9" font-weight="bold" fill="#0f172a">Cặp 21 (${cs.c21})</text>
+                <line x1="122" y1="62" x2="122" y2="96" stroke="#059669" stroke-width="6" stroke-linecap="round"/>
+                <line x1="136" y1="62" x2="136" y2="96" stroke="#059669" stroke-width="6" stroke-linecap="round"/>
+                ${cs.c21 === 3 ? `<line x1="150" y1="62" x2="150" y2="96" stroke="#e11d48" stroke-width="6" stroke-linecap="round"/>` : ''}
+                <text x="136" y="114" text-anchor="middle" font-size="10" font-weight="bold" fill="#065f46">Cặp 21 (${cs.c21})</text>
               </g>
               <g class="sim-orbit">
-                <line x1="115" y1="50" x2="115" y2="88" stroke="#2563eb" stroke-width="5" stroke-linecap="round"/>
-                ${vlabState.mutCase !== 'turner' ? `<line x1="130" y1="50" x2="130" y2="88" stroke="#7c3aed" stroke-width="5" stroke-linecap="round"/>` : ''}
-                <text x="122" y="102" text-anchor="middle" font-size="9" font-weight="bold" fill="#1e3a8a">${cs.sex}</text>
+                <line x1="196" y1="56" x2="196" y2="100" stroke="#2563eb" stroke-width="6" stroke-linecap="round"/>
+                ${vlabState.mutCase !== 'turner' ? `<line x1="212" y1="56" x2="212" y2="100" stroke="#7c3aed" stroke-width="6" stroke-linecap="round"/>` : ''}
+                <text x="204" y="116" text-anchor="middle" font-size="10" font-weight="bold" fill="#1e3a8a">${cs.sex}</text>
               </g>
             </svg>
-            <div class="space-y-2 text-xs sm:text-sm">
+            <div class="space-y-2 bg-slate-50 p-4 rounded-2xl border border-slate-200 text-xs sm:text-sm">
               <div class="font-bold text-slate-900">${cs.name}</div>
               <p class="text-slate-700">${cs.note}</p>
             </div>
@@ -8621,39 +8757,49 @@
             <button type="button" data-vl-mod="full" class="px-3 py-1.5 rounded-xl text-xs font-bold ${full ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-700'}">Lô đối chứng (Tưới hằng ngày)</button>
             <button type="button" data-vl-mod="dry" class="px-3 py-1.5 rounded-xl text-xs font-bold ${!full ? 'bg-amber-500 text-white' : 'bg-slate-100 text-slate-700'}">Lô thực nghiệm (Tưới 1 lần/tuần)</button>
           </div>
-          <div class="grid grid-cols-1 md:grid-cols-[220px_1fr] gap-4 items-center bg-emerald-50/70 border border-emerald-200 p-4 rounded-2xl">
-            <svg viewBox="0 0 180 165" class="w-44 mx-auto bg-white rounded-xl border border-emerald-200">
-              <rect x="60" y="120" width="60" height="30" rx="6" fill="#b45309"/>
-              <line x1="90" y1="120" x2="90" y2="${full ? 35 : 80}" stroke="#15803d" stroke-width="5" stroke-linecap="round"/>
-              <ellipse cx="70" cy="${full ? 55 : 92}" rx="${full ? 20 : 12}" ry="${full ? 10 : 6}" fill="#22c55e" class="sim-float"/>
-              <ellipse cx="110" cy="${full ? 45 : 88}" rx="${full ? 20 : 12}" ry="${full ? 10 : 6}" fill="#16a34a" class="sim-float"/>
-              ${full ? `<line x1="50" y1="15" x2="50" y2="55" stroke="#0ea5e9" stroke-width="2.5" class="sim-dash"/><line x1="130" y1="15" x2="130" y2="55" stroke="#0ea5e9" stroke-width="2.5" class="sim-dash"/>` : ''}
-              <text x="90" y="22" text-anchor="middle" font-size="10" font-weight="bold" fill="#065f46">${full ? 'Cao ~45 cm' : 'Cao ~22 cm'}</text>
+          <div class="grid grid-cols-1 lg:grid-cols-[340px_1fr] gap-4 items-center">
+            <svg viewBox="0 0 340 190" class="w-full bg-slate-900 rounded-2xl border border-emerald-500/30">
+              <rect x="0" y="155" width="340" height="35" fill="#1e293b"/>
+              <!-- Ruler -->
+              <line x1="45" y1="30" x2="45" y2="150" stroke="#94a3b8" stroke-width="2"/>
+              <text x="30" y="45" font-size="9" fill="#94a3b8">45cm</text>
+              <text x="30" y="95" font-size="9" fill="#94a3b8">22cm</text>
+              <!-- Pot & Plant -->
+              <rect x="135" y="130" width="70" height="32" rx="6" fill="#b45309"/>
+              <line x1="170" y1="130" x2="170" y2="${full ? 40 : 88}" stroke="#22c55e" stroke-width="6" stroke-linecap="round"/>
+              <ellipse cx="145" cy="${full ? 65 : 102}" rx="${full ? 24 : 14}" ry="${full ? 11 : 6}" fill="#4ade80" class="sim-float"/>
+              <ellipse cx="195" cy="${full ? 52 : 96}" rx="${full ? 24 : 14}" ry="${full ? 11 : 6}" fill="#22c55e" class="sim-float"/>
+              ${full ? `<line x1="120" y1="12" x2="120" y2="62" stroke="#38bdf8" stroke-width="3" class="sim-dash"/><line x1="220" y1="12" x2="220" y2="62" stroke="#38bdf8" stroke-width="3" class="sim-dash"/>` : ''}
+              <text x="170" y="24" text-anchor="middle" font-size="11" font-weight="bold" fill="#34d399">${full ? 'Đủ nước → Cao 45 cm' : 'Thiếu nước → Cao 22 cm'}</text>
             </svg>
-            <div class="text-xs sm:text-sm">
+            <div class="bg-emerald-50/70 border border-emerald-200 p-4 rounded-2xl text-xs sm:text-sm space-y-1.5">
               <div class="font-bold text-emerald-950">${full ? 'Cây rau muống cao, thân mập, lá xanh to' : 'Cây rau muống thấp, thân mảnh, lá nhỏ'}</div>
-              <p class="text-slate-700 mt-1">Cùng 1 kiểu gene (cắt từ 1 cây mẹ), môi trường nước khác nhau tạo kiểu hình khác nhau → <b>Thường biến</b> (không di truyền).</p>
+              <p class="text-slate-700">Cùng 1 kiểu gene (cắt từ 1 cây mẹ), môi trường nước khác nhau tạo kiểu hình khác nhau → <b>Thường biến</b> (không di truyền).</p>
             </div>
           </div>
         `;
       } else if (id === 'b12_25') {
         const est = Math.round((vlabState.popM * vlabState.popC) / Math.max(1, vlabState.popR));
         body = `
-          <div class="grid grid-cols-1 md:grid-cols-[220px_1fr] gap-4 items-center bg-slate-50 p-4 rounded-2xl border border-slate-200 text-xs sm:text-sm">
-            <svg viewBox="0 0 180 140" class="w-44 mx-auto bg-sky-50 rounded-xl border border-sky-200">
-              <circle cx="42" cy="45" r="7" fill="#e11d48" class="sim-orbit"/><circle cx="115" cy="38" r="7" fill="#e11d48" class="sim-orbit"/>
-              <circle cx="80" cy="85" r="7" fill="#0284c7" class="sim-float"/><circle cx="140" cy="95" r="7" fill="#0284c7" class="sim-float"/>
-              <circle cx="45" cy="105" r="7" fill="#0284c7" class="sim-orbit"/><circle cx="125" cy="70" r="7" fill="#0284c7" class="sim-float"/>
-              <text x="90" y="130" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#0369a1">Đỏ: Có dấu (R) • Xanh: Không dấu</text>
+          <div class="grid grid-cols-1 lg:grid-cols-[340px_1fr] gap-4 items-center">
+            <svg viewBox="0 0 340 180" class="w-full bg-slate-900 rounded-2xl border border-sky-500/30">
+              <rect x="20" y="20" width="300" height="140" rx="18" fill="#0c4a6e" stroke="#38bdf8" stroke-width="2.5"/>
+              <text x="65" y="58" font-size="18" class="sim-orbit">🐠</text>
+              <text x="165" y="52" font-size="18" class="sim-float">🐠</text>
+              <text x="245" y="68" font-size="18" class="sim-orbit">🐟</text>
+              <text x="95" y="115" font-size="18" class="sim-float">🐟</text>
+              <text x="195" y="122" font-size="18" class="sim-orbit">🐠</text>
+              <text x="275" y="118" font-size="18" class="sim-float">🐟</text>
+              <text x="170" y="148" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#7dd3fc">🐠 Cá có dấu (R = ${vlabState.popR}) • 🐟 Cá không dấu</text>
             </svg>
-            <div class="space-y-3">
+            <div class="space-y-3 bg-slate-50 p-4 rounded-2xl border border-slate-200 text-xs sm:text-sm">
               <div class="font-bold text-slate-900">Bắt – Đánh dấu – Thả lại (Lincoln–Petersen):</div>
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
                 <div><label class="font-semibold">M: <b>${vlabState.popM}</b></label><input id="vl-pop-m" type="range" min="20" max="100" value="${vlabState.popM}" class="w-full accent-emerald-600"/></div>
                 <div><label class="font-semibold">C: <b>${vlabState.popC}</b></label><input id="vl-pop-c" type="range" min="20" max="100" value="${vlabState.popC}" class="w-full accent-sky-600"/></div>
                 <div><label class="font-semibold">R: <b>${vlabState.popR}</b></label><input id="vl-pop-r" type="range" min="5" max="40" value="${vlabState.popR}" class="w-full accent-rose-600"/></div>
               </div>
-              <div class="p-2.5 rounded-xl bg-white border border-emerald-200 font-bold text-emerald-800">N = (${vlabState.popM} × ${vlabState.popC}) / ${vlabState.popR} ≈ ${est} cá thể</div>
+              <div class="p-3 rounded-xl bg-white border border-emerald-200 font-bold text-emerald-800">N = (${vlabState.popM} × ${vlabState.popC}) / ${vlabState.popR} ≈ ${est} cá thể</div>
             </div>
           </div>
         `;
@@ -8664,15 +8810,18 @@
             <button id="vl-eco-light" type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold ${vlabState.ecoLight ? 'bg-amber-500 text-white' : 'bg-slate-200 text-slate-700'}">☀️ Ánh sáng: ${vlabState.ecoLight ? 'BẬT' : 'TẮT'}</button>
             <button id="vl-eco-plant" type="button" class="px-3 py-1.5 rounded-xl text-xs font-bold ${vlabState.ecoPlants ? 'bg-emerald-600 text-white' : 'bg-slate-200 text-slate-700'}">🌿 Rong thuỷ sinh: ${vlabState.ecoPlants ? 'CÓ' : 'KHÔNG'}</button>
           </div>
-          <div class="grid grid-cols-1 md:grid-cols-[220px_1fr] gap-4 items-center p-4 rounded-2xl border ${balanced ? 'bg-emerald-50 border-emerald-200' : 'bg-rose-50 border-rose-200'} text-xs sm:text-sm">
-            <svg viewBox="0 0 180 150" class="w-44 mx-auto bg-white rounded-xl border border-slate-300">
-              ${vlabState.ecoLight ? `<circle cx="150" cy="24" r="14" fill="#fbbf24" class="sim-float"/>` : ''}
-              <rect x="20" y="35" width="140" height="95" rx="10" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
-              ${vlabState.ecoPlants ? `<path d="M 45 128 Q 52 90, 44 65 M 60 128 Q 68 95, 58 70" fill="none" stroke="#16a34a" stroke-width="4" stroke-linecap="round"/><circle cx="52" cy="58" r="3.5" fill="#10b981" class="sim-float"/>` : ''}
-              <text x="112" y="88" font-size="22" class="sim-orbit">🐟</text>
-              <text x="90" y="144" text-anchor="middle" font-size="9.5" font-weight="bold" fill="${balanced ? '#047857' : '#be123c'}">${balanced ? 'O₂ ↔ CO₂ Cân bằng' : 'Thiếu O₂!'}</text>
+          <div class="grid grid-cols-1 lg:grid-cols-[340px_1fr] gap-4 items-center">
+            <svg viewBox="0 0 340 190" class="w-full bg-slate-900 rounded-2xl border border-emerald-500/30">
+              ${vlabState.ecoLight ? `<circle cx="295" cy="30" r="18" fill="#fbbf24" class="sim-float"/><line x1="270" y1="42" x2="215" y2="75" stroke="#fde047" stroke-width="2.5" class="sim-dash"/>` : ''}
+              <rect x="35" y="45" width="250" height="122" rx="14" fill="#0c4a6e" stroke="#38bdf8" stroke-width="3"/>
+              ${vlabState.ecoPlants ? `
+                <path d="M 75 162 Q 86 115, 72 80 M 98 162 Q 112 120, 96 86" fill="none" stroke="#22c55e" stroke-width="5" stroke-linecap="round"/>
+                <circle cx="85" cy="68" r="4" fill="#a7f3d0" class="sim-float"/><circle cx="102" cy="58" r="3" fill="#a7f3d0" class="sim-float"/>
+              ` : ''}
+              <text x="195" y="112" font-size="26" class="sim-orbit">🐟</text>
+              <text x="160" y="182" text-anchor="middle" font-size="10.5" font-weight="bold" fill="${balanced ? '#34d399' : '#fb7185'}">${balanced ? 'O₂ ↔ CO₂ Cân bằng sinh học' : 'Cảnh báo: Thiếu O₂ cho cá!'}</text>
             </svg>
-            <div class="space-y-1.5">
+            <div class="p-4 rounded-2xl border ${balanced ? 'bg-emerald-50 border-emerald-200' : 'bg-rose-50 border-rose-200'} text-xs sm:text-sm space-y-1.5">
               <div class="font-bold">${balanced ? '✓ Bể thuỷ sinh cân bằng bền vững!' : '⚠ Bể thuỷ sinh mất cân bằng (cá thiếu O₂)!'}</div>
               <p class="text-slate-700">${balanced ? 'Rong thuỷ sinh nhận ánh sáng quang hợp tạo O₂ cho cá và hấp thụ CO₂, chất thải khoáng.' : 'Thiếu ánh sáng hoặc thiếu thực vật sản xuất → không tạo đủ O₂ và tích tụ chất độc.'}</p>
             </div>
@@ -8685,14 +8834,17 @@
             <button type="button" data-vl-cocl="upper" class="px-3 py-1.5 rounded-xl text-xs font-bold ${!lower ? 'bg-sky-600 text-white' : 'bg-slate-100 text-slate-700'}">Áp giấy CoCl₂ mặt TRÊN lá</button>
             <button type="button" data-vl-cocl="lower" class="px-3 py-1.5 rounded-xl text-xs font-bold ${lower ? 'bg-rose-600 text-white' : 'bg-slate-100 text-slate-700'}">Áp giấy CoCl₂ mặt DƯỚI lá</button>
           </div>
-          <div class="grid grid-cols-1 md:grid-cols-[220px_1fr] gap-4 items-center bg-slate-50 p-4 rounded-2xl border border-slate-200 text-xs sm:text-sm">
-            <svg viewBox="0 0 180 140" class="w-44 mx-auto bg-white rounded-xl border border-slate-200">
-              <ellipse cx="90" cy="70" rx="68" ry="26" fill="#22c55e" stroke="#15803d" stroke-width="2"/>
-              <rect x="65" y="${lower ? 82 : 34}" width="50" height="20" rx="4" fill="${lower ? '#f9a8d4' : '#7dd3fc'}" stroke="#334155" stroke-width="1.5"/>
-              <text x="90" y="${lower ? 96 : 48}" text-anchor="middle" font-size="9" font-weight="bold">CoCl₂</text>
-              ${lower ? `<path d="M 75 112 L 75 130 M 105 112 L 105 130" stroke="#0ea5e9" stroke-width="2.5" class="sim-dash"/>` : ''}
+          <div class="grid grid-cols-1 lg:grid-cols-[340px_1fr] gap-4 items-center">
+            <svg viewBox="0 0 340 180" class="w-full bg-slate-900 rounded-2xl border border-emerald-500/30">
+              <ellipse cx="170" cy="90" rx="115" ry="34" fill="#16a34a" stroke="#4ade80" stroke-width="2.5"/>
+              <rect x="130" y="${lower ? 105 : 40}" width="80" height="28" rx="6" fill="${lower ? '#f472b6' : '#38bdf8'}" stroke="#ffffff" stroke-width="2"/>
+              <text x="170" y="${lower ? 123 : 58}" text-anchor="middle" font-size="11" font-weight="bold" fill="#0f172a">Giấy CoCl₂</text>
+              ${lower ? `<path d="M 145 140 L 145 168 M 170 140 L 170 168 M 195 140 L 195 168" stroke="#38bdf8" stroke-width="3" class="sim-dash"/>` : ''}
+              <text x="170" y="24" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#e2e8f0">${lower ? 'Mặt dưới nhiều khí khổng → Chuyển HỒNG NHANH!' : 'Mặt trên ít khí khổng → Chuyển hồng rất chậm'}</text>
             </svg>
-            <p class="text-slate-700">${lower ? 'Giấy CoCl₂ (xanh khô) chuyển sang màu <b>HỒNG NHANH</b> ở mặt dưới lá vì mặt dưới có nhiều khí khổng thoát hơi nước mạnh.' : 'Mặt trên lá ít khí khổng và có tầng cutin dày nên giấy CoCl₂ chuyển hồng rất chậm.'}</p>
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs sm:text-sm">
+              <p class="text-slate-700">${lower ? 'Giấy CoCl₂ (xanh khô) chuyển sang màu <b>HỒNG NHANH</b> ở mặt dưới lá vì mặt dưới có nhiều khí khổng thoát hơi nước mạnh.' : 'Mặt trên lá ít khí khổng và có tầng cutin dày nên giấy CoCl₂ chuyển hồng rất chậm.'}</p>
+            </div>
           </div>
         `;
       } else if (id === 'b11_hohap') {
@@ -8702,16 +8854,16 @@
             <button type="button" data-vl-resp="germinating" class="px-3 py-1.5 rounded-xl text-xs font-bold ${germ ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-700'}">Bình hạt đậu nảy mầm</button>
             <button type="button" data-vl-resp="boiled" class="px-3 py-1.5 rounded-xl text-xs font-bold ${!germ ? 'bg-slate-700 text-white' : 'bg-slate-100 text-slate-700'}">Bình hạt luộc chín (Đối chứng)</button>
           </div>
-          <div class="grid grid-cols-1 md:grid-cols-[240px_1fr] gap-4 items-center bg-slate-50 p-4 rounded-2xl border border-slate-200 text-xs sm:text-sm">
-            <svg viewBox="0 0 220 150" class="w-52 mx-auto bg-white rounded-xl border border-slate-200">
-              <rect x="20" y="40" width="65" height="90" rx="10" fill="#fef3c7" stroke="#475569" stroke-width="2"/>
-              <circle cx="42" cy="112" r="6" fill="#16a34a"/><circle cx="62" cy="115" r="6" fill="#16a34a"/><circle cx="52" cy="100" r="6" fill="#16a34a"/>
-              <path d="M 52 40 L 52 20 L 165 20 L 165 95" fill="none" stroke="#0284c7" stroke-width="3" ${germ ? 'class="sim-dash"' : ''}/>
-              <rect x="135" y="55" width="55" height="75" rx="10" fill="${germ ? '#e2e8f0' : '#f8fafc'}" stroke="#475569" stroke-width="2"/>
-              <text x="162" y="142" text-anchor="middle" font-size="8.5" font-weight="bold">Ca(OH)₂</text>
-              <text x="52" y="142" text-anchor="middle" font-size="8.5" font-weight="bold">${germ ? 'CO₂↑ O₂↓' : 'Không HH'}</text>
+          <div class="grid grid-cols-1 lg:grid-cols-[340px_1fr] gap-4 items-center">
+            <svg viewBox="0 0 340 190" class="w-full bg-slate-900 rounded-2xl border border-emerald-500/30">
+              <rect x="35" y="55" width="90" height="105" rx="12" fill="#fef3c7" stroke="#94a3b8" stroke-width="2.5"/>
+              <circle cx="65" cy="138" r="8" fill="#16a34a"/><circle cx="95" cy="142" r="8" fill="#16a34a"/><circle cx="80" cy="122" r="8" fill="#16a34a"/>
+              <path d="M 80 55 L 80 26 L 255 26 L 255 115" fill="none" stroke="#38bdf8" stroke-width="4" ${germ ? 'class="sim-dash"' : ''}/>
+              <rect x="215" y="65" width="80" height="95" rx="12" fill="${germ ? '#cbd5e1' : '#f8fafc'}" stroke="#94a3b8" stroke-width="2.5"/>
+              <text x="255" y="176" text-anchor="middle" font-size="10" font-weight="bold" fill="#e2e8f0">Nước vôi Ca(OH)₂</text>
+              <text x="80" y="176" text-anchor="middle" font-size="10" font-weight="bold" fill="#34d399">${germ ? 'Hạt nảy mầm (CO₂↑)' : 'Hạt luộc (Không HH)'}</text>
             </svg>
-            <div class="space-y-1.5">
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs sm:text-sm space-y-1.5">
               <div class="font-bold ${germ ? 'text-emerald-800' : 'text-slate-700'}">${germ ? 'Que diêm TẮT NGAY + Nước vôi trong vẩn đục trắng!' : 'Que diêm vẫn cháy, nước vôi trong giữ nguyên.'}</div>
               <p class="text-slate-700">${germ ? 'Hạt nảy mầm hô hấp mạnh lấy hết O₂ và thải nhiều khí CO₂.' : 'Hạt luộc chín đã chết enzyme nên không thực hiện hô hấp.'}</p>
             </div>
@@ -8724,10 +8876,10 @@
             <button type="button" data-vl-bp="rest" class="px-3 py-1.5 rounded-xl text-xs font-bold ${rest ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-700'}">Trạng thái Nghỉ ngơi</button>
             <button type="button" data-vl-bp="run" class="px-3 py-1.5 rounded-xl text-xs font-bold ${!rest ? 'bg-rose-600 text-white' : 'bg-slate-100 text-slate-700'}">Sau chạy nhanh 2 phút</button>
           </div>
-          <div class="grid grid-cols-1 md:grid-cols-[200px_1fr] gap-4 items-center bg-rose-50/70 border border-rose-200 p-4 rounded-2xl text-xs sm:text-sm">
-            <div class="bg-white p-3 rounded-xl border border-rose-200 text-center">
-              <div class="sim-heart-beat text-5xl" style="--beat-dur:${rest ? '0.81s' : '0.43s'}">❤️</div>
-              <div class="text-xs font-bold text-rose-700 mt-1">${rest ? '74 nhịp/phút' : '138 nhịp/phút'}</div>
+          <div class="grid grid-cols-1 lg:grid-cols-[300px_1fr] gap-4 items-center bg-rose-50/70 border border-rose-200 p-4 rounded-2xl text-xs sm:text-sm">
+            <div class="bg-slate-900 p-4 rounded-2xl border border-rose-400/40 text-center">
+              <div class="sim-heart-beat text-6xl" style="--beat-dur:${rest ? '0.81s' : '0.43s'}">❤️</div>
+              <div class="text-sm font-extrabold text-rose-400 mt-2">${rest ? '74 nhịp/phút' : '138 nhịp/phút'}</div>
             </div>
             <div class="grid grid-cols-2 gap-3">
               <div class="p-3 bg-white rounded-xl border border-rose-200"><b>Nhịp tim:</b> <span class="text-rose-700 font-bold">${rest ? '74 nhịp/phút' : '138 nhịp/phút'}</span></div>
@@ -8742,19 +8894,20 @@
             <button type="button" data-vl-trop="right" class="px-3 py-1.5 rounded-xl text-xs font-bold ${r ? 'bg-amber-500 text-white' : 'bg-slate-100 text-slate-700'}">Chiếu sáng 1 phía</button>
             <button type="button" data-vl-trop="cut" class="px-3 py-1.5 rounded-xl text-xs font-bold ${!r ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-700'}">Bấm ngọn (Ưu thế ngọn)</button>
           </div>
-          <div class="grid grid-cols-1 md:grid-cols-[220px_1fr] gap-4 items-center bg-amber-50/70 border border-amber-200 p-4 rounded-2xl text-xs sm:text-sm">
-            <svg viewBox="0 0 180 150" class="w-44 mx-auto bg-white rounded-xl border border-amber-200">
-              <rect x="65" y="110" width="50" height="25" rx="5" fill="#b45309"/>
+          <div class="grid grid-cols-1 lg:grid-cols-[320px_1fr] gap-4 items-center">
+            <svg viewBox="0 0 320 180" class="w-full bg-slate-900 rounded-2xl border border-amber-400/40">
+              <rect x="125" y="135" width="70" height="32" rx="6" fill="#b45309"/>
               ${r ? `
-                <circle cx="152" cy="30" r="14" fill="#fbbf24" class="sim-float"/>
-                <path d="M 90 110 Q 92 60, 125 40" fill="none" stroke="#16a34a" stroke-width="6" stroke-linecap="round"/>
-                <circle cx="84" cy="70" r="3" fill="#e11d48" class="sim-float"/><circle cx="96" cy="56" r="3" fill="#e11d48" class="sim-float"/>
+                <circle cx="272" cy="36" r="18" fill="#fbbf24" class="sim-float"/>
+                <line x1="250" y1="48" x2="215" y2="68" stroke="#fde047" stroke-width="2.5" class="sim-dash"/>
+                <path d="M 160 135 Q 162 72, 212 48" fill="none" stroke="#22c55e" stroke-width="7" stroke-linecap="round"/>
+                <circle cx="152" cy="85" r="4" fill="#fb7185" class="sim-float"/><circle cx="168" cy="68" r="4" fill="#fb7185" class="sim-float"/>
               ` : `
-                <line x1="90" y1="110" x2="90" y2="55" stroke="#15803d" stroke-width="6"/>
-                <path d="M 90 80 L 58 62 M 90 75 L 122 58" stroke="#22c55e" stroke-width="4" stroke-linecap="round" class="sim-float"/>
+                <line x1="160" y1="135" x2="160" y2="68" stroke="#16a34a" stroke-width="7"/>
+                <path d="M 160 98 L 118 76 M 160 92 L 202 70" stroke="#4ade80" stroke-width="5" stroke-linecap="round" class="sim-float"/>
               `}
             </svg>
-            <div>
+            <div class="p-4 rounded-2xl bg-amber-50/70 border border-amber-200 text-xs sm:text-sm">
               <div class="font-bold">${r ? '🌱 Ngọn cây uốn cong về phía ánh sáng!' : '🌳 Các chồi bên bung mọc mạnh mẽ!'}</div>
               <p class="text-slate-700 mt-1">${r ? 'Auxin di chuyển sang phía tối kích thích tế bào phía tối dãn dài nhanh hơn.' : 'Bấm ngọn làm giảm Auxin ức chế từ đỉnh, giúp chồi nách phát triển.'}</p>
             </div>
@@ -8773,13 +8926,13 @@
             <button type="button" data-vl-bm="sugar" class="px-3 py-1.5 rounded-xl text-xs font-bold ${vlabState.bioMol === 'sugar' ? 'bg-rose-600 text-white' : 'bg-slate-100 text-slate-700'}">2. Glucose + Benedict</button>
             <button type="button" data-vl-bm="protein" class="px-3 py-1.5 rounded-xl text-xs font-bold ${vlabState.bioMol === 'protein' ? 'bg-purple-700 text-white' : 'bg-slate-100 text-slate-700'}">3. Protein + Biuret</button>
           </div>
-          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex items-center gap-4 text-xs sm:text-sm">
-            <svg viewBox="0 0 90 130" class="w-20 mx-auto bg-white rounded-xl border border-slate-200 shrink-0">
-              <rect x="26" y="18" width="38" height="92" rx="16" fill="#f8fafc" stroke="#475569" stroke-width="2.5"/>
-              <rect x="28" y="54" width="34" height="54" rx="14" fill="${t.color}"/>
-              ${vlabState.bioMol === 'sugar' ? `<path d="M 38 122 Q 45 110, 52 122" fill="#f97316" class="sim-float"/>` : `<circle cx="45" cy="36" r="4" fill="${t.color}" class="sim-float"/>`}
+          <div class="grid grid-cols-1 lg:grid-cols-[260px_1fr] gap-4 items-center">
+            <svg viewBox="0 0 220 175" class="w-full bg-slate-900 rounded-2xl border border-indigo-400/40">
+              <rect x="85" y="25" width="46" height="112" rx="20" fill="#f8fafc" stroke="#94a3b8" stroke-width="2.5"/>
+              <rect x="88" y="68" width="40" height="66" rx="16" fill="${t.color}"/>
+              ${vlabState.bioMol === 'sugar' ? `<path d="M 98 156 Q 108 138, 118 156" fill="#f97316" class="sim-float"/><text x="108" y="169" text-anchor="middle" font-size="9" fill="#fdba74">Đun nóng</text>` : `<circle cx="108" cy="44" r="5" fill="${t.color}" class="sim-float"/>`}
             </svg>
-            <div><div class="font-bold text-slate-900">${t.name}</div><p class="text-slate-700 mt-1">Hiện tượng: <b>${t.txt}</b>.</p></div>
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs sm:text-sm"><div class="font-bold text-slate-900">${t.name}</div><p class="text-slate-700 mt-1">Hiện tượng: <b>${t.txt}</b>.</p></div>
           </div>
         `;
       } else if (id === 'b10_9') {
@@ -8789,21 +8942,21 @@
             <button type="button" data-vl-khv="onion" class="px-3 py-1.5 rounded-xl text-xs font-bold ${onion ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-700'}">Biểu bì hành tây (Nhân thực)</button>
             <button type="button" data-vl-khv="bac" class="px-3 py-1.5 rounded-xl text-xs font-bold ${!onion ? 'bg-sky-600 text-white' : 'bg-slate-100 text-slate-700'}">Vi khuẩn sữa chua (Nhân sơ)</button>
           </div>
-          <div class="grid grid-cols-1 md:grid-cols-[200px_1fr] gap-4 items-center bg-slate-50 p-4 rounded-2xl border border-slate-200 text-xs sm:text-sm">
-            <svg viewBox="0 0 150 150" class="w-36 mx-auto bg-white rounded-full border-4 border-slate-700">
+          <div class="grid grid-cols-1 lg:grid-cols-[260px_1fr] gap-4 items-center">
+            <svg viewBox="0 0 180 180" class="w-44 mx-auto bg-white rounded-full border-4 border-slate-700">
               ${onion ? `
-                <rect x="25" y="35" width="50" height="35" fill="#ecfdf5" stroke="#059669" stroke-width="2"/><circle cx="50" cy="52" r="6" fill="#2563eb"/>
-                <rect x="75" y="35" width="50" height="35" fill="#ecfdf5" stroke="#059669" stroke-width="2"/><circle cx="100" cy="52" r="6" fill="#2563eb"/>
-                <rect x="25" y="70" width="50" height="35" fill="#ecfdf5" stroke="#059669" stroke-width="2"/><circle cx="50" cy="87" r="6" fill="#2563eb"/>
-                <rect x="75" y="70" width="50" height="35" fill="#ecfdf5" stroke="#059669" stroke-width="2"/><circle cx="100" cy="87" r="6" fill="#2563eb"/>
+                <rect x="35" y="45" width="55" height="40" fill="#ecfdf5" stroke="#059669" stroke-width="2"/><circle cx="62" cy="65" r="7" fill="#2563eb"/>
+                <rect x="90" y="45" width="55" height="40" fill="#ecfdf5" stroke="#059669" stroke-width="2"/><circle cx="117" cy="65" r="7" fill="#2563eb"/>
+                <rect x="35" y="85" width="55" height="40" fill="#ecfdf5" stroke="#059669" stroke-width="2"/><circle cx="62" cy="105" r="7" fill="#2563eb"/>
+                <rect x="90" y="85" width="55" height="40" fill="#ecfdf5" stroke="#059669" stroke-width="2"/><circle cx="117" cy="105" r="7" fill="#2563eb"/>
               ` : `
-                <rect x="40" y="45" width="20" height="6" rx="3" fill="#0284c7" class="sim-orbit"/>
-                <rect x="82" y="65" width="20" height="6" rx="3" fill="#0284c7" class="sim-float"/>
-                <circle cx="55" cy="95" r="4" fill="#0284c7" class="sim-orbit"/>
-                <rect x="92" y="100" width="18" height="6" rx="3" fill="#0284c7" class="sim-float"/>
+                <rect x="48" y="55" width="24" height="7" rx="3" fill="#0284c7" class="sim-orbit"/>
+                <rect x="98" y="75" width="24" height="7" rx="3" fill="#0284c7" class="sim-float"/>
+                <circle cx="65" cy="112" r="5" fill="#0284c7" class="sim-orbit"/>
+                <rect x="108" y="118" width="20" height="7" rx="3" fill="#0284c7" class="sim-float"/>
               `}
             </svg>
-            <div class="font-medium text-slate-800">${onion ? 'Vật kính 40× (400×): Thấy rõ thành cellulose hình chữ nhật xếp khít và nhân bắt màu xanh methylene.' : 'Vật kính 100× dầu: Vi khuẩn hình que/cầu kích thước siêu nhỏ (1–5 µm), chưa có màng nhân.'}</div>
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs sm:text-sm font-medium text-slate-800">${onion ? 'Vật kính 40× (400×): Thấy rõ thành cellulose hình chữ nhật xếp khít và nhân bắt màu xanh methylene.' : 'Vật kính 100× dầu: Vi khuẩn hình que/cầu kích thước siêu nhỏ (1–5 µm), chưa có màng nhân.'}</div>
           </div>
         `;
       } else if (id === 'b10_11') {
@@ -8814,14 +8967,16 @@
             <button type="button" data-vl-os="pl" class="px-3 py-1.5 rounded-xl text-xs font-bold ${os === 'pl' ? 'bg-rose-600 text-white' : 'bg-slate-100 text-slate-700'}">2. Nhỏ NaCl 10% (Ưu trương)</button>
             <button type="button" data-vl-os="depl" class="px-3 py-1.5 rounded-xl text-xs font-bold ${os === 'depl' ? 'bg-sky-600 text-white' : 'bg-slate-100 text-slate-700'}">3. Nhỏ Nước cất (Phản co NS)</button>
           </div>
-          <div class="grid grid-cols-1 md:grid-cols-[200px_1fr] gap-4 items-center bg-purple-50/70 border border-purple-200 p-4 rounded-2xl text-xs sm:text-sm">
-            <svg viewBox="0 0 160 120" class="w-40 mx-auto bg-white rounded-xl border border-purple-200">
-              <rect x="25" y="20" width="110" height="80" rx="10" fill="#ecfdf5" stroke="#047857" stroke-width="4"/>
-              <rect x="${os === 'pl' ? 48 : 30}" y="${os === 'pl' ? 36 : 25}" width="${os === 'pl' ? 64 : 100}" height="${os === 'pl' ? 48 : 70}" rx="${os === 'pl' ? 22 : 8}" fill="#9333ea" opacity="0.85"/>
-              ${os === 'pl' ? `<path d="M 10 60 L 36 60 M 150 60 L 124 60" stroke="#e11d48" stroke-width="2.5" class="sim-dash"/>` : ''}
-              ${os === 'depl' ? `<path d="M 36 60 L 10 60 M 124 60 L 150 60" stroke="#0284c7" stroke-width="2.5" class="sim-dash"/>` : ''}
+          <div class="grid grid-cols-1 lg:grid-cols-[260px_1fr] gap-4 items-center">
+            <svg viewBox="0 0 220 150" class="w-full bg-slate-900 rounded-2xl border border-purple-400/40">
+              <rect x="45" y="28" width="130" height="94" rx="12" fill="#ecfdf5" stroke="#10b981" stroke-width="5"/>
+              <rect x="${os === 'pl' ? 76 : 52}" y="${os === 'pl' ? 46 : 35}" width="${os === 'pl' ? 68 : 116}" height="${os === 'pl' ? 58 : 80}" rx="${os === 'pl' ? 28 : 8}" fill="#9333ea" opacity="0.88"/>
+              ${os === 'pl' ? `<path d="M 18 75 L 48 75 M 202 75 L 172 75" stroke="#fb7185" stroke-width="3.5" class="sim-dash"/><text x="110" y="140" text-anchor="middle" font-size="10" fill="#fda4af" font-weight="bold">H₂O đi ra → Co nguyên sinh</text>` : ''}
+              ${os === 'depl' ? `<path d="M 48 75 L 18 75 M 172 75 L 202 75" stroke="#38bdf8" stroke-width="3.5" class="sim-dash"/><text x="110" y="140" text-anchor="middle" font-size="10" fill="#7dd3fc" font-weight="bold">H₂O đi vào → Phản co NS</text>` : ''}
             </svg>
-            <p class="text-slate-800">${os === 'pl' ? '<b>Co nguyên sinh:</b> Nước thoát ra ngoài làm khối nguyên sinh chất màu tím co tròn tách khỏi thành tế bào.' : (os === 'depl' ? '<b>Phản co nguyên sinh:</b> Nước thấm trở lại chứng tỏ tế bào vẫn còn sống.' : 'Tế bào biểu bì lá thài lài tía bình thường có không bào tím áp sát thành tế bào.')}</p>
+            <div class="p-4 rounded-2xl bg-purple-50/70 border border-purple-200 text-xs sm:text-sm text-slate-800">
+              ${os === 'pl' ? '<b>Co nguyên sinh:</b> Nước thoát ra ngoài làm khối nguyên sinh chất màu tím co tròn tách khỏi thành tế bào.' : (os === 'depl' ? '<b>Phản co nguyên sinh:</b> Nước thấm trở lại chứng tỏ tế bào vẫn còn sống.' : 'Tế bào biểu bì lá thài lài tía bình thường có không bào tím áp sát thành tế bào.')}
+            </div>
           </div>
         `;
       } else if (id === 'b10_15') {
@@ -8830,16 +8985,16 @@
           <div class="flex flex-wrap gap-1.5 mb-3">
             ${[0, 37, 100].map(v => `<button type="button" data-vl-et="${v}" class="px-3 py-1.5 rounded-xl text-xs font-bold ${t === v ? 'bg-amber-500 text-white' : 'bg-slate-100 text-slate-700'}">Ống nghiệm ${v}°C</button>`).join('')}
           </div>
-          <div class="grid grid-cols-1 md:grid-cols-[220px_1fr] gap-4 items-center bg-slate-50 p-4 rounded-2xl border border-slate-200 text-xs sm:text-sm">
-            <svg viewBox="0 0 180 130" class="w-44 mx-auto bg-white rounded-xl border border-slate-200">
-              <rect x="28" y="25" width="28" height="78" rx="12" fill="${t === 0 ? '#312e81' : '#e2e8f0'}" stroke="#475569" stroke-width="2"/>
-              <rect x="76" y="25" width="28" height="78" rx="12" fill="${t === 37 ? '#fde68a' : '#e2e8f0'}" stroke="#475569" stroke-width="2"/>
-              <rect x="124" y="25" width="28" height="78" rx="12" fill="${t === 100 ? '#312e81' : '#e2e8f0'}" stroke="#475569" stroke-width="2"/>
-              <text x="42" y="118" text-anchor="middle" font-size="9.5" font-weight="bold">0°C</text>
-              <text x="90" y="118" text-anchor="middle" font-size="9.5" font-weight="bold">37°C</text>
-              <text x="138" y="118" text-anchor="middle" font-size="9.5" font-weight="bold">100°C</text>
+          <div class="grid grid-cols-1 lg:grid-cols-[280px_1fr] gap-4 items-center">
+            <svg viewBox="0 0 240 155" class="w-full bg-slate-900 rounded-2xl border border-amber-400/40">
+              <rect x="38" y="28" width="36" height="92" rx="16" fill="${t === 0 ? '#312e81' : '#e2e8f0'}" stroke="#cbd5e1" stroke-width="2.5"/>
+              <rect x="102" y="28" width="36" height="92" rx="16" fill="${t === 37 ? '#fde047' : '#e2e8f0'}" stroke="#cbd5e1" stroke-width="2.5"/>
+              <rect x="166" y="28" width="36" height="92" rx="16" fill="${t === 100 ? '#312e81' : '#e2e8f0'}" stroke="#cbd5e1" stroke-width="2.5"/>
+              <text x="56" y="138" text-anchor="middle" font-size="11" font-weight="bold" fill="#cbd5e1">0°C</text>
+              <text x="120" y="138" text-anchor="middle" font-size="11" font-weight="bold" fill="#fde047">37°C</text>
+              <text x="184" y="138" text-anchor="middle" font-size="11" font-weight="bold" fill="#cbd5e1">100°C</text>
             </svg>
-            <div class="font-bold ${t === 37 ? 'text-emerald-700' : 'text-indigo-900'}">
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs sm:text-sm font-bold ${t === 37 ? 'text-emerald-700' : 'text-indigo-900'}">
               ${t === 37 ? '✓ Nhỏ Iodine: KHÔNG chuyển xanh tím (Tinh bột đã bị Amylase phân giải hết ở 37°C)!' : (t === 0 ? 'Nhỏ Iodine: Xanh tím đậm (0°C enzyme bị ức chế tạm thời).' : 'Nhỏ Iodine: Xanh tím đậm (100°C enzyme Amylase bị biến tính hoàn toàn).')}
             </div>
           </div>
@@ -8851,15 +9006,15 @@
             <button type="button" data-vl-prep="mito" class="px-3 py-1.5 rounded-xl text-xs font-bold ${m ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-700'}">Tiêu bản Đỉnh rễ hành (Nguyên phân)</button>
             <button type="button" data-vl-prep="meio" class="px-3 py-1.5 rounded-xl text-xs font-bold ${!m ? 'bg-amber-500 text-white' : 'bg-slate-100 text-slate-700'}">Tiêu bản Châu chấu đực (Giảm phân)</button>
           </div>
-          <div class="grid grid-cols-1 md:grid-cols-[200px_1fr] gap-4 items-center bg-slate-50 p-4 rounded-2xl border border-slate-200 text-xs sm:text-sm">
-            <svg viewBox="0 0 150 150" class="w-36 mx-auto bg-white rounded-full border-4 border-slate-700">
-              <ellipse cx="75" cy="75" rx="48" ry="34" fill="${m ? '#ecfdf5' : '#fffbeb'}" stroke="${m ? '#059669' : '#d97706'}" stroke-width="2"/>
+          <div class="grid grid-cols-1 lg:grid-cols-[240px_1fr] gap-4 items-center">
+            <svg viewBox="0 0 180 180" class="w-44 mx-auto bg-white rounded-full border-4 border-slate-700">
+              <ellipse cx="90" cy="90" rx="58" ry="40" fill="${m ? '#ecfdf5' : '#fffbeb'}" stroke="${m ? '#059669' : '#d97706'}" stroke-width="2.5"/>
               <g class="sim-float">
-                <path d="M 68 55 L 82 67 M 82 55 L 68 67" stroke="#be123c" stroke-width="3" stroke-linecap="round"/>
-                <path d="M 68 82 L 82 94 M 82 82 L 68 94" stroke="#2563eb" stroke-width="3" stroke-linecap="round"/>
+                <path d="M 80 65 L 98 81 M 98 65 L 80 81" stroke="#be123c" stroke-width="3.5" stroke-linecap="round"/>
+                <path d="M 80 98 L 98 114 M 98 98 L 80 114" stroke="#2563eb" stroke-width="3.5" stroke-linecap="round"/>
               </g>
             </svg>
-            <p class="text-slate-800">${m ? 'Cố định bằng Carnoy, nhuộm Orcein acetic hoặc Carmine: quan sát rõ các tế bào vùng mô phân sinh đỉnh đang ở kì giữa (1 hàng) và kì sau.' : 'Tinh hoàn châu chấu đực cho thấy rõ cặp NST tương đồng tiếp hợp, trao đổi chéo ở kì đầu I và xếp 2 hàng ở kì giữa I.'}</p>
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs sm:text-sm text-slate-800">${m ? 'Cố định bằng Carnoy, nhuộm Orcein acetic hoặc Carmine: quan sát rõ các tế bào vùng mô phân sinh đỉnh đang ở kì giữa (1 hàng) và kì sau.' : 'Tinh hoàn châu chấu đực cho thấy rõ cặp NST tương đồng tiếp hợp, trao đổi chéo ở kì đầu I và xếp 2 hàng ở kì giữa I.'}</div>
           </div>
         `;
       } else {
@@ -8869,39 +9024,88 @@
             <button type="button" data-vl-ferm="1" class="px-3 py-1.5 rounded-xl text-xs font-bold ${w ? 'bg-amber-500 text-white' : 'bg-slate-100 text-slate-700'}">Nước đường ấm (30–35°C) + Nấm men</button>
             <button type="button" data-vl-ferm="0" class="px-3 py-1.5 rounded-xl text-xs font-bold ${!w ? 'bg-slate-600 text-white' : 'bg-slate-100 text-slate-700'}">Nước lạnh (4°C) + Nấm men</button>
           </div>
-          <div class="grid grid-cols-1 md:grid-cols-[200px_1fr] gap-4 items-center bg-amber-50/70 border border-amber-200 p-4 rounded-2xl text-xs sm:text-sm">
-            <svg viewBox="0 0 150 160" class="w-36 mx-auto bg-white rounded-xl border border-amber-200">
-              <ellipse cx="75" cy="${w ? 34 : 52}" rx="${w ? 28 : 10}" ry="${w ? 24 : 8}" fill="#f43f5e" class="${w ? 'sim-float' : ''}"/>
-              <path d="M 60 58 L 90 58 L 108 135 L 42 135 Z" fill="#fef3c7" stroke="#475569" stroke-width="2.5"/>
-              ${w ? `<circle cx="65" cy="110" r="3" fill="#ffffff" class="sim-float"/><circle cx="82" cy="95" r="3.5" fill="#ffffff" class="sim-float"/>` : ''}
+          <div class="grid grid-cols-1 lg:grid-cols-[240px_1fr] gap-4 items-center">
+            <svg viewBox="0 0 180 180" class="w-44 mx-auto bg-slate-900 rounded-2xl border border-amber-400/40">
+              <ellipse cx="90" cy="${w ? 38 : 60}" rx="${w ? 34 : 12}" ry="${w ? 28 : 9}" fill="#f43f5e" class="${w ? 'sim-float' : ''}"/>
+              <path d="M 72 68 L 108 68 L 130 156 L 50 156 Z" fill="#fef3c7" stroke="#94a3b8" stroke-width="2.5"/>
+              ${w ? `<circle cx="78" cy="128" r="4" fill="#ffffff" class="sim-float"/><circle cx="100" cy="108" r="4.5" fill="#ffffff" class="sim-float"/>` : ''}
             </svg>
-            <p class="text-slate-800">${w ? '<b>Bóng bay phồng to nhanh!</b> Nấm men lên men rượu kị khí phân giải glucose tạo ethanol và nhiều khí CO₂.' : 'Nhiệt độ lạnh ức chế enzyme nấm men nên gần như không có khí CO₂ sinh ra.'}</p>
+            <div class="p-4 rounded-2xl bg-amber-50/70 border border-amber-200 text-xs sm:text-sm text-slate-800">${w ? '<b>Bóng bay phồng to nhanh!</b> Nấm men lên men rượu kị khí phân giải glucose tạo ethanol và nhiều khí CO₂.' : 'Nhiệt độ lạnh ức chế enzyme nấm men nên gần như không có khí CO₂ sinh ra.'}</div>
           </div>
         `;
       }
 
-      arena.innerHTML = `
-        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
-          <div class="text-sm font-bold text-emerald-900 flex items-center gap-2">
-            <i data-lucide="flask-conical" class="w-4 h-4 text-emerald-600"></i>
-            Phòng Thí Nghiệm Ảo — Mô hình động chuẩn SGK (Lớp 10, 11 &amp; 12)
+      const lq = VLAB_QUIZ[id];
+      const quizHtml = lq ? `
+        <div class="mt-4 pt-3 border-t border-slate-200 space-y-2">
+          <div class="text-xs font-bold text-indigo-900">🎯 Kiểm tra nhanh hiểu bài thực hành:</div>
+          <div class="text-xs sm:text-sm font-semibold text-slate-800">${escapeHtml(lq.q)}</div>
+          <div class="flex flex-wrap gap-1.5">
+            ${lq.opts.map((o, oi) => `<button type="button" data-vl-qans="${oi}" class="px-3 py-1.5 rounded-xl border border-slate-300 bg-white hover:bg-indigo-50 text-xs font-medium text-slate-800 transition">${escapeHtml(o)}</button>`).join('')}
           </div>
-          <button id="btn-close-vlab" type="button" class="px-3 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700">Đóng</button>
+          <div id="vl-q-feedback" class="text-xs font-bold"></div>
+        </div>
+      ` : '';
+
+      arena.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-emerald-100">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center shadow-xs">
+              <i data-lucide="flask-conical" class="w-4 h-4"></i>
+            </div>
+            <div>
+              <div class="text-sm font-extrabold text-emerald-950">Phòng Thí Nghiệm Ảo Tương Tác — Mô hình động chuẩn SGK</div>
+              <div class="text-[11px] text-emerald-700 font-medium">Bấm thao tác thí nghiệm, quan sát mô hình động và trả lời câu hỏi kiểm tra nhanh!</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button id="btn-vlab-sound" type="button" class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-semibold">${vlabState.muted ? '🔇 Tắt tiếng' : '🔊 Âm thanh'}</button>
+            <button id="btn-close-vlab" type="button" class="px-3 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700">Đóng</button>
+          </div>
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
-          ${[12, 11, 10].map(g => `<button type="button" data-vl-grade="${g}" class="px-3 py-1.5 rounded-xl text-xs font-bold ${vlabState.grade === g ? 'bg-emerald-600 text-white shadow-xs' : 'bg-slate-100 text-slate-700'}">Sinh học ${g}</button>`).join('')}
+          ${[12, 11, 10].map(g => `<button type="button" data-vl-grade="${g}" class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition ${vlabState.grade === g ? 'bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-sm' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">Sinh học ${g}</button>`).join('')}
         </div>
 
-        <div class="flex flex-wrap gap-1.5 bg-slate-50 p-3 rounded-2xl border border-slate-200">
-          ${gradeLabs.map(l => `<button type="button" data-vl-lab="${l.id}" class="px-2.5 py-1.5 rounded-xl text-xs font-bold transition ${vlabState.active === l.id ? 'bg-teal-600 text-white shadow-xs' : 'bg-white border border-slate-200 text-slate-700 hover:bg-teal-50'}">${l.title}</button>`).join('')}
+        <div class="flex flex-wrap gap-1.5 bg-gradient-to-r from-emerald-50/70 to-teal-50/70 p-3 rounded-2xl border border-emerald-200/80">
+          ${gradeLabs.map(l => `<button type="button" data-vl-lab="${l.id}" class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${vlabState.active === l.id ? 'bg-teal-600 text-white shadow-sm ring-2 ring-teal-300' : 'bg-white border border-slate-200 text-slate-700 hover:border-teal-400 hover:bg-teal-50'}">🔬 ${l.title}</button>`).join('')}
         </div>
 
-        <div>${body}</div>
+        <div class="rounded-2xl bg-gradient-to-br from-slate-900 via-slate-800 to-emerald-950 p-4 sm:p-5 border-2 border-emerald-400/40 shadow-md">
+          <div class="bg-white/95 backdrop-blur-xs rounded-2xl p-4 shadow-sm">
+            ${body}
+            ${quizHtml}
+          </div>
+        </div>
       `;
 
       refreshIcons();
       document.getElementById('btn-close-vlab').addEventListener('click', () => arena.classList.add('hidden'));
+      document.getElementById('btn-vlab-sound')?.addEventListener('click', () => { vlabState.muted = !vlabState.muted; renderVirtualLab(); });
+      if (!vlabState.muted && typeof gsAudio !== 'undefined' && !gsAudio.muted) {
+        arena.querySelectorAll('button:not(#btn-close-vlab):not(#btn-vlab-sound):not([data-vl-qans])').forEach(b => {
+          b.addEventListener('click', () => { try { gsAudio.play('click'); } catch(e) {} });
+        });
+      }
+      arena.querySelectorAll('[data-vl-qans]').forEach(b => {
+        b.addEventListener('click', () => {
+          const picked = Number(b.getAttribute('data-vl-qans'));
+          const fb = document.getElementById('vl-q-feedback');
+          if (!lq || !fb) return;
+          if (picked === lq.ans) {
+            b.className = 'px-3 py-1.5 rounded-xl border border-emerald-500 bg-emerald-100 text-emerald-900 text-xs font-bold';
+            fb.className = 'text-xs font-bold text-emerald-700';
+            fb.textContent = '✓ Chính xác! Em đã nắm vững nguyên lí thí nghiệm này.';
+            if (!vlabState.muted && typeof gsAudio !== 'undefined') try { gsAudio.play('correct'); } catch(e) {}
+          } else {
+            b.className = 'px-3 py-1.5 rounded-xl border border-rose-400 bg-rose-100 text-rose-800 text-xs font-bold';
+            fb.className = 'text-xs font-bold text-rose-600';
+            fb.textContent = '✗ Chưa đúng, em hãy thử chọn lại nhé!';
+            if (!vlabState.muted && typeof gsAudio !== 'undefined') try { gsAudio.play('wrong'); } catch(e) {}
+          }
+        });
+      });
       arena.querySelectorAll('[data-vl-grade]').forEach(b => b.addEventListener('click', () => { vlabState.grade = Number(b.getAttribute('data-vl-grade')); renderVirtualLab(); }));
       arena.querySelectorAll('[data-vl-lab]').forEach(b => b.addEventListener('click', () => { vlabState.active = b.getAttribute('data-vl-lab'); renderVirtualLab(); }));
       arena.querySelectorAll('[data-vl-dnastep]').forEach(b => b.addEventListener('click', () => { vlabState.dnaStep = Number(b.getAttribute('data-vl-dnastep')); renderVirtualLab(); }));
@@ -9120,6 +9324,388 @@
     });
 
     syncTeacherRoomsFromFirebase();
+
+
+    // ==================== DOWNLOAD RED-ANSWER .DOCX TEMPLATE ====================
+    async function generateUploadTemplateDocx() {
+      if (typeof JSZip === 'undefined') {
+        showToast('Thư viện tạo .docx chưa sẵn sàng.', 'error');
+        return;
+      }
+      const zip = new JSZip();
+      const para = (runs) => `<w:p>${runs.map(r => {
+        const colorXml = r.red ? '<w:color w:val="FF0000"/>' : '';
+        const boldXml = r.bold ? '<w:b/>' : '';
+        return `<w:r><w:rPr>${boldXml}${colorXml}<w:sz w:val="24"/></w:rPr><w:t xml:space="preserve">${xmlEsc(r.text)}</w:t></w:r>`;
+      }).join('')}</w:p>`;
+
+      const body = [
+        para([{ text: 'MẪU ĐỀ KIỂM TRA UPLOAD (TÔ ĐỎ ĐÁP ÁN ĐÚNG – ĐỦ 3 DẠNG)', bold: true }]),
+        para([{ text: 'Hướng dẫn: Thay nội dung câu hỏi của thầy/cô vào các câu mẫu dưới đây rồi lưu lại và tải lên mục Giáo viên.' }]),
+        para([{ text: '' }]),
+        para([{ text: 'PHẦN I. TRẮC NGHIỆM NHIỀU LỰA CHỌN (Tô đỏ phương án đúng)', bold: true }]),
+        para([{ text: 'Câu 1: Đơn phân cấu tạo nên phân tử DNA là loại phân tử nào sau đây?' }]),
+        para([{ text: 'A. Amino acid' }]),
+        para([{ text: 'B. Nucleotide', red: true, bold: true }]),
+        para([{ text: 'C. Glucose' }]),
+        para([{ text: 'D. Acid béo' }]),
+        para([{ text: '' }]),
+        para([{ text: 'PHẦN II. CÂU HỎI ĐÚNG / SAI (Ý Đúng tô đỏ, ý Sai không tô đỏ)', bold: true }]),
+        para([{ text: 'Câu 2: Khi nói về cơ chế tái bản DNA ở sinh vật nhân sơ, các nhận định sau đây Đúng hay Sai?' }]),
+        para([{ text: 'a) Diễn ra theo nguyên tắc bổ sung và nguyên tắc bán bảo toàn.', red: true }]),
+        para([{ text: 'b) Cả hai mạch mới đều được tổng hợp liên tục theo chiều 3’ → 5’.' }]),
+        para([{ text: 'c) Enzyme DNA polymerase tổng hợp mạch mới theo chiều 5’ → 3’.', red: true }]),
+        para([{ text: 'd) Quá trình tái bản DNA chỉ diễn ra ở tế bào chất của người.' }]),
+        para([{ text: '' }]),
+        para([{ text: 'PHẦN III. CÂU HỎI TRẢ LỜI NGẮN (Ghi dòng Đáp án: ... và tô đỏ)', bold: true }]),
+        para([{ text: 'Câu 3: Một phân tử DNA mạch kép dài 510 nm có 20% số nucleotide loại A. Tổng số liên kết hydrogen của phân tử DNA này là bao nhiêu?' }]),
+        para([{ text: 'Đáp án: 3900', red: true, bold: true }])
+      ].join('');
+
+      zip.file('[Content_Types].xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>');
+      zip.file('_rels/.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>');
+      zip.file('word/document.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${body}</w:body></w:document>`);
+
+      const blob = await zip.generateAsync({ type: 'blob', mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
+      downloadFile(blob, 'mau_de_to_do_3_dang.docx', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+      showToast('Đã tải file mẫu chuẩn (.docx)! Thầy hãy mở bằng Word, sửa nội dung rồi upload lại.', 'success');
+    }
+
+    document.getElementById('btn-dl-ot-template')?.addEventListener('click', generateUploadTemplateDocx);
+
+
+    // ==================== AUTO VISIT COUNTER ====================
+    var STORAGE_VISIT_COUNT = 'bio12_visit_count_v1';
+
+    function updateVisitCounterUI(count) {
+      const display = Number(count || 0).toLocaleString('vi-VN');
+      const hEl = document.getElementById('visit-count-header');
+      const fEl = document.getElementById('visit-count-footer');
+      const tEl = document.getElementById('teacher-visit-count');
+      if (hEl) hEl.textContent = display;
+      if (fEl) fEl.textContent = display;
+      if (tEl) tEl.textContent = display;
+    }
+
+    async function trackAppVisit() {
+      let localCount = Number(safeGetStorage(STORAGE_VISIT_COUNT, 0)) || 0;
+      const alreadyCounted = sessionStorage.getItem('bio12_visit_counted') === '1';
+      if (!alreadyCounted) {
+        localCount += 1;
+        safeSetStorage(STORAGE_VISIT_COUNT, localCount);
+        sessionStorage.setItem('bio12_visit_counted', '1');
+      }
+      updateVisitCounterUI(localCount);
+
+      try {
+        const base = await getFirebaseBase();
+        if (!base) return;
+        const r = await fetch(`${base}/app_stats/visits.json`);
+        let remoteCount = 0;
+        if (r.ok) {
+          const data = await r.json();
+          if (typeof data === 'number') remoteCount = data;
+          else if (data && typeof data.count === 'number') remoteCount = data.count;
+        }
+        const finalCount = alreadyCounted
+          ? Math.max(remoteCount, localCount)
+          : Math.max(remoteCount + 1, localCount);
+        safeSetStorage(STORAGE_VISIT_COUNT, finalCount);
+        updateVisitCounterUI(finalCount);
+        if (!alreadyCounted || finalCount > remoteCount) {
+          await fetch(`${base}/app_stats/visits.json`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ count: finalCount, lastVisit: new Date().toISOString() })
+          });
+        }
+      } catch (e) {}
+    }
+
+    // ==================== STUDENT Q&A (HỎI ĐÁP THẦY CÔ / ADMIN) ====================
+    var STORAGE_QA_LIST = 'bio12_student_questions_v1';
+    var studentQuestions = safeGetStorage('bio12_student_questions_v1', []);
+
+    function saveStudentQuestionsLocal() {
+      safeSetStorage('bio12_student_questions_v1', studentQuestions.slice(0, 150));
+    }
+
+    async function syncStudentQuestionsFromFirebase() {
+      const remote = await fbGetAll('student_questions');
+      if (!Array.isArray(remote)) return false;
+      const map = new Map();
+      studentQuestions.forEach(q => { if (q && q.id) map.set(q.id, q); });
+      remote.forEach(q => {
+        if (!q || !q.id) return;
+        const existing = map.get(q.id);
+        if (!existing || (q.repliedAt && !existing.repliedAt) || new Date(q.repliedAt || q.createdAt || 0) >= new Date(existing.repliedAt || existing.createdAt || 0)) {
+          map.set(q.id, q);
+        }
+      });
+      studentQuestions = Array.from(map.values()).sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+      saveStudentQuestionsLocal();
+      return true;
+    }
+
+    function renderQaTargetSelect() {
+      const sel = document.getElementById('qa-target-select');
+      if (!sel) return;
+      const prev = sel.value || 'ADMIN';
+      const activeRooms = (teacherRooms || []).filter(r => r && r.active !== false);
+      let opts = '<option value="ADMIN">Admin – Quản trị viên (Thầy Trương Trung Can)</option>';
+      activeRooms.forEach(r => {
+        opts += `<option value="${escapeHtml(r.id)}">Phòng: ${escapeHtml(r.roomName)} — GV: ${escapeHtml(r.teacherName)}</option>`;
+      });
+      sel.innerHTML = opts;
+      if ([...sel.options].some(o => o.value === prev)) sel.value = prev;
+    }
+
+    function renderStudentQaList() {
+      const listEl = document.getElementById('student-qa-list');
+      if (!listEl) return;
+      if (!studentQuestions || studentQuestions.length === 0) {
+        listEl.innerHTML = '<div class="text-xs text-slate-400 text-center py-4 bg-slate-50 rounded-xl border border-dashed border-slate-200">Chưa có câu hỏi thắc mắc nào. Em hãy gửi câu hỏi đầu tiên ở trên!</div>';
+        return;
+      }
+      listEl.innerHTML = studentQuestions.slice(0, 30).map(q => {
+        const isAnswered = q.status === 'answered' && q.replyText;
+        const statusBadge = isAnswered
+          ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">Đã trả lời</span>'
+          : '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">Chờ giải đáp</span>';
+        const targetBadge = q.targetId === 'ADMIN'
+          ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-200 text-slate-800">Gửi tới: Admin</span>'
+          : `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">Gửi tới: ${escapeHtml(q.targetRoomName || 'Phòng GV')} (${escapeHtml(q.targetTeacherName || '')})</span>`;
+        const dateStr = q.createdAt ? new Date(q.createdAt).toLocaleString('vi-VN') : '';
+        return `
+          <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-1.5">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-xs font-bold text-slate-900">${escapeHtml(q.studentName)}</span>
+                ${q.studentClass ? `<span class="px-1.5 py-0.5 rounded bg-white border border-slate-200 text-[10px] font-semibold text-slate-600">${escapeHtml(q.studentClass)}</span>` : ''}
+                ${targetBadge}
+              </div>
+              <div class="flex items-center gap-2">
+                ${statusBadge}
+                <span class="text-[10px] text-slate-400">${escapeHtml(dateStr)}</span>
+              </div>
+            </div>
+            ${q.subject ? `<div class="text-[11px] font-semibold text-sky-700">Chủ đề: ${escapeHtml(q.subject)}</div>` : ''}
+            <div class="text-xs text-slate-700 whitespace-pre-line">${escapeHtml(q.question)}</div>
+            ${isAnswered ? `
+              <div class="mt-2 p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 space-y-1">
+                <div class="flex items-center justify-between gap-2 text-[11px] font-bold text-emerald-800">
+                  <span>Phản hồi từ ${escapeHtml(q.replyBy || 'Thầy/Cô')}:</span>
+                  <span class="font-normal text-emerald-600">${q.repliedAt ? escapeHtml(new Date(q.repliedAt).toLocaleString('vi-VN')) : ''}</span>
+                </div>
+                <div class="text-xs text-emerald-950 whitespace-pre-line">${escapeHtml(q.replyText)}</div>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderTeacherQaList() {
+      const listEl = document.getElementById('teacher-qa-list');
+      const filterEl = document.getElementById('teacher-qa-filter');
+      const badgeEl = document.getElementById('teacher-qa-pending-badge');
+      const subEl = document.getElementById('teacher-qa-subtitle');
+      if (!listEl) return;
+
+      const isAdmin = state.teacherRole === 'admin';
+      const activeRoom = isAdmin ? null : getActiveTeacherRoom();
+
+      if (filterEl) {
+        filterEl.classList.toggle('hidden', !isAdmin);
+        if (isAdmin) {
+          const prev = filterEl.value || 'ALL';
+          let opts = '<option value="ALL">Tất cả thắc mắc</option><option value="ADMIN">Gửi riêng Admin</option>';
+          (teacherRooms || []).forEach(r => {
+            opts += `<option value="${escapeHtml(r.id)}">Phòng: ${escapeHtml(r.roomName)} (${escapeHtml(r.teacherName)})</option>`;
+          });
+          filterEl.innerHTML = opts;
+          if ([...filterEl.options].some(o => o.value === prev)) filterEl.value = prev;
+        }
+      }
+
+      if (subEl) {
+        subEl.textContent = isAdmin
+          ? 'Admin có thể xem và giải đáp thắc mắc gửi cho Admin hoặc hỗ trợ mọi phòng Giáo viên.'
+          : `Hiển thị các câu hỏi học sinh gửi riêng cho ${activeRoom ? activeRoom.roomName + ' (' + activeRoom.teacherName + ')' : 'phòng của bạn'}.`;
+      }
+
+      let filtered = studentQuestions.slice();
+      if (!isAdmin) {
+        filtered = filtered.filter(q => q.targetId === state.activeRoomId);
+      } else if (filterEl && filterEl.value !== 'ALL') {
+        filtered = filtered.filter(q => q.targetId === filterEl.value);
+      }
+
+      const pendingCount = filtered.filter(q => q.status !== 'answered').length;
+      if (badgeEl) badgeEl.textContent = `${pendingCount} chờ trả lời`;
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = '<div class="text-xs text-slate-400 text-center py-6 bg-slate-50 rounded-xl border border-dashed border-slate-200">Chưa có câu hỏi thắc mắc nào trong mục này.</div>';
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(q => {
+        const isAnswered = q.status === 'answered' && q.replyText;
+        const targetLabel = q.targetId === 'ADMIN'
+          ? 'Gửi cho Admin'
+          : `${q.targetRoomName || 'Phòng GV'} (${q.targetTeacherName || ''})`;
+        return `
+          <div class="p-4 rounded-xl border ${isAnswered ? 'border-emerald-200 bg-emerald-50/30' : 'border-amber-200 bg-amber-50/30'} space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-sm font-bold text-slate-900">${escapeHtml(q.studentName)}</span>
+                ${q.studentClass ? `<span class="px-2 py-0.5 rounded-lg bg-white border border-slate-200 text-[11px] font-bold text-slate-700">${escapeHtml(q.studentClass)}</span>` : ''}
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-sky-100 text-sky-800">${escapeHtml(targetLabel)}</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="text-[11px] text-slate-400">${q.createdAt ? escapeHtml(new Date(q.createdAt).toLocaleString('vi-VN')) : ''}</span>
+                ${isAdmin ? `<button type="button" data-qa-del="${escapeHtml(q.id)}" class="px-2 py-1 rounded-lg text-rose-600 hover:bg-rose-50 text-xs font-semibold">Xoá</button>` : ''}
+              </div>
+            </div>
+            ${q.subject ? `<div class="text-xs font-semibold text-indigo-700">Chủ đề: ${escapeHtml(q.subject)}</div>` : ''}
+            <div class="text-xs sm:text-sm text-slate-800 bg-white p-3 rounded-xl border border-slate-200 whitespace-pre-line">${escapeHtml(q.question)}</div>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <textarea data-qa-reply-input="${escapeHtml(q.id)}" rows="2" placeholder="Nhập câu trả lời giải đáp cho học sinh..." class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-sky-500 outline-none bg-white">${escapeHtml(q.replyText || '')}</textarea>
+              <button type="button" data-qa-reply-btn="${escapeHtml(q.id)}" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold shrink-0 self-end sm:self-stretch flex items-center justify-center gap-1 transition">
+                <i data-lucide="send" class="w-3.5 h-3.5"></i> ${isAnswered ? 'Cập nhật trả lời' : 'Gửi trả lời'}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      listEl.querySelectorAll('[data-qa-reply-btn]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const qid = btn.getAttribute('data-qa-reply-btn');
+          const inp = listEl.querySelector(`[data-qa-reply-input="${qid}"]`);
+          const replyText = inp ? inp.value.trim() : '';
+          if (!replyText) {
+            showToast('Vui lòng nhập nội dung giải đáp trước khi gửi!', 'warning');
+            return;
+          }
+          const item = studentQuestions.find(x => x.id === qid);
+          if (!item) return;
+          item.replyText = replyText;
+          item.status = 'answered';
+          item.repliedAt = new Date().toISOString();
+          item.replyBy = isAdmin ? 'Admin (Thầy Trương Trung Can)' : `${activeRoom?.teacherName || 'Giáo viên'} (${activeRoom?.roomName || ''})`;
+          saveStudentQuestionsLocal();
+          renderTeacherQaList();
+          renderStudentQaList();
+          const ok = await fbPut(`student_questions/${item.id}`, item);
+          showToast(ok ? 'Đã gửi phản hồi & đồng bộ cho học sinh!' : 'Đã lưu phản hồi trên máy này!', 'success');
+        });
+      });
+
+      listEl.querySelectorAll('[data-qa-del]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const qid = btn.getAttribute('data-qa-del');
+          studentQuestions = studentQuestions.filter(x => x.id !== qid);
+          saveStudentQuestionsLocal();
+          renderTeacherQaList();
+          renderStudentQaList();
+          await fbDelete(`student_questions/${qid}`);
+          showToast('Đã xoá câu hỏi thắc mắc.', 'info');
+        });
+      });
+      refreshIcons();
+    }
+
+    document.getElementById('btn-qa-refresh-rooms')?.addEventListener('click', async () => {
+      const ok = await syncTeacherRoomsFromFirebase();
+      renderQaTargetSelect();
+      showToast(ok ? 'Đã cập nhật danh sách phòng Giáo viên!' : 'Không thể kết nối máy chủ.', ok ? 'success' : 'warning');
+    });
+
+    document.getElementById('btn-qa-refresh-list')?.addEventListener('click', async () => {
+      const ok = await syncStudentQuestionsFromFirebase();
+      renderStudentQaList();
+      showToast(ok ? 'Đã cập nhật phản hồi mới nhất!' : 'Đang hiển thị dữ liệu cục bộ.', ok ? 'success' : 'info');
+    });
+
+    document.getElementById('teacher-qa-filter')?.addEventListener('change', renderTeacherQaList);
+    document.getElementById('btn-teacher-qa-refresh')?.addEventListener('click', async () => {
+      const ok = await syncStudentQuestionsFromFirebase();
+      renderTeacherQaList();
+      showToast(ok ? 'Đã làm mới danh sách thắc mắc!' : 'Không thể kết nối máy chủ.', ok ? 'success' : 'warning');
+    });
+
+    document.getElementById('btn-submit-qa')?.addEventListener('click', async () => {
+      const nameEl = document.getElementById('qa-student-name');
+      const clsEl = document.getElementById('qa-student-class');
+      const targetEl = document.getElementById('qa-target-select');
+      const subjEl = document.getElementById('qa-subject-input');
+      const textEl = document.getElementById('qa-question-text');
+
+      const sName = (nameEl?.value || document.getElementById('student-name')?.value || '').trim();
+      const sClass = normalizeClassStr(clsEl?.value || document.getElementById('student-class')?.value || '');
+      const targetId = targetEl?.value || 'ADMIN';
+      const subject = (subjEl?.value || '').trim();
+      const question = (textEl?.value || '').trim();
+
+      if (!sName) {
+        showToast('Em vui lòng nhập Họ và tên trước khi gửi thắc mắc!', 'warning');
+        nameEl?.focus();
+        return;
+      }
+      if (!question) {
+        showToast('Em vui lòng nhập nội dung câu hỏi thắc mắc!', 'warning');
+        textEl?.focus();
+        return;
+      }
+
+      const targetRoom = targetId === 'ADMIN' ? null : teacherRooms.find(r => r.id === targetId);
+      const qaItem = {
+        id: 'QA_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        studentName: sName,
+        studentClass: sClass,
+        targetId,
+        targetRoomName: targetRoom ? targetRoom.roomName : 'Admin',
+        targetTeacherName: targetRoom ? targetRoom.teacherName : 'Admin (Thầy Trương Trung Can)',
+        subject,
+        question,
+        status: 'pending',
+        replyText: '',
+        replyBy: '',
+        repliedAt: '',
+        createdAt: new Date().toISOString()
+      };
+
+      studentQuestions.unshift(qaItem);
+      saveStudentQuestionsLocal();
+      if (textEl) textEl.value = '';
+      if (subjEl) subjEl.value = '';
+      renderStudentQaList();
+      const synced = await fbPut(`student_questions/${qaItem.id}`, qaItem);
+      showToast(synced ? 'Đã gửi thắc mắc đến Thầy/Cô thành công!' : 'Đã lưu thắc mắc trên máy này!', 'success');
+    });
+
+    // Auto-fill student name & class into Q&A inputs when student types them above
+    document.getElementById('student-name')?.addEventListener('input', (e) => {
+      const qaName = document.getElementById('qa-student-name');
+      if (qaName && !qaName.value) qaName.value = e.target.value;
+    });
+    document.getElementById('student-class')?.addEventListener('input', (e) => {
+      const qaCls = document.getElementById('qa-student-class');
+      if (qaCls && !qaCls.value) qaCls.value = e.target.value;
+    });
+
+    // Init Visit Counter & Student Q&A
+    trackAppVisit();
+    renderQaTargetSelect();
+    renderStudentQaList();
+    syncTeacherRoomsFromFirebase().then(ok => { if (ok) renderQaTargetSelect(); });
+    syncStudentQuestionsFromFirebase().then(ok => {
+      if (ok) {
+        renderStudentQaList();
+        if (state.teacherUnlocked) renderTeacherQaList();
+      }
+    });
 
   </script>
 </body>
