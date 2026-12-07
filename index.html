@@ -569,6 +569,9 @@
               <span id="res-saved-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 mb-2">
                 <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> Hệ thống đã tự động ghi nhận và lưu kết quả
               </span>
+                <button id="btn-copy-result-code" type="button" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 transition">
+                  <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy mã kết quả gửi Thầy/Cô
+                </button>
               <h2 id="res-title" class="text-xl font-bold text-slate-900">Kết quả bài làm</h2>
               <p id="res-meta" class="text-sm text-slate-500 mt-0.5"></p>
             </div>
@@ -1088,6 +1091,9 @@
               <i data-lucide="download" class="w-4 h-4"></i> Sao lưu JSON
             </button>
 
+            <button id="btn-import-result-code" type="button" class="px-3.5 py-2 rounded-xl border border-indigo-300 bg-indigo-50/50 hover:bg-indigo-100 text-indigo-800 text-xs sm:text-sm font-semibold flex items-center gap-1.5">
+              <i data-lucide="qr-code" class="w-4 h-4"></i> Nhập mã KQ
+            </button>
             <label class="px-3.5 py-2 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold flex items-center gap-1.5 cursor-pointer">
               <i data-lucide="upload" class="w-4 h-4"></i> Nhập JSON
               <input id="input-import-results" type="file" accept=".json" class="hidden" />
@@ -1466,6 +1472,11 @@
       'https://biology-pro-83712-default-rtdb.firebaseio.com',
       'https://biology-pro-83712-default-rtdb.europe-west1.firebasedatabase.app'
     ];
+    function getFirebaseCandidateList() {
+      const custom = safeGetStorage('bio12_custom_fb_url_v1', '');
+      const cached = safeGetStorage(STORAGE_KEYS.FB_BASE, null);
+      return [...new Set([custom, cached, ...FIREBASE_CANDIDATES].filter(Boolean))];
+    }
     let resolvedFirebaseBase = null;
     let lastFbStatus = { state: 'checking', msg: 'Đang kiểm tra kết nối Firebase...' };
 
@@ -1473,7 +1484,13 @@
       const pill = document.getElementById('fb-status-pill');
       if (!pill) return;
       if (lastFbStatus.state === 'ok') {
-        pill.innerHTML = `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200"><span class="w-2 h-2 rounded-full bg-emerald-500"></span> Đã kết nối máy chủ đồng bộ tự động</span>`;
+        pill.innerHTML = `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200"><span class="w-2 h-2 rounded-full bg-emerald-500"></span> Đã kết nối máy chủ đồng bộ tự động</span>
+          <button id="btn-test-fb-rw" type="button" class="px-2 py-0.5 rounded-lg border border-slate-200 hover:bg-slate-100 text-[11px] font-semibold text-slate-600">Kiểm tra Đọc/Ghi</button>`;
+        document.getElementById('btn-test-fb-rw')?.addEventListener('click', async () => {
+          const base = await getFirebaseBase(true);
+          if (base) showToast('Kết nối Đọc & Ghi Firebase hoạt động bình thường!', 'success');
+          else showFbRulesModal();
+        });
       } else if (lastFbStatus.state === '401') {
         pill.innerHTML = `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200"><span class="w-2 h-2 rounded-full bg-rose-500"></span> Firebase đang khoá quyền đọc/ghi (Lỗi 401)</span>
           <button id="btn-fix-fb-rules" type="button" class="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold">Xem cách mở trong 10 giây</button>`;
@@ -1510,14 +1527,25 @@
 
     async function getFirebaseBase(forceRecheck = false) {
       if (resolvedFirebaseBase && !forceRecheck) return resolvedFirebaseBase;
-      const cached = safeGetStorage(STORAGE_KEYS.FB_BASE, null);
-      const list = cached ? [cached, ...FIREBASE_CANDIDATES.filter(x => x !== cached)] : FIREBASE_CANDIDATES;
+      const list = getFirebaseCandidateList();
 
       let found401 = false;
       for (const base of list) {
         try {
           const r = await fetch(`${base}/ping.json`, { cache: 'no-store' });
           if (r.ok) {
+            if (forceRecheck) {
+              // Also verify write permission so read-only rules are caught immediately
+              const wr = await fetch(`${base}/ping.json`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ t: Date.now() })
+              });
+              if (wr.status === 401 || wr.status === 403) {
+                found401 = true;
+                continue;
+              }
+            }
             resolvedFirebaseBase = base;
             safeSetStorage(STORAGE_KEYS.FB_BASE, base);
             lastFbStatus = { state: 'ok', msg: 'Đã kết nối' };
@@ -9786,6 +9814,111 @@
         if (state.teacherUnlocked) renderTeacherQaList();
       }
     });
+
+
+    // ==================== RESULT CODE FALLBACK & LIVE AUTO-POLLING ====================
+    function encodeResultCode(rec) {
+      const compact = {
+        id: rec.id,
+        studentName: rec.studentName,
+        studentClass: rec.studentClass,
+        examId: rec.examId,
+        examTitle: rec.examTitle,
+        totalQuestions: rec.totalQuestions,
+        totalCorrect: rec.totalCorrect,
+        score: rec.score,
+        breakdown: rec.breakdown,
+        durationSec: rec.durationSec || 0,
+        exitCount: rec.exitCount || 0,
+        roomId: rec.roomId || '',
+        submittedAt: rec.submittedAt
+      };
+      const jsonStr = JSON.stringify(compact);
+      const b64 = btoa(unescape(encodeURIComponent(jsonStr)));
+      return 'BIORES1:' + b64;
+    }
+
+    function decodeResultCode(code) {
+      const raw = String(code || '').trim();
+      if (!raw.startsWith('BIORES1:')) throw new Error('Mã kết quả không đúng định dạng BIORES1:');
+      const b64 = raw.slice(8).trim();
+      const jsonStr = decodeURIComponent(escape(atob(b64)));
+      const obj = JSON.parse(jsonStr);
+      if (!obj || !obj.id || !obj.studentName) throw new Error('Dữ liệu kết quả không hợp lệ');
+      obj.details = obj.details || [];
+      obj.synced = true;
+      return obj;
+    }
+
+    document.getElementById('btn-copy-result-code')?.addEventListener('click', () => {
+      if (!state.lastSubmission) {
+        showToast('Chưa có bài nộp gần nhất để copy mã!', 'warning');
+        return;
+      }
+      const code = encodeResultCode(state.lastSubmission);
+      copyTextToClipboard(code).then(() => {
+        showToast('Đã copy mã kết quả! Em có thể dán gửi cho Thầy/Cô qua Zalo/Messenger.', 'success');
+      });
+    });
+
+    document.getElementById('btn-import-result-code')?.addEventListener('click', () => {
+      openModal(
+        'Nhập mã kết quả học sinh gửi qua tin nhắn',
+        `<p class="text-xs text-slate-600 mb-2">Dán 1 hoặc nhiều mã kết quả (mỗi mã bắt đầu bằng <b>BIORES1:...</b>, cách nhau bằng xuống dòng) do học sinh gửi:</p>
+         <textarea id="modal-import-code-input" rows="5" placeholder="BIORES1:eyJpZCI6..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono focus:ring-2 focus:ring-indigo-500 outline-none"></textarea>`,
+        [
+          { label: 'Huỷ', cls: 'px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-xs font-semibold' },
+          {
+            label: 'Nhập vào bảng điểm',
+            cls: 'px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold',
+            close: false,
+            onClick: async () => {
+              const txt = document.getElementById('modal-import-code-input')?.value || '';
+              const tokens = txt.split(/\s+/).filter(t => t.startsWith('BIORES1:'));
+              if (tokens.length === 0) {
+                showToast('Không tìm thấy mã BIORES1: hợp lệ!', 'warning');
+                return;
+              }
+              let added = 0;
+              const existingIds = new Set(state.results.map(r => r.id));
+              for (const tk of tokens) {
+                try {
+                  const rec = decodeResultCode(tk);
+                  if (!existingIds.has(rec.id)) {
+                    state.results.unshift(rec);
+                    existingIds.add(rec.id);
+                    added++;
+                    fbPut(`results/${rec.id}`, rec);
+                  }
+                } catch (e) {}
+              }
+              if (added > 0) {
+                state.results.sort((a, b) => new Date(b.submittedAt) - new Date(a.submittedAt));
+                safeSetStorage(STORAGE_KEYS.RESULTS, state.results);
+                populateTeacherFilters();
+                renderTeacherDashboard();
+                closeModal();
+                showToast(`Đã nhập thành công ${added} kết quả học sinh!`, 'success');
+              } else {
+                showToast('Các mã này đã có sẵn trong bảng điểm hoặc không hợp lệ.', 'info');
+              }
+            }
+          }
+        ]
+      );
+    });
+
+    // Auto-poll Firebase every 20s while Teacher Dashboard is open
+    setInterval(() => {
+      if (state.teacherUnlocked && state.activeTab === 'teacher') {
+        syncResultsFromFirebase().then(ok => {
+          if (ok) {
+            populateTeacherFilters();
+            renderTeacherDashboard();
+          }
+        });
+      }
+    }, 20000);
 
   </script>
 </body>
