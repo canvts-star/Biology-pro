@@ -377,8 +377,13 @@
         <div id="daily-race-arena" class="bg-gradient-to-br from-indigo-50 via-white to-amber-50 rounded-2xl border-2 border-indigo-200 p-5 shadow-xs space-y-4">
           <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
             <div>
-              <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-600 text-white mb-1.5">
-                <i data-lucide="trophy" class="w-3.5 h-3.5"></i> GAME THI ĐUA ÔN TẬP • 07/12/2026 – 01/01/2027
+              <div class="flex flex-wrap items-center gap-2 mb-1.5">
+                <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-600 text-white">
+                  <i data-lucide="trophy" class="w-3.5 h-3.5"></i> GAME THI ĐUA ÔN TẬP • 07/12/2026 – 01/01/2027
+                </div>
+                <button id="btn-toggle-race-rules" type="button" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-white hover:bg-indigo-50 text-indigo-700 border border-indigo-300 shadow-2xs transition">
+                  <i data-lucide="book-open" class="w-3 h-3"></i> Hướng dẫn &amp; Thể lệ chi tiết
+                </button>
               </div>
               <h3 class="text-base sm:text-lg font-extrabold text-slate-900">Đấu trường Tích điểm Hàng ngày (Ít nhất 10 câu / chủ đề / ngày)</h3>
               <p class="text-xs text-slate-600 mt-0.5">Làm ở <b>Chủ đề lý thuyết, Đề ôn/Đề các năm hoặc Đề AI tự tạo</b> đều được tính thi đua! Câu mới tính <b>100% điểm</b> (+1đ/câu đúng, &gt;10 câu +0.5đ/câu đúng), <b>làm lại câu cũ vẫn được tính 50% điểm</b>. Bỏ ngày bị trừ 10đ/ngày.</p>
@@ -395,6 +400,41 @@
               <div class="px-3.5 py-2 rounded-xl bg-white border border-rose-200 text-center shadow-xs">
                 <div class="text-[10px] font-bold uppercase text-slate-500">Bị trừ (bỏ ngày)</div>
                 <div id="race-my-penalty" class="text-xl font-extrabold text-rose-600">-0</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bảng Hướng dẫn & Thể lệ chi tiết (toggleable) -->
+          <div id="race-rules-box" class="hidden bg-white rounded-xl border border-indigo-200 p-4 text-xs text-slate-700 space-y-2.5 shadow-2xs">
+            <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-2">
+              <h4 class="text-sm font-extrabold text-indigo-900 flex items-center gap-1.5">
+                <i data-lucide="scroll-text" class="w-4 h-4 text-indigo-600"></i>
+                HƯỚNG DẪN &amp; THỂ LỆ ĐẤU TRƯỜNG THI ĐUA (07/12/2026 – 01/01/2027)
+              </h4>
+              <button id="btn-close-race-rules" type="button" class="text-xs font-semibold text-slate-500 hover:text-slate-800">Thu gọn ▲</button>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 leading-relaxed">
+              <div class="space-y-1.5">
+                <p><b>1. Thời gian &amp; Cách tham gia:</b> Diễn ra liên tục <b>26 ngày</b> (07/12/2026 – 01/01/2027). Học sinh nhập đúng <b>Họ tên &amp; Lớp</b> ở phía trên, sau đó bấm <b>Thi đua (10 câu)</b> hoặc làm bài ở các mục <b>Chủ đề lý thuyết (10–11–12), Đề các năm (2022–2026), Đề AI tự tạo</b> đều được hệ thống tự động tính điểm thi đua.</p>
+                <p><b>2. Cách tính điểm tích luỹ mỗi ngày:</b></p>
+                <ul class="list-disc pl-4 space-y-0.5 text-slate-600">
+                  <li><b>10 câu đầu trong ngày:</b> mỗi câu trả lời đúng được <b>+1,0 điểm</b>. Khi chạm mốc ≥ 10 câu với tỉ lệ đúng ≥ 90% được thưởng thêm <b>+2,0 điểm</b>.</li>
+                  <li><b>Làm nhiều hơn 10 câu/ngày (Khuyến khích):</b> từ câu thứ 11 trở đi trong ngày, mỗi câu đúng được cộng thêm <b>+0,5 điểm khuyến khích</b>.</li>
+                  <li><b>Làm lại câu đã làm trước đó:</b> vẫn được tính điểm nhưng giảm còn <b>50%</b> (<b>+0,5đ/câu đúng</b> trong 10 câu đầu; <b>+0,25đ/câu đúng</b> từ câu 11).</li>
+                </ul>
+              </div>
+              <div class="space-y-1.5">
+                <p><b>3. Quy định trừ điểm vi phạm / bỏ ngày:</b></p>
+                <ul class="list-disc pl-4 space-y-0.5 text-slate-600">
+                  <li><b>Bỏ ngày không làm đủ 10 câu:</b> mỗi ngày bỏ lỡ sẽ bị <b>trừ 10 điểm</b> trực tiếp vào tổng điểm thi đua đang có (không âm dưới 0).</li>
+                  <li><b>Thoát màn hình khi đang làm bài:</b> mỗi lần rời/thoát tab hoặc cửa sổ làm bài bị <b>trừ 2 điểm thi đua/lần</b> (đồng thời trừ 0,5đ/lần trên thang điểm 10 của bài thi).</li>
+                </ul>
+                <p><b>4. Điều kiện Đạt Hoàn thành Thi đua:</b></p>
+                <ul class="list-disc pl-4 space-y-0.5 text-slate-600">
+                  <li>Tổng điểm thi đua đạt tối thiểu <b>≥ 100 điểm</b>, <b>VÀ</b></li>
+                  <li>Hoàn thành đầy đủ cả <b>3 Chủ đề 1, 2, 3 (Sinh học 12)</b>: Di truyền phân tử, Di truyền NST và Di truyền quần thể.</li>
+                </ul>
+                <p class="text-[11px] text-indigo-700 font-semibold pt-0.5">* Toàn bộ điểm, lịch sử từng lượt làm bài và bảng xếp hạng được tự động đồng bộ về mục Giáo viên.</p>
               </div>
             </div>
           </div>
@@ -1387,6 +1427,9 @@
               <button id="btn-export-race-xlsx" type="button" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center gap-1 transition">
                 <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i> Xuất Excel thi đua
               </button>
+              <button id="btn-delete-race-contest" type="button" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold flex items-center gap-1 transition">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Xoá cuộc thi
+              </button>
             </div>
           </div>
 
@@ -1404,7 +1447,7 @@
                   <th class="py-2.5 px-2.5 text-center">CĐ 1-2-3 (S12)</th>
                   <th class="py-2.5 px-2.5 text-center">Tổng điểm (/100)</th>
                   <th class="py-2.5 px-2.5 text-center">Đánh giá</th>
-                  <th class="py-2.5 px-2.5 text-center">Lịch sử</th>
+                  <th class="py-2.5 px-2.5 text-center">Thao tác</th>
                   <th class="py-2.5 px-3">Cập nhật</th>
                 </tr>
               </thead>
@@ -10516,9 +10559,14 @@
               </span>
             </td>
             <td class="py-2.5 px-2.5 text-center">
-              <button type="button" data-race-hist="${escapeHtml(item.id)}" class="px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-[11px] font-bold transition">
-                Lịch sử (${(item.history && item.history.length) || 0})
-              </button>
+              <div class="inline-flex items-center gap-1">
+                <button type="button" data-race-hist="${escapeHtml(item.id)}" class="px-2 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-[11px] font-bold transition">
+                  Lịch sử (${(item.history && item.history.length) || 0})
+                </button>
+                <button type="button" data-race-del="${escapeHtml(item.id)}" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[11px] font-bold transition" title="Xoá thí sinh này khỏi cuộc thi">
+                  Xoá
+                </button>
+              </div>
             </td>
             <td class="py-2.5 px-3 text-[11px] text-slate-500">${escapeHtml(dtStr)}</td>
           </tr>
@@ -10530,6 +10578,33 @@
           const rid = btn.getAttribute('data-race-hist');
           const item = (raceBoardList || []).find(x => x.id === rid);
           if (item) showRaceHistoryModal(item);
+        });
+      });
+
+      tbody.querySelectorAll('[data-race-del]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const rid = btn.getAttribute('data-race-del');
+          const item = (raceBoardList || []).find(x => x.id === rid);
+          if (!item) return;
+          openModal(
+            'Xác nhận xoá thí sinh',
+            `<p class="text-sm text-slate-700">Thầy/Cô có chắc muốn xoá thí sinh <b>${escapeHtml(item.studentName || 'Học sinh')}</b>${item.studentClass ? ' (' + escapeHtml(item.studentClass) + ')' : ''} khỏi bảng thi đua?</p>`,
+            [
+              { label: 'Huỷ', cls: 'px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-xs font-semibold' },
+              {
+                label: 'Xoá thí sinh',
+                cls: 'px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold',
+                onClick: async () => {
+                  raceBoardList = (raceBoardList || []).filter(x => x.id !== rid);
+                  safeSetStorage(STORAGE_RACE_BOARD, raceBoardList);
+                  renderTeacherRaceTable();
+                  renderRaceUI();
+                  await fbDelete(`race_scores/${rid}`);
+                  showToast(`Đã xoá thí sinh ${item.studentName || ''} khỏi cuộc thi đua!`, 'success');
+                }
+              }
+            ]
+          );
         });
       });
     }
@@ -10672,6 +10747,13 @@
         history: localRace.history || []
       });
     });
+    document.getElementById('btn-toggle-race-rules')?.addEventListener('click', () => {
+      document.getElementById('race-rules-box')?.classList.toggle('hidden');
+      refreshIcons();
+    });
+    document.getElementById('btn-close-race-rules')?.addEventListener('click', () => {
+      document.getElementById('race-rules-box')?.classList.add('hidden');
+    });
     document.getElementById('btn-race-goto-exams')?.addEventListener('click', () => switchTab('exams'));
     document.getElementById('btn-race-goto-ai')?.addEventListener('click', () => switchTab('generator'));
 
@@ -10697,6 +10779,46 @@
       renderRaceUI();
       showToast(ok ? `Đã đồng bộ ${raceBoardList.length} học sinh thi đua!` : 'Không kết nối được Firebase.', ok ? 'success' : 'warning');
     });
+    document.getElementById('btn-delete-race-contest')?.addEventListener('click', () => {
+      const isAdmin = state.teacherRole === 'admin';
+      const scoped = getScopedTeacherRaceList();
+      if (!isAdmin && scoped.length === 0) {
+        showToast('Không có dữ liệu thi đua nào trong phòng của bạn để xoá.', 'info');
+        return;
+      }
+      const msg = isAdmin
+        ? '<p class="text-sm text-slate-700">Thầy/Cô đang ở quyền <b>Admin</b>. Xác nhận <b>xoá toàn bộ cuộc thi đua</b> (xoá tất cả thí sinh và điểm thi đua hiện tại trên hệ thống để bắt đầu lại)?</p>'
+        : `<p class="text-sm text-slate-700">Xác nhận xoá toàn bộ <b>${scoped.length}</b> thí sinh thuộc lớp/phòng của bạn khỏi cuộc thi đua?</p>`;
+      openModal(
+        'Xác nhận xoá cuộc thi đua',
+        msg,
+        [
+          { label: 'Huỷ', cls: 'px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-xs font-semibold' },
+          {
+            label: 'Xoá cuộc thi',
+            cls: 'px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold',
+            onClick: async () => {
+              if (isAdmin) {
+                raceBoardList = [];
+                safeSetStorage(STORAGE_RACE_BOARD, []);
+                safeSetStorage(STORAGE_RACE_DATA, { days: {}, history: [], completedTopics12: {}, seenQuestions: [] });
+                await fbDelete('race_scores');
+              } else {
+                const delIds = scoped.map(x => x.id);
+                const delSet = new Set(delIds);
+                raceBoardList = (raceBoardList || []).filter(x => !delSet.has(x.id));
+                safeSetStorage(STORAGE_RACE_BOARD, raceBoardList);
+                await Promise.all(delIds.map(id => fbDelete(`race_scores/${id}`)));
+              }
+              renderTeacherRaceTable();
+              renderRaceUI();
+              showToast('Đã xoá dữ liệu cuộc thi đua!', 'success');
+            }
+          }
+        ]
+      );
+    });
+
     document.getElementById('btn-export-race-xlsx')?.addEventListener('click', async () => {
       const list = getScopedTeacherRaceList();
       if (list.length === 0) {
