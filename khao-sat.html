@@ -66,6 +66,40 @@
 
   <!-- Main Content -->
   <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6">
+    <!-- Quick App Reference Banner (Link + QR) -->
+    <div id="app-ref-card" class="bg-white rounded-2xl border border-emerald-200/90 p-4 mb-5 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="flex items-start gap-3.5 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center justify-center shrink-0 mt-0.5">
+          <i data-lucide="external-link" class="w-5 h-5"></i>
+        </div>
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center gap-2 mb-1">
+            <span class="text-xs font-bold uppercase tracking-wide text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200/70">Tham khảo ứng dụng</span>
+            <a href="https://canvts-star.github.io/Biology-pro/" target="_blank" rel="noopener noreferrer" class="text-xs text-emerald-700 hover:text-emerald-900 underline underline-offset-2 truncate">canvts-star.github.io/Biology-pro</a>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+            Thầy/Cô và học sinh có thể bấm nút hoặc quét mã QR để mở ứng dụng <strong>“Ôn thi TNTHPT môn Sinh học (2026–2027)”</strong> ở tab mới tham khảo trước, sau đó quay lại tab này để hoàn thành phiếu khảo sát.
+          </p>
+          <div class="mt-2.5 flex flex-wrap items-center gap-2">
+            <a href="https://canvts-star.github.io/Biology-pro/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs sm:text-sm font-semibold shadow-sm transition">
+              <i data-lucide="play-circle" class="w-4 h-4"></i>
+              <span>Mở ứng dụng tham khảo (Tab mới)</span>
+            </a>
+            <button type="button" onclick="navigator.clipboard && navigator.clipboard.writeText('https://canvts-star.github.io/Biology-pro/').then(() => showToast('Đã sao chép đường dẫn ứng dụng!', 'success'))" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium transition">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+              <span>Sao chép link</span>
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="flex flex-col items-center shrink-0 bg-slate-50 border border-slate-200 rounded-xl p-2">
+        <a href="https://canvts-star.github.io/Biology-pro/" target="_blank" rel="noopener noreferrer" title="Mở ứng dụng Ôn thi TNTHPT môn Sinh học">
+          <img src="data:image/png;base64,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" alt="Mã QR mở ứng dụng Ôn thi TNTHPT môn Sinh học (2026–2027)" class="w-20 h-20 rounded-lg bg-white p-0.5 block" />
+        </a>
+        <span class="text-[10px] font-semibold text-slate-600 mt-1">Quét QR mở App</span>
+      </div>
+    </div>
+
     <!-- ==================== VIEW 0: STUDENT SURVEY ==================== -->
     <section id="view-student" class="fade-in">
       <!-- Banner -->
@@ -604,7 +638,7 @@
         title: 'A. Tính khoa học và mức độ bám sát Chương trình GDPT 2018',
         items: [
           { id: 'q1', num: 1, text: 'Hệ thống Lý thuyết trọng tâm, Công thức giải nhanh và 35 Sơ đồ tư duy bám sát SGK Kết nối tri thức.' },
-          { id: 'q2', num: 2, text: 'Kho 2.405 câu hỏi và đề thi 2022–2026 chuẩn xác về chuyên môn, đủ 3 dạng thức (NLC, Đ/S, TLN).' },
+          { id: 'q2', num: 2, text: 'Kho 2.485 câu hỏi và đề thi 2022–2026 chuẩn xác về chuyên môn, đủ 3 dạng thức (NLC, Đ/S, TLN).' },
           { id: 'q3', num: 3, text: 'Thuật toán chấm điểm lũy tiến Phần II (0,1 – 0,25 – 0,5 – 1,0đ) và chuẩn hóa Phần III hoạt động chính xác.' }
         ]
       },
