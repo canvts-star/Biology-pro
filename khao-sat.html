@@ -1,0 +1,1326 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cổng Khảo sát Học sinh &amp; Giáo viên – Ôn thi TNTHPT môn Sinh học (2026–2027)</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    .likert-btn { transition: all 0.15s ease; }
+    .likert-btn.selected {
+      background-color: #14532d;
+      color: #ffffff;
+      border-color: #14532d;
+      transform: scale(1.06);
+      box-shadow: 0 2px 8px rgba(20, 83, 45, 0.28);
+    }
+    .feature-chip.selected {
+      background-color: #ecfdf5;
+      border-color: #059669;
+      color: #065f46;
+    }
+    .fade-in { animation: fadeIn 0.25s ease-out; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm"></div>
+
+  <!-- Top Navigation -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-sm">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-emerald-800 text-white flex items-center justify-center shadow-sm shrink-0">
+          <i data-lucide="graduation-cap" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h1 class="text-sm sm:text-base font-bold text-emerald-950 leading-tight">Cổng Khảo sát SKKN Sinh học TNTHPT</h1>
+          <p class="text-xs text-slate-500">Trường THPT Võ Thị Sáu – Tổ Sinh – Công nghệ</p>
+        </div>
+      </div>
+
+      <nav class="flex flex-wrap items-center gap-1 bg-slate-100 p-1 rounded-xl">
+        <button id="tab-student" type="button" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white text-emerald-900 shadow-sm flex items-center gap-1.5">
+          <i data-lucide="users" class="w-4 h-4"></i>
+          <span>Phiếu Học sinh</span>
+        </button>
+        <button id="tab-survey" type="button" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:text-emerald-900 flex items-center gap-1.5">
+          <i data-lucide="clipboard-check" class="w-4 h-4"></i>
+          <span>Phiếu khảo sát GV</span>
+        </button>
+        <button id="tab-dashboard" type="button" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:text-emerald-900 flex items-center gap-1.5">
+          <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+          <span>Thống kê &amp; Báo cáo</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6">
+    <!-- ==================== VIEW 0: STUDENT SURVEY ==================== -->
+    <section id="view-student" class="fade-in">
+      <!-- Banner -->
+      <div class="bg-gradient-to-br from-emerald-900 via-emerald-800 to-teal-800 text-white rounded-2xl p-6 mb-6 shadow-md">
+        <div class="flex flex-wrap items-start justify-between gap-4">
+          <div class="max-w-2xl">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/15 text-emerald-100 text-xs font-medium mb-3">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+              Khảo sát ẩn danh Học sinh • Năm học 2026–2027
+            </span>
+            <h2 class="text-xl sm:text-2xl font-bold mb-2">Phiếu khảo sát thái độ &amp; mức độ hài lòng của học sinh</h2>
+            <p class="text-sm text-emerald-100/90 leading-relaxed">
+              Dành cho học sinh đã sử dụng ứng dụng web <strong>“Ôn thi TNTHPT môn Sinh học (2026–2027)”</strong>. Phiếu không ghi họ tên và tự động đồng bộ kết quả về nhánh Học sinh trên Firebase của thầy Trương Trung Can.
+            </p>
+          </div>
+          <div class="bg-white/10 backdrop-blur-sm rounded-xl px-4 py-3 text-center min-w-[130px]">
+            <div class="text-xs text-emerald-200 mb-0.5">Tiến độ Phần I</div>
+            <div id="stu-progress-label" class="text-xl font-bold">0 / 12</div>
+            <div class="w-full bg-white/20 rounded-full h-1.5 mt-1.5 overflow-hidden">
+              <div id="stu-progress-bar" class="bg-emerald-300 h-1.5 rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Student Success Screen -->
+      <div id="student-success" class="hidden bg-white rounded-2xl border border-emerald-200 p-8 text-center shadow-sm fade-in">
+        <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto mb-4">
+          <i data-lucide="check-circle-2" class="w-9 h-9"></i>
+        </div>
+        <h3 class="text-xl font-bold text-emerald-950 mb-2">Gửi phiếu khảo sát Học sinh thành công!</h3>
+        <p id="stu-success-msg" class="text-sm text-slate-600 max-w-md mx-auto mb-6">
+          Cảm ơn em đã đóng góp ý kiến trung thực. Dữ liệu đã được đồng bộ tự động lên Firebase Realtime Database.
+        </p>
+        <div class="flex flex-wrap justify-center gap-3">
+          <button id="btn-new-student" type="button" class="px-5 py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-sm font-semibold inline-flex items-center gap-2">
+            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+            Làm phiếu học sinh khác
+          </button>
+          <button id="btn-stu-go-dashboard" type="button" class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold inline-flex items-center gap-2">
+            <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+            Xem thống kê trực tiếp
+          </button>
+        </div>
+      </div>
+
+      <!-- Student Form -->
+      <form id="student-form" class="space-y-6">
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <h3 class="text-base font-bold text-emerald-950 mb-4 flex items-center gap-2">
+            <i data-lucide="user-round" class="w-4 h-4 text-emerald-700"></i>
+            Thông tin chung (Ẩn danh)
+          </h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div>
+              <label for="stu-class" class="block text-xs font-semibold text-slate-600 mb-1.5">Lớp đang học <span class="text-rose-600">*</span></label>
+              <input id="stu-class" type="text" placeholder="VD: 12A1" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600" />
+            </div>
+            <div>
+              <label for="stu-gender" class="block text-xs font-semibold text-slate-600 mb-1.5">Giới tính</label>
+              <select id="stu-gender" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600">
+                <option value="Nam">Nam</option>
+                <option value="Nữ">Nữ</option>
+              </select>
+            </div>
+            <div>
+              <label for="stu-duration" class="block text-xs font-semibold text-slate-600 mb-1.5">Thời gian đã dùng app</label>
+              <select id="stu-duration" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600">
+                <option value="Dưới 2 tuần">Dưới 2 tuần</option>
+                <option value="2–4 tuần" selected>2–4 tuần</option>
+                <option value="Trên 1 tháng">Trên 1 tháng</option>
+              </select>
+            </div>
+            <div>
+              <label for="stu-device" class="block text-xs font-semibold text-slate-600 mb-1.5">Thiết bị thường dùng</label>
+              <select id="stu-device" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600">
+                <option value="Điện thoại">Điện thoại</option>
+                <option value="Máy tính bảng">Máy tính bảng</option>
+                <option value="Máy tính">Máy tính</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h3 class="text-base font-bold text-emerald-950 flex items-center gap-2">
+              <i data-lucide="list-checks" class="w-4 h-4 text-emerald-700"></i>
+              Phần I. Đánh giá mức độ đồng ý (12 tiêu chí)
+            </h3>
+            <span class="text-xs font-medium text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded-lg">1: Rất không đồng ý → 5: Rất đồng ý</span>
+          </div>
+          <div class="grid grid-cols-5 gap-1 text-center text-[11px] font-medium text-slate-500 bg-slate-50 rounded-xl p-2 mb-4 border border-slate-100">
+            <div><span class="font-bold text-slate-700">1</span> • Rất không đồng ý</div>
+            <div><span class="font-bold text-slate-700">2</span> • Không đồng ý</div>
+            <div><span class="font-bold text-slate-700">3</span> • Phân vân</div>
+            <div><span class="font-bold text-slate-700">4</span> • Đồng ý</div>
+            <div><span class="font-bold text-emerald-800">5</span> • Rất đồng ý</div>
+          </div>
+          <div id="stu-likert-container" class="space-y-5"></div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-5">
+          <h3 class="text-base font-bold text-emerald-950 flex items-center gap-2">
+            <i data-lucide="heart-handshake" class="w-4 h-4 text-emerald-700"></i>
+            Phần II. Trải nghiệm và lựa chọn của học sinh
+          </h3>
+          <div>
+            <p class="text-sm font-semibold text-slate-800 mb-2.5">Câu 1. Chức năng nào trên ứng dụng em yêu thích và sử dụng nhiều nhất? <span class="text-xs font-normal text-slate-500">(Có thể chọn nhiều phương án)</span></p>
+            <div id="stu-features-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5 pt-2 border-t border-slate-100">
+            <div>
+              <p class="text-sm font-semibold text-slate-800 mb-2">Câu 2. Mức độ tự tin của em đối với môn Sinh học sau khi ôn tập trên ứng dụng:</p>
+              <div id="stu-confidence-container" class="space-y-2"></div>
+            </div>
+            <div>
+              <p class="text-sm font-semibold text-slate-800 mb-2">Câu 3. Tần suất trung bình em truy cập ứng dụng để tự ôn tập mỗi tuần:</p>
+              <div id="stu-frequency-container" class="space-y-2"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+          <h3 class="text-base font-bold text-emerald-950 flex items-center gap-2">
+            <i data-lucide="message-square-text" class="w-4 h-4 text-emerald-700"></i>
+            Phần III. Ý kiến đóng góp mở
+          </h3>
+          <div>
+            <label for="stu-difficulty" class="block text-sm font-medium text-slate-700 mb-1.5">Câu 1. Trong quá trình sử dụng ứng dụng, em có gặp khó khăn hoặc bất tiện nào không?</label>
+            <textarea id="stu-difficulty" rows="2" placeholder="Nhập ý kiến của em (nếu không có thể để trống)..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600"></textarea>
+          </div>
+          <div>
+            <label for="stu-suggestion" class="block text-sm font-medium text-slate-700 mb-1.5">Câu 2. Em mong muốn thầy bổ sung hoặc cải thiện thêm tính năng, nội dung nào cho ứng dụng?</label>
+            <textarea id="stu-suggestion" rows="2" placeholder="Nhập đề xuất của em..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600"></textarea>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <p class="text-xs text-slate-500 flex items-center gap-1.5">
+            <i data-lucide="cloud-upload" class="w-4 h-4 text-emerald-700"></i>
+            Tự động đồng bộ trực tiếp về nhánh Học sinh (/skkn_surveys.json) trên Firebase
+          </p>
+          <button id="btn-stu-submit" type="submit" class="px-6 py-3 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white font-semibold text-sm shadow-sm inline-flex items-center gap-2 transition">
+            <i data-lucide="send" class="w-4 h-4"></i>
+            <span>Gửi phiếu khảo sát Học sinh</span>
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- ==================== VIEW 1: TEACHER SURVEY ==================== -->
+    <section id="view-survey" class="hidden fade-in">
+      <!-- Banner -->
+      <div class="bg-gradient-to-br from-emerald-900 via-emerald-800 to-teal-800 text-white rounded-2xl p-6 mb-6 shadow-md">
+        <div class="flex flex-wrap items-start justify-between gap-4">
+          <div class="max-w-2xl">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/15 text-emerald-100 text-xs font-medium mb-3">
+              <i data-lucide="award" class="w-3.5 h-3.5"></i>
+              Đánh giá đồng nghiệp • Năm học 2026–2027
+            </span>
+            <h2 class="text-xl sm:text-2xl font-bold mb-2">Phiếu khảo sát ý kiến Giáo viên về ứng dụng web</h2>
+            <p class="text-sm text-emerald-100/90 leading-relaxed">
+              Thu thập nhận xét chuyên môn về tính khả thi, hiệu quả và khả năng nhân rộng của ứng dụng <strong>“Ôn thi TNTHPT môn Sinh học (2026–2027)”</strong>. Dữ liệu được tự động đồng bộ về Firebase để phục vụ tổng hợp số liệu SKKN.
+            </p>
+          </div>
+          <div class="bg-white/10 backdrop-blur-sm rounded-xl px-4 py-3 text-center min-w-[130px]">
+            <div class="text-xs text-emerald-200 mb-0.5">Tiến độ Phần I</div>
+            <div id="progress-label" class="text-xl font-bold">0 / 12</div>
+            <div class="w-full bg-white/20 rounded-full h-1.5 mt-1.5 overflow-hidden">
+              <div id="progress-bar" class="bg-emerald-300 h-1.5 rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Teacher Success Screen -->
+      <div id="survey-success" class="hidden bg-white rounded-2xl border border-emerald-200 p-8 text-center shadow-sm fade-in">
+        <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto mb-4">
+          <i data-lucide="check-circle-2" class="w-9 h-9"></i>
+        </div>
+        <h3 class="text-xl font-bold text-emerald-950 mb-2">Đã gửi phiếu đánh giá thành công!</h3>
+        <p id="success-sync-msg" class="text-sm text-slate-600 max-w-md mx-auto mb-6">
+          Trân trọng cảm ơn những ý kiến đóng góp quý báu của Quý Thầy/Cô. Dữ liệu đã được đồng bộ tự động lên Firebase Realtime Database.
+        </p>
+        <div class="flex flex-wrap justify-center gap-3">
+          <button id="btn-new-survey" type="button" class="px-5 py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-sm font-semibold inline-flex items-center gap-2">
+            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+            Gửi thêm phiếu mới
+          </button>
+          <button id="btn-go-dashboard" type="button" class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold inline-flex items-center gap-2">
+            <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+            Xem thống kê trực tiếp
+          </button>
+        </div>
+      </div>
+
+      <!-- Teacher Form -->
+      <form id="survey-form" class="space-y-6">
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <h3 class="text-base font-bold text-emerald-950 mb-4 flex items-center gap-2">
+            <i data-lucide="school" class="w-4 h-4 text-emerald-700"></i>
+            Thông tin chung của Giáo viên
+          </h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div>
+              <label for="input-school" class="block text-xs font-semibold text-slate-600 mb-1.5">Đơn vị công tác <span class="text-rose-600">*</span></label>
+              <input id="input-school" type="text" placeholder="VD: THPT Võ Thị Sáu" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600" />
+            </div>
+            <div>
+              <label for="input-subject" class="block text-xs font-semibold text-slate-600 mb-1.5">Môn giảng dạy</label>
+              <select id="input-subject" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600">
+                <option value="Sinh học">Sinh học</option>
+                <option value="Khoa học tự nhiên">Khoa học tự nhiên (THCS)</option>
+                <option value="Môn khác">Môn khác</option>
+              </select>
+            </div>
+            <div>
+              <label for="input-tenure" class="block text-xs font-semibold text-slate-600 mb-1.5">Thâm niên giảng dạy</label>
+              <select id="input-tenure" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600">
+                <option value="Dưới 5 năm">Dưới 5 năm</option>
+                <option value="5–15 năm" selected>5–15 năm</option>
+                <option value="Trên 15 năm">Trên 15 năm</option>
+              </select>
+            </div>
+            <div>
+              <label for="input-usage" class="block text-xs font-semibold text-slate-600 mb-1.5">Mức độ trải nghiệm app</label>
+              <select id="input-usage" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600">
+                <option value="Đã áp dụng dạy lớp 12">Đã áp dụng dạy lớp 12</option>
+                <option value="Đã trải nghiệm dùng thử">Đã trải nghiệm dùng thử</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h3 class="text-base font-bold text-emerald-950 flex items-center gap-2">
+              <i data-lucide="list-checks" class="w-4 h-4 text-emerald-700"></i>
+              Phần I. Đánh giá chất lượng và hiệu quả ứng dụng (12 tiêu chí)
+            </h3>
+            <span class="text-xs font-medium text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded-lg">1: Rất không đồng ý → 5: Rất đồng ý</span>
+          </div>
+          <div class="grid grid-cols-5 gap-1 text-center text-[11px] font-medium text-slate-500 bg-slate-50 rounded-xl p-2 mb-4 border border-slate-100">
+            <div><span class="font-bold text-slate-700">1</span> • Rất không đồng ý</div>
+            <div><span class="font-bold text-slate-700">2</span> • Không đồng ý</div>
+            <div><span class="font-bold text-slate-700">3</span> • Phân vân</div>
+            <div><span class="font-bold text-slate-700">4</span> • Đồng ý</div>
+            <div><span class="font-bold text-emerald-800">5</span> • Rất đồng ý</div>
+          </div>
+          <div id="likert-container" class="space-y-5"></div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-5">
+          <h3 class="text-base font-bold text-emerald-950 flex items-center gap-2">
+            <i data-lucide="sparkles" class="w-4 h-4 text-emerald-700"></i>
+            Phần II. Đánh giá chung và khả năng nhân rộng
+          </h3>
+          <div>
+            <p class="text-sm font-semibold text-slate-800 mb-2.5">Câu 1. Tính năng nào ở Phân hệ Giáo viên Thầy/Cô đánh giá hữu ích nhất? <span class="text-xs font-normal text-slate-500">(Chọn nhiều phương án)</span></p>
+            <div id="features-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5 pt-2 border-t border-slate-100">
+            <div>
+              <p class="text-sm font-semibold text-slate-800 mb-2">Câu 2. Mức độ tiết kiệm thời gian ra đề, chấm bài &amp; thống kê:</p>
+              <div id="timesave-container" class="space-y-2"></div>
+            </div>
+            <div>
+              <p class="text-sm font-semibold text-slate-800 mb-2">Câu 3. Mức độ sẵn sàng áp dụng và giới thiệu cho đồng nghiệp:</p>
+              <div id="adoption-container" class="space-y-2"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+          <h3 class="text-base font-bold text-emerald-950 flex items-center gap-2">
+            <i data-lucide="message-square-text" class="w-4 h-4 text-emerald-700"></i>
+            Phần III. Nhận xét và đóng góp chuyên môn
+          </h3>
+          <div>
+            <label for="input-strength" class="block text-sm font-medium text-slate-700 mb-1.5">Câu 1. Nhận xét của Quý Thầy/Cô về điểm mới, điểm mạnh nổi bật nhất của sáng kiến:</label>
+            <textarea id="input-strength" rows="2" placeholder="Nhập nhận xét chuyên môn của Thầy/Cô..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600"></textarea>
+          </div>
+          <div>
+            <label for="input-suggestion" class="block text-sm font-medium text-slate-700 mb-1.5">Câu 2. Đề xuất bổ sung hoặc cải thiện thêm tính năng để ứng dụng phục vụ tốt hơn:</label>
+            <textarea id="input-suggestion" rows="2" placeholder="VD: Bổ sung thêm chức năng chia sẻ ngân hàng đề dùng chung giữa các tổ chuyên môn..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600"></textarea>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <p class="text-xs text-slate-500 flex items-center gap-1.5">
+            <i data-lucide="cloud-upload" class="w-4 h-4 text-emerald-700"></i>
+            Tự động đồng bộ trực tiếp về nhánh Giáo viên (/skkn_teacher_surveys.json) trên Firebase
+          </p>
+          <button id="btn-submit" type="submit" class="px-6 py-3 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white font-semibold text-sm shadow-sm inline-flex items-center gap-2 transition">
+            <i data-lucide="send" class="w-4 h-4"></i>
+            <span>Gửi phiếu đánh giá</span>
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- ==================== VIEW 2: UNIFIED ANALYTICS DASHBOARD ==================== -->
+    <section id="view-dashboard" class="hidden fade-in space-y-6">
+      <!-- Mode Switcher & Controls -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 id="dash-heading" class="text-lg font-bold text-emerald-950 flex items-center gap-2">
+              <i data-lucide="activity" class="w-5 h-5 text-emerald-700"></i>
+              <span>Tổng hợp kết quả khảo sát Học sinh &amp; Giáo viên (Firebase)</span>
+            </h2>
+            <p id="firebase-status-text" class="text-xs text-slate-500 mt-0.5">Đang kết nối Firebase Realtime Database...</p>
+          </div>
+
+          <div class="flex items-center gap-1 bg-emerald-50 p-1 rounded-xl border border-emerald-200">
+            <button id="btn-mode-student" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-800 text-white shadow-sm">
+              Thống kê Học sinh
+            </button>
+            <button id="btn-mode-teacher" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-emerald-900 hover:bg-emerald-100">
+              Thống kê Giáo viên
+            </button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btn-refresh-fb" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-semibold inline-flex items-center gap-1.5 border border-emerald-200">
+              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+              Đồng bộ Firebase
+            </button>
+            <button id="btn-toggle-demo" type="button" class="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-semibold inline-flex items-center gap-1.5 border border-amber-200">
+              <i data-lucide="flask-conical" class="w-3.5 h-3.5"></i>
+              <span id="demo-btn-label">Nạp dữ liệu mẫu minh họa</span>
+            </button>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btn-export-csv" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-semibold inline-flex items-center gap-1.5">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i>
+              Xuất Excel (.csv)
+            </button>
+            <button id="btn-open-config" type="button" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold inline-flex items-center gap-1.5">
+              <i data-lucide="settings" class="w-3.5 h-3.5"></i>
+              Firebase
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Firebase Config Panel -->
+      <div id="config-panel" class="hidden bg-slate-900 text-slate-100 rounded-2xl p-4 shadow-sm fade-in space-y-3">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div>
+            <label for="input-stu-fb-url" class="block text-xs font-semibold text-emerald-300 mb-1">Nhánh Firebase khảo sát Học sinh</label>
+            <input id="input-stu-fb-url" type="url" class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-xs text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div>
+            <label for="input-fb-url" class="block text-xs font-semibold text-emerald-300 mb-1">Nhánh Firebase khảo sát Giáo viên</label>
+            <input id="input-fb-url" type="url" class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-xs text-white focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+        </div>
+        <div class="flex items-center justify-end gap-2">
+          <button id="btn-save-fb" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold">Lưu &amp; Tải lại</button>
+          <button id="btn-close-config" type="button" class="px-3 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs font-semibold">Đóng</button>
+        </div>
+      </div>
+
+      <!-- KPI Cards -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <div id="kpi-total-label" class="text-xs font-medium text-slate-500 mb-1">Tổng số phiếu thu về</div>
+          <div id="kpi-total" class="text-2xl font-bold text-emerald-950">0</div>
+          <div id="kpi-source" class="text-[11px] text-slate-400 mt-1">Chưa có dữ liệu</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <div class="text-xs font-medium text-slate-500 mb-1">Điểm đánh giá TB</div>
+          <div id="kpi-avg" class="text-2xl font-bold text-emerald-700">0.00 / 5</div>
+          <div class="text-[11px] text-slate-400 mt-1">Trung bình 12 tiêu chí Likert</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <div class="text-xs font-medium text-slate-500 mb-1">Tỷ lệ Đồng ý &amp; Rất đồng ý</div>
+          <div id="kpi-positive" class="text-2xl font-bold text-teal-700">0%</div>
+          <div class="text-[11px] text-slate-400 mt-1">Mức 4 và mức 5 trên thang đo</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <div id="kpi-adopt-label" class="text-xs font-medium text-slate-500 mb-1">Tăng sự tự tin / Sẵn sàng</div>
+          <div id="kpi-adopt" class="text-2xl font-bold text-indigo-700">0%</div>
+          <div id="kpi-adopt-sub" class="text-[11px] text-slate-400 mt-1">Chỉ số tích cực</div>
+        </div>
+      </div>
+
+      <!-- Charts -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <h3 class="text-sm font-bold text-emerald-950 mb-3">Điểm trung bình theo 4 nhóm tiêu chí (thang 5)</h3>
+          <div class="relative h-72">
+            <canvas id="chart-groups"></canvas>
+          </div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <h3 id="chart-feat-title" class="text-sm font-bold text-emerald-950 mb-3">Chức năng được chọn nhiều nhất (lượt chọn)</h3>
+          <div class="relative h-72">
+            <canvas id="chart-features"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- SKKN Summary Table -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h3 id="skkn-table-title" class="text-sm font-bold text-emerald-950">Bảng tổng hợp tỷ lệ chuẩn đưa vào báo cáo SKKN</h3>
+          <span class="text-xs text-slate-500">Tự động tính từ toàn bộ phiếu hợp lệ</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="bg-emerald-900 text-white text-xs">
+                <th class="py-2.5 px-3 rounded-tl-xl">Nhóm tiêu chí khảo sát</th>
+                <th class="py-2.5 px-3 text-center">Rất đồng ý (5)</th>
+                <th class="py-2.5 px-3 text-center">Đồng ý (4)</th>
+                <th class="py-2.5 px-3 text-center">Phân vân / Chưa ĐÝ (1–3)</th>
+                <th class="py-2.5 px-3 text-center rounded-tr-xl">Điểm TB</th>
+              </tr>
+            </thead>
+            <tbody id="skkn-table-body" class="divide-y divide-slate-200 text-xs sm:text-sm"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Open Feedback List -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+        <h3 id="feedback-heading" class="text-sm font-bold text-emerald-950 mb-3">Ý kiến góp ý mở (Mới nhất)</h3>
+        <div id="feedback-list" class="space-y-3"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="text-center text-xs text-slate-400 py-5 border-t border-slate-200 bg-white mt-8">
+    Cổng Khảo sát Học sinh &amp; Giáo viên SKKN • Thầy Trương Trung Can – Trường THPT Võ Thị Sáu, Phường Châu Đốc, Tỉnh An Giang
+  </footer>
+
+  <script>
+    // ==================== FIREBASE & STORAGE KEYS ====================
+    const DEFAULT_STU_FB = 'https://biology-pro-83712-default-rtdb.firebaseio.com/skkn_surveys.json';
+    const DEFAULT_TEA_FB = 'https://biology-pro-83712-default-rtdb.firebaseio.com/skkn_teacher_surveys.json';
+    const STU_LOCAL_KEY = 'skkn_bio_surveys_local_v1';
+    const TEA_LOCAL_KEY = 'skkn_bio_teacher_surveys_local_v1';
+    const STU_URL_KEY = 'skkn_bio_firebase_url_v1';
+    const TEA_URL_KEY = 'skkn_bio_teacher_firebase_url_v1';
+
+    // ==================== STUDENT SCHEMA (EXACT MATCH TO UPLOADED DOCX) ====================
+    const STU_LIKERT_GROUPS = [
+      {
+        id: 'A', shortLabel: 'A. Giao diện & Tiện lợi',
+        title: 'A. Giao diện và tính tiện lợi khi sử dụng',
+        items: [
+          { id: 'q1', num: 1, text: 'Giao diện ứng dụng rõ ràng, đẹp mắt, dễ thao tác trên cả điện thoại và máy tính.' },
+          { id: 'q2', num: 2, text: 'Truy cập trực tiếp không cần cài đặt hay đăng ký tài khoản giúp em vào học rất nhanh.' },
+          { id: 'q3', num: 3, text: 'Điểm số và lịch sử làm bài được lưu, đồng bộ tự động nhanh chóng, không bị mất dữ liệu.' }
+        ]
+      },
+      {
+        id: 'B', shortLabel: 'B. Học liệu GDPT 2018',
+        title: 'B. Nội dung học liệu và kỹ năng làm bài theo Chương trình GDPT 2018',
+        items: [
+          { id: 'q4', num: 4, text: 'Mục Lý thuyết trọng tâm ngắn gọn, có ví dụ sách giáo khoa giúp em dễ nắm bài hơn.' },
+          { id: 'q5', num: 5, text: 'Em làm quen tốt hơn với dạng câu hỏi Đúng/Sai 4 ý (chấm lũy tiến) và trả lời ngắn.' },
+          { id: 'q6', num: 6, text: 'Kho đề minh họa và đề thi TNTHPT 2022–2026 bám sát cấu trúc đề thi thực tế.' }
+        ]
+      },
+      {
+        id: 'C', shortLabel: 'C. AI & Mini-game',
+        title: 'C. Hứng thú học tập với Trợ lý AI và Mini-game',
+        items: [
+          { id: 'q7', num: 7, text: 'Giọng nói AI phản hồi dí dỏm giúp em giảm căng thẳng và thấy vui hơn khi tự học.' },
+          { id: 'q8', num: 8, text: 'Tính năng AI tạo đề tương tự giúp em luyện sâu và khắc phục đúng các câu hay làm sai.' },
+          { id: 'q9', num: 9, text: 'Hai mini-game (Ai Nhanh Hơn – Đua Tốc Độ, Ghép Đôi Thần Tốc) tạo hứng thú ôn tập rõ rệt.' }
+        ]
+      },
+      {
+        id: 'D', shortLabel: 'D. Thái độ & Tự học',
+        title: 'D. Thái độ chung và hiệu quả tự học',
+        items: [
+          { id: 'q10', num: 10, text: 'Ứng dụng giúp em chủ động tự ôn thi môn Sinh học ở nhà thường xuyên hơn.' },
+          { id: 'q11', num: 11, text: 'Làm bài trong Phòng kiểm tra online có khung giờ giúp em rèn tâm lý và tốc độ thi tốt hơn.' },
+          { id: 'q12', num: 12, text: 'Nhìn chung em hài lòng và muốn tiếp tục sử dụng ứng dụng để ôn thi Tốt nghiệp THPT.' }
+        ]
+      }
+    ];
+
+    const STU_FEATURE_OPTIONS = [
+      'Kho Lý thuyết trọng tâm',
+      'Luyện đề chuẩn 3 dạng thức',
+      'Giọng nói AI phản hồi',
+      'AI tạo đề tương tự',
+      'Mini-game ôn tập',
+      'Phòng kiểm tra online'
+    ];
+    const STU_CONFIDENCE_OPTIONS = ['Tăng lên rõ rệt', 'Có tăng nhẹ', 'Chưa thay đổi nhiều', 'Còn gặp khó khăn'];
+    const STU_FREQUENCY_OPTIONS = ['Hằng ngày (5–7 lần/tuần)', '3–4 lần/tuần', '1–2 lần/tuần', 'Chỉ khi thầy giao bài'];
+
+    const STU_DEMO_RECORDS = [
+      {
+        id: 'sdemo_1', studentClass: '12A1', gender: 'Nữ', duration: 'Trên 1 tháng', device: 'Điện thoại',
+        ratings: { q1:5, q2:5, q3:5, q4:5, q5:5, q6:4, q7:5, q8:5, q9:5, q10:5, q11:4, q12:5 },
+        features: ['Luyện đề chuẩn 3 dạng thức', 'AI tạo đề tương tự', 'Mini-game ôn tập'],
+        confidence: 'Tăng lên rõ rệt', frequency: '3–4 lần/tuần',
+        difficulty: 'App chạy mượt trên điện thoại, không gặp khó khăn gì.',
+        suggestion: 'Thầy bổ sung thêm câu trả lời ngắn chương Di truyền quần thể ạ.',
+        submittedAt: '2026-12-06T14:20:00Z'
+      },
+      {
+        id: 'sdemo_2', studentClass: '12A2', gender: 'Nam', duration: '2–4 tuần', device: 'Điện thoại',
+        ratings: { q1:5, q2:5, q3:4, q4:4, q5:5, q6:5, q7:5, q8:4, q9:5, q10:4, q11:5, q12:5 },
+        features: ['Mini-game ôn tập', 'Giọng nói AI phản hồi', 'Phòng kiểm tra online'],
+        confidence: 'Tăng lên rõ rệt', frequency: 'Hằng ngày (5–7 lần/tuần)',
+        difficulty: '',
+        suggestion: 'Thêm bảng xếp hạng theo lớp cho mini-game sẽ rất hào hứng.',
+        submittedAt: '2026-12-07T09:15:00Z'
+      },
+      {
+        id: 'sdemo_3', studentClass: '12A3', gender: 'Nữ', duration: '2–4 tuần', device: 'Máy tính',
+        ratings: { q1:4, q2:5, q3:5, q4:5, q5:4, q6:5, q7:4, q8:5, q9:4, q10:4, q11:4, q12:5 },
+        features: ['Kho Lý thuyết trọng tâm', 'Luyện đề chuẩn 3 dạng thức', 'AI tạo đề tương tự'],
+        confidence: 'Có tăng nhẹ', frequency: '3–4 lần/tuần',
+        difficulty: 'Phần Đúng/Sai 4 ý em cần thêm ví dụ phân tích ý bẫy.',
+        suggestion: 'Thêm nút tải nhanh sơ đồ tư duy từng chương.',
+        submittedAt: '2026-12-08T08:10:00Z'
+      }
+    ];
+
+    // ==================== TEACHER SCHEMA ====================
+    const TEA_LIKERT_GROUPS = [
+      {
+        id: 'A', shortLabel: 'A. Khoa học & GDPT 2018',
+        title: 'A. Tính khoa học và mức độ bám sát Chương trình GDPT 2018',
+        items: [
+          { id: 'q1', num: 1, text: 'Hệ thống Lý thuyết trọng tâm, Công thức giải nhanh và 35 Sơ đồ tư duy bám sát SGK Kết nối tri thức.' },
+          { id: 'q2', num: 2, text: 'Kho 2.405 câu hỏi và đề thi 2022–2026 chuẩn xác về chuyên môn, đủ 3 dạng thức (NLC, Đ/S, TLN).' },
+          { id: 'q3', num: 3, text: 'Thuật toán chấm điểm lũy tiến Phần II (0,1 – 0,25 – 0,5 – 1,0đ) và chuẩn hóa Phần III hoạt động chính xác.' }
+        ]
+      },
+      {
+        id: 'B', shortLabel: 'B. Phân hệ Giáo viên',
+        title: 'B. Hiệu quả hỗ trợ ra đề, kiểm tra và quản lí của Phân hệ Giáo viên',
+        items: [
+          { id: 'q4', num: 4, text: 'Tính năng nạp đề tự động từ file Word (.docx/.txt) tô đỏ đáp án giúp tiết kiệm rất nhiều thời gian.' },
+          { id: 'q5', num: 5, text: 'Tính năng chọn từng bài học, sinh nhiều mã đề (101–104) và cài mật khẩu/khung giờ rất tiện lợi.' },
+          { id: 'q6', num: 6, text: 'Cơ chế đếm và tự động trừ điểm thoát màn hình giúp kiểm soát tốt tính trung thực khi thi online.' },
+          { id: 'q7', num: 7, text: 'Bảng kết quả đồng bộ Firebase 20 giây/lần và xuất Excel (.xlsx) hỗ trợ theo dõi tiến độ lớp hiệu quả.' }
+        ]
+      },
+      {
+        id: 'C', shortLabel: 'C. Tự học của Học sinh',
+        title: 'C. Tác động tích cực đến quá trình tự học của học sinh',
+        items: [
+          { id: 'q8', num: 8, text: 'Bộ lọc câu hỏi mới và Kho “Câu hay sai” giúp học sinh tự nhận diện và khắc phục lỗ hổng kiến thức.' },
+          { id: 'q9', num: 9, text: 'Đấu trường 26 ngày, Mini-game và Trợ lý AI tạo hứng thú và duy trì thói quen tự học hằng ngày.' }
+        ]
+      },
+      {
+        id: 'D', shortLabel: 'D. Khả thi & Nhân rộng',
+        title: 'D. Tính khả thi, chi phí và khả năng nhân rộng',
+        items: [
+          { id: 'q10', num: 10, text: 'Ứng dụng chạy trực tiếp trên trình duyệt không cần cài đặt, dễ dùng với giáo viên không chuyên CNTT.' },
+          { id: 'q11', num: 11, text: 'Vận hành hoàn toàn miễn phí (GitHub Pages + Firebase) giúp giảm đáng kể chi phí in ấn của trường.' },
+          { id: 'q12', num: 12, text: 'Sáng kiến có giá trị thực tiễn cao, dễ dàng chuyển giao và nhân rộng trong cụm chuyên môn và toàn tỉnh.' }
+        ]
+      }
+    ];
+
+    const TEA_FEATURE_OPTIONS = [
+      'Nạp đề tự động từ Word tô đỏ',
+      'Sinh nhiều mã đề & xuất .docx',
+      'Phòng thi mật khẩu & khung giờ',
+      'Chống thoát màn hình tự động',
+      'Bảng điểm Firebase & xuất Excel',
+      'Đấu trường 26 ngày đôn đốc HS'
+    ];
+    const TIMESAVE_OPTIONS = ['Giảm trên 70%', 'Giảm 50–70%', 'Giảm 30–50%', 'Giảm dưới 30%'];
+    const ADOPTION_OPTIONS = ['Rất sẵn sàng áp dụng ngay', 'Sẵn sàng áp dụng thử', 'Cần tập huấn thêm', 'Chưa có nhu cầu'];
+
+    const TEA_DEMO_RECORDS = [
+      {
+        id: 'tdemo_1', school: 'THPT Võ Thị Sáu', subject: 'Sinh học', tenure: 'Trên 15 năm', usage: 'Đã áp dụng dạy lớp 12',
+        ratings: { q1:5, q2:5, q3:5, q4:5, q5:5, q6:5, q7:5, q8:5, q9:5, q10:5, q11:5, q12:5 },
+        features: ['Nạp đề tự động từ Word tô đỏ', 'Chống thoát màn hình tự động', 'Bảng điểm Firebase & xuất Excel'],
+        timeSave: 'Giảm trên 70%', adoption: 'Rất sẵn sàng áp dụng ngay',
+        strength: 'Tính năng nạp file Word tô đỏ đáp án và tự sinh 4 mã đề giúp giáo viên thao tác rất nhẹ nhàng.',
+        suggestion: 'Nên tổ chức chuyên đề chia sẻ rộng rãi trong cụm chuyên môn Châu Đốc – Tịnh Biên.',
+        submittedAt: '2026-12-06T10:15:00Z'
+      },
+      {
+        id: 'tdemo_2', school: 'THPT Thủ Khoa Nghĩa', subject: 'Sinh học', tenure: '5–15 năm', usage: 'Đã trải nghiệm dùng thử',
+        ratings: { q1:5, q2:5, q3:5, q4:5, q5:4, q6:5, q7:5, q8:5, q9:4, q10:5, q11:5, q12:5 },
+        features: ['Sinh nhiều mã đề & xuất .docx', 'Phòng thi mật khẩu & khung giờ', 'Đấu trường 26 ngày đôn đốc HS'],
+        timeSave: 'Giảm trên 70%', adoption: 'Rất sẵn sàng áp dụng ngay',
+        strength: 'Chấm điểm lũy tiến Phần II cực chuẩn và Đấu trường 26 ngày thúc đẩy học sinh tự học rất tốt.',
+        suggestion: 'Bổ sung thống kê tỷ lệ sai theo từng câu hỏi để giáo viên sửa đề nhanh trên lớp.',
+        submittedAt: '2026-12-07T15:30:00Z'
+      },
+      {
+        id: 'tdemo_3', school: 'THPT Châu Phú', subject: 'Sinh học', tenure: '5–15 năm', usage: 'Đã trải nghiệm dùng thử',
+        ratings: { q1:4, q2:5, q3:5, q4:5, q5:5, q6:4, q7:5, q8:4, q9:5, q10:4, q11:5, q12:5 },
+        features: ['Nạp đề tự động từ Word tô đỏ', 'Bảng điểm Firebase & xuất Excel'],
+        timeSave: 'Giảm 50–70%', adoption: 'Sẵn sàng áp dụng thử',
+        strength: 'Không tốn phí bản quyền, chạy trực tiếp bằng link và mã QR nên triển khai rất nhanh.',
+        suggestion: 'Có thêm hướng dẫn ngắn cách tạo nhánh Firebase riêng cho từng trường.',
+        submittedAt: '2026-12-08T09:20:00Z'
+      }
+    ];
+
+    // ==================== STATE ====================
+    let stuFbUrl = DEFAULT_STU_FB;
+    let teaFbUrl = DEFAULT_TEA_FB;
+    try {
+      const s1 = localStorage.getItem(STU_URL_KEY);
+      if (s1 && s1.startsWith('https://')) stuFbUrl = s1;
+      const s2 = localStorage.getItem(TEA_URL_KEY);
+      if (s2 && s2.startsWith('https://')) teaFbUrl = s2;
+    } catch (_) {}
+
+    let stuRatings = {};
+    let stuSelectedFeatures = new Set();
+    let teaRatings = {};
+    let teaSelectedFeatures = new Set();
+
+    let stuRemote = [];
+    let stuLocal = [];
+    let teaRemote = [];
+    let teaLocal = [];
+
+    let dashMode = 'student'; // 'student' | 'teacher'
+    let usingDemoData = false;
+    let groupChart = null;
+    let featureChart = null;
+
+    function loadLocalAll() {
+      try { stuLocal = JSON.parse(localStorage.getItem(STU_LOCAL_KEY) || '[]'); } catch (_) { stuLocal = []; }
+      try { teaLocal = JSON.parse(localStorage.getItem(TEA_LOCAL_KEY) || '[]'); } catch (_) { teaLocal = []; }
+    }
+
+    function saveLocal(key, arr, rec) {
+      arr.unshift(rec);
+      try { localStorage.setItem(key, JSON.stringify(arr)); } catch (_) {}
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const styles = type === 'error'
+        ? 'bg-rose-600 text-white'
+        : type === 'info'
+        ? 'bg-slate-800 text-white'
+        : 'bg-emerald-800 text-white';
+      el.className = `${styles} px-4 py-3 rounded-xl shadow-lg text-xs sm:text-sm font-medium fade-in flex items-center gap-2`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => el.remove(), 260);
+      }, 3200);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // ==================== RENDER FORMS ====================
+    function renderLikertBlock(containerId, groups, ratingsObj, onUpdate) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = '';
+      groups.forEach((group) => {
+        const groupBox = document.createElement('div');
+        groupBox.className = 'rounded-xl border border-slate-200 overflow-hidden';
+
+        const header = document.createElement('div');
+        header.className = 'bg-emerald-50/90 px-4 py-2.5 text-xs sm:text-sm font-bold text-emerald-900 border-b border-emerald-100';
+        header.textContent = group.title;
+        groupBox.appendChild(header);
+
+        const list = document.createElement('div');
+        list.className = 'divide-y divide-slate-100';
+
+        group.items.forEach((item) => {
+          const row = document.createElement('div');
+          row.className = 'p-3.5 sm:px-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white hover:bg-slate-50/60';
+
+          const label = document.createElement('div');
+          label.className = 'text-sm text-slate-700 leading-snug flex-1';
+          label.innerHTML = `<span class="font-bold text-emerald-800 mr-1.5">${item.num}.</span>${item.text}`;
+
+          const btns = document.createElement('div');
+          btns.className = 'flex items-center gap-1.5 shrink-0';
+
+          for (let score = 1; score <= 5; score++) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.dataset.qid = item.id;
+            btn.dataset.score = String(score);
+            btn.className = `likert-btn w-9 h-9 rounded-full border border-slate-300 text-xs font-bold text-slate-600 hover:border-emerald-700 hover:text-emerald-800 ${ratingsObj[item.id] === score ? 'selected' : ''}`;
+            btn.textContent = String(score);
+            btn.addEventListener('click', () => {
+              ratingsObj[item.id] = score;
+              row.querySelectorAll('.likert-btn').forEach((b) => {
+                b.classList.toggle('selected', Number(b.dataset.score) === score);
+              });
+              onUpdate();
+            });
+            btns.appendChild(btn);
+          }
+
+          row.appendChild(label);
+          row.appendChild(btns);
+          list.appendChild(row);
+        });
+
+        groupBox.appendChild(list);
+        container.appendChild(groupBox);
+      });
+    }
+
+    function renderChips(containerId, options, selectedSet) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = '';
+      options.forEach((opt) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `feature-chip text-left px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm font-medium text-slate-700 hover:border-emerald-500 flex items-center gap-2 transition ${selectedSet.has(opt) ? 'selected' : ''}`;
+        btn.innerHTML = `<span class="w-4 h-4 rounded border border-current flex items-center justify-center text-[10px] font-bold shrink-0">${selectedSet.has(opt) ? '✓' : ''}</span><span>${opt}</span>`;
+        btn.addEventListener('click', () => {
+          if (selectedSet.has(opt)) selectedSet.delete(opt);
+          else selectedSet.add(opt);
+          renderChips(containerId, options, selectedSet);
+        });
+        container.appendChild(btn);
+      });
+    }
+
+    function renderRadios(containerId, radioName, options, defaultIdx = 0) {
+      const container = document.getElementById(containerId);
+      if (container.dataset.built) return;
+      options.forEach((opt, idx) => {
+        const wrap = document.createElement('label');
+        wrap.className = 'flex items-center gap-2.5 px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer text-sm';
+        wrap.innerHTML = `<input type="radio" name="${radioName}" value="${opt}" ${idx === defaultIdx ? 'checked' : ''} class="accent-emerald-800 w-4 h-4" /><span>${opt}</span>`;
+        container.appendChild(wrap);
+      });
+      container.dataset.built = '1';
+    }
+
+    function updateStuProgress() {
+      const c = Object.keys(stuRatings).length;
+      document.getElementById('stu-progress-label').textContent = `${c} / 12`;
+      document.getElementById('stu-progress-bar').style.width = `${Math.round((c / 12) * 100)}%`;
+    }
+
+    function updateTeaProgress() {
+      const c = Object.keys(teaRatings).length;
+      document.getElementById('progress-label').textContent = `${c} / 12`;
+      document.getElementById('progress-bar').style.width = `${Math.round((c / 12) * 100)}%`;
+    }
+
+    // ==================== FIREBASE SYNC ====================
+    async function postFirebase(url, record) {
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(record)
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return true;
+      } catch (_) {
+        return false;
+      }
+    }
+
+    async function fetchBranch(url) {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      if (data && typeof data === 'object') {
+        return Object.entries(data).map(([key, val]) => ({ id: key, ...val }));
+      }
+      return [];
+    }
+
+    async function fetchAllFromFirebase() {
+      const statusEl = document.getElementById('firebase-status-text');
+      statusEl.textContent = 'Đang đồng bộ dữ liệu Học sinh & Giáo viên từ Firebase...';
+      try {
+        const [sRes, tRes] = await Promise.all([fetchBranch(stuFbUrl), fetchBranch(teaFbUrl)]);
+        stuRemote = sRes;
+        teaRemote = tRes;
+        statusEl.textContent = `Đã đồng bộ Firebase thành công (${stuRemote.length} phiếu Học sinh • ${teaRemote.length} phiếu Giáo viên).`;
+        statusEl.className = 'text-xs text-emerald-700 font-medium mt-0.5';
+      } catch (_) {
+        statusEl.textContent = 'Không thể kết nối trực tiếp Firebase lúc này — đang hiển thị dữ liệu lưu cục bộ.';
+        statusEl.className = 'text-xs text-amber-700 font-medium mt-0.5';
+      }
+      renderDashboard();
+    }
+
+    function getActiveRecords() {
+      if (dashMode === 'student') {
+        if (usingDemoData) return STU_DEMO_RECORDS;
+        const seen = new Set();
+        const merged = [];
+        [...stuRemote, ...stuLocal].forEach((r) => {
+          const k = (r.submittedAt || '') + '_' + (r.studentClass || '');
+          if (!seen.has(k)) { seen.add(k); merged.push(r); }
+        });
+        return merged.sort((a, b) => String(b.submittedAt || '').localeCompare(String(a.submittedAt || '')));
+      } else {
+        if (usingDemoData) return TEA_DEMO_RECORDS;
+        const seen = new Set();
+        const merged = [];
+        [...teaRemote, ...teaLocal].forEach((r) => {
+          const k = (r.submittedAt || '') + '_' + (r.school || '');
+          if (!seen.has(k)) { seen.add(k); merged.push(r); }
+        });
+        return merged.sort((a, b) => String(b.submittedAt || '').localeCompare(String(a.submittedAt || '')));
+      }
+    }
+
+    // ==================== DASHBOARD RENDER ====================
+    function renderDashboard() {
+      const isStu = dashMode === 'student';
+      const records = getActiveRecords();
+      const total = records.length;
+      const groups = isStu ? STU_LIKERT_GROUPS : TEA_LIKERT_GROUPS;
+      const featOptions = isStu ? STU_FEATURE_OPTIONS : TEA_FEATURE_OPTIONS;
+
+      // Update switcher pills
+      const btnStu = document.getElementById('btn-mode-student');
+      const btnTea = document.getElementById('btn-mode-teacher');
+      if (isStu) {
+        btnStu.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-800 text-white shadow-sm';
+        btnTea.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold text-emerald-900 hover:bg-emerald-100';
+      } else {
+        btnTea.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-800 text-white shadow-sm';
+        btnStu.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold text-emerald-900 hover:bg-emerald-100';
+      }
+
+      document.getElementById('kpi-total-label').textContent = isStu ? 'Tổng số phiếu Học sinh' : 'Tổng số phiếu Giáo viên';
+      document.getElementById('kpi-total').textContent = String(total);
+      document.getElementById('kpi-source').textContent = usingDemoData
+        ? `Đang xem ${total} phiếu mẫu minh họa`
+        : total > 0
+        ? (isStu ? `${stuRemote.length} Firebase • ${stuLocal.length} cục bộ` : `${teaRemote.length} Firebase • ${teaLocal.length} cục bộ`)
+        : 'Chưa có phiếu nào — hãy gửi thử hoặc nạp mẫu';
+
+      document.getElementById('kpi-adopt-label').textContent = isStu ? 'Tăng sự tự tin môn Sinh' : 'Sẵn sàng áp dụng & nhân rộng';
+      document.getElementById('kpi-adopt-sub').textContent = isStu ? 'Tăng rõ rệt hoặc có tăng nhẹ' : 'Sẵn sàng ngay hoặc áp dụng thử';
+      document.getElementById('chart-feat-title').textContent = isStu
+        ? 'Chức năng học sinh yêu thích nhất (lượt chọn)'
+        : 'Tính năng Phân hệ Giáo viên hữu ích nhất (lượt chọn)';
+      document.getElementById('skkn-table-title').textContent = isStu
+        ? 'Bảng tổng hợp thái độ Học sinh (đưa vào báo cáo SKKN)'
+        : 'Bảng tổng hợp đánh giá của Giáo viên (đưa vào báo cáo SKKN)';
+      document.getElementById('feedback-heading').textContent = isStu
+        ? 'Ý kiến góp ý mở của Học sinh (Mới nhất)'
+        : 'Nhận xét & Đề xuất chuyên môn của Giáo viên (Mới nhất)';
+
+      let sumAll = 0, countAll = 0, positiveCount = 0, metric4Count = 0;
+      const groupStats = groups.map((g) => ({ id: g.id, shortLabel: g.shortLabel, title: g.title, sum: 0, count: 0, c5: 0, c4: 0, c123: 0 }));
+      const featCounts = {};
+      featOptions.forEach((f) => { featCounts[f] = 0; });
+
+      records.forEach((rec) => {
+        const r = rec.ratings || {};
+        groups.forEach((g, gIdx) => {
+          g.items.forEach((item) => {
+            const val = Number(r[item.id] || 0);
+            if (val >= 1 && val <= 5) {
+              sumAll += val;
+              countAll += 1;
+              if (val >= 4) positiveCount += 1;
+              groupStats[gIdx].sum += val;
+              groupStats[gIdx].count += 1;
+              if (val === 5) groupStats[gIdx].c5 += 1;
+              else if (val === 4) groupStats[gIdx].c4 += 1;
+              else groupStats[gIdx].c123 += 1;
+            }
+          });
+        });
+
+        if (isStu) {
+          if (rec.confidence === 'Tăng lên rõ rệt' || rec.confidence === 'Có tăng nhẹ') metric4Count += 1;
+        } else {
+          if (rec.adoption === 'Rất sẵn sàng áp dụng ngay' || rec.adoption === 'Sẵn sàng áp dụng thử') metric4Count += 1;
+        }
+        (rec.features || []).forEach((f) => {
+          if (Object.prototype.hasOwnProperty.call(featCounts, f)) featCounts[f] += 1;
+        });
+      });
+
+      document.getElementById('kpi-avg').textContent = `${countAll > 0 ? (sumAll / countAll).toFixed(2) : '0.00'} / 5`;
+      document.getElementById('kpi-positive').textContent = `${countAll > 0 ? Math.round((positiveCount / countAll) * 100) : 0}%`;
+      document.getElementById('kpi-adopt').textContent = `${total > 0 ? Math.round((metric4Count / total) * 100) : 0}%`;
+
+      const tbody = document.getElementById('skkn-table-body');
+      tbody.innerHTML = '';
+      groupStats.forEach((gs) => {
+        const pct5 = gs.count > 0 ? ((gs.c5 / gs.count) * 100).toFixed(1) : '0.0';
+        const pct4 = gs.count > 0 ? ((gs.c4 / gs.count) * 100).toFixed(1) : '0.0';
+        const pct123 = gs.count > 0 ? ((gs.c123 / gs.count) * 100).toFixed(1) : '0.0';
+        const mean = gs.count > 0 ? (gs.sum / gs.count).toFixed(2) : '0.00';
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-emerald-50/40';
+        tr.innerHTML = `
+          <td class="py-2.5 px-3 font-medium text-slate-800">${gs.title}</td>
+          <td class="py-2.5 px-3 text-center font-semibold text-emerald-800">${pct5}%</td>
+          <td class="py-2.5 px-3 text-center font-semibold text-teal-700">${pct4}%</td>
+          <td class="py-2.5 px-3 text-center text-slate-600">${pct123}%</td>
+          <td class="py-2.5 px-3 text-center font-bold text-emerald-950">${mean}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      renderCharts(groupStats, featOptions, featCounts);
+
+      const fbList = document.getElementById('feedback-list');
+      fbList.innerHTML = '';
+      const withComments = records.filter((r) =>
+        isStu
+          ? (r.difficulty && r.difficulty.trim()) || (r.suggestion && r.suggestion.trim())
+          : (r.strength && r.strength.trim()) || (r.suggestion && r.suggestion.trim())
+      );
+      if (withComments.length === 0) {
+        fbList.innerHTML = '<p class="text-xs text-slate-400 italic">Chưa có ý kiến đóng góp mở nào.</p>';
+      } else {
+        withComments.slice(0, 15).forEach((rec) => {
+          const card = document.createElement('div');
+          card.className = 'p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm space-y-1.5';
+          const dateStr = rec.submittedAt ? new Date(rec.submittedAt).toLocaleString('vi-VN') : '';
+          if (isStu) {
+            card.innerHTML = `
+              <div class="flex items-center justify-between text-xs text-slate-500">
+                <span class="font-bold text-emerald-900">Lớp ${escapeHtml(rec.studentClass || '?')} • ${escapeHtml(rec.device || '')}</span>
+                <span>${escapeHtml(dateStr)}</span>
+              </div>
+              ${rec.difficulty ? `<p class="text-slate-700"><strong class="text-rose-700">Khó khăn:</strong> ${escapeHtml(rec.difficulty)}</p>` : ''}
+              ${rec.suggestion ? `<p class="text-slate-700"><strong class="text-emerald-800">Đề xuất:</strong> ${escapeHtml(rec.suggestion)}</p>` : ''}
+            `;
+          } else {
+            card.innerHTML = `
+              <div class="flex items-center justify-between text-xs text-slate-500">
+                <span class="font-bold text-emerald-900">${escapeHtml(rec.school || 'Giáo viên')} • ${escapeHtml(rec.subject || '')} (${escapeHtml(rec.tenure || '')})</span>
+                <span>${escapeHtml(dateStr)}</span>
+              </div>
+              ${rec.strength ? `<p class="text-slate-700"><strong class="text-emerald-800">Điểm mạnh:</strong> ${escapeHtml(rec.strength)}</p>` : ''}
+              ${rec.suggestion ? `<p class="text-slate-700"><strong class="text-amber-700">Đề xuất:</strong> ${escapeHtml(rec.suggestion)}</p>` : ''}
+            `;
+          }
+          fbList.appendChild(card);
+        });
+      }
+    }
+
+    function renderCharts(groupStats, featOptions, featCounts) {
+      const ctxGroup = document.getElementById('chart-groups').getContext('2d');
+      if (groupChart) groupChart.destroy();
+      groupChart = new Chart(ctxGroup, {
+        type: 'bar',
+        data: {
+          labels: groupStats.map((g) => g.shortLabel),
+          datasets: [{
+            label: 'Điểm trung bình',
+            data: groupStats.map((g) => (g.count > 0 ? Number((g.sum / g.count).toFixed(2)) : 0)),
+            backgroundColor: ['#14532d', '#0f766e', '#059669', '#0d9488'],
+            borderRadius: 8,
+            maxBarThickness: 36
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            x: { min: 0, max: 5, grid: { color: '#f1f5f9' } },
+            y: { grid: { display: false } }
+          },
+          plugins: { legend: { display: false } }
+        }
+      });
+
+      const ctxFeat = document.getElementById('chart-features').getContext('2d');
+      if (featureChart) featureChart.destroy();
+      featureChart = new Chart(ctxFeat, {
+        type: 'bar',
+        data: {
+          labels: featOptions,
+          datasets: [{
+            label: 'Lượt chọn',
+            data: featOptions.map((f) => featCounts[f] || 0),
+            backgroundColor: '#0f766e',
+            borderRadius: 8,
+            maxBarThickness: 32
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            x: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: '#f1f5f9' } },
+            y: { grid: { display: false } }
+          },
+          plugins: { legend: { display: false } }
+        }
+      });
+    }
+
+    function exportCsv() {
+      const isStu = dashMode === 'student';
+      const records = getActiveRecords();
+      if (records.length === 0) {
+        showToast('Chưa có dữ liệu để xuất file CSV.', 'error');
+        return;
+      }
+      const headers = isStu
+        ? ['Thời gian', 'Lớp', 'Giới tính', 'Thời gian dùng', 'Thiết bị', 'Q1', 'Q2', 'Q3', 'Q4', 'Q5', 'Q6', 'Q7', 'Q8', 'Q9', 'Q10', 'Q11', 'Q12', 'Chức năng yêu thích', 'Mức độ tự tin', 'Tần suất', 'Khó khăn', 'Đề xuất']
+        : ['Thời gian', 'Đơn vị', 'Môn dạy', 'Thâm niên', 'Mức độ trải nghiệm', 'Q1', 'Q2', 'Q3', 'Q4', 'Q5', 'Q6', 'Q7', 'Q8', 'Q9', 'Q10', 'Q11', 'Q12', 'Tính năng hữu ích nhất', 'Tiết kiệm thời gian', 'Sẵn sàng áp dụng', 'Điểm mạnh', 'Đề xuất'];
+
+      const rows = records.map((r) => {
+        const rt = r.ratings || {};
+        const cols = isStu
+          ? [r.submittedAt || '', r.studentClass || '', r.gender || '', r.duration || '', r.device || '', rt.q1 || '', rt.q2 || '', rt.q3 || '', rt.q4 || '', rt.q5 || '', rt.q6 || '', rt.q7 || '', rt.q8 || '', rt.q9 || '', rt.q10 || '', rt.q11 || '', rt.q12 || '', (r.features || []).join('; '), r.confidence || '', r.frequency || '', r.difficulty || '', r.suggestion || '']
+          : [r.submittedAt || '', r.school || '', r.subject || '', r.tenure || '', r.usage || '', rt.q1 || '', rt.q2 || '', rt.q3 || '', rt.q4 || '', rt.q5 || '', rt.q6 || '', rt.q7 || '', rt.q8 || '', rt.q9 || '', rt.q10 || '', rt.q11 || '', rt.q12 || '', (r.features || []).join('; '), r.timeSave || '', r.adoption || '', r.strength || '', r.suggestion || ''];
+        return cols.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(',');
+      });
+      const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = isStu ? 'Ket_Qua_Khao_Sat_Hoc_Sinh_App_Sinh_Hoc.csv' : 'Ket_Qua_Khao_Sat_Giao_Vien_App_Sinh_Hoc.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(`Đã xuất file Excel (.csv) ${isStu ? 'Học sinh' : 'Giáo viên'} thành công!`);
+    }
+
+    // ==================== NAVIGATION & EVENTS ====================
+    function switchTab(tab) {
+      document.getElementById('view-student').classList.toggle('hidden', tab !== 'student');
+      document.getElementById('view-survey').classList.toggle('hidden', tab !== 'teacher');
+      document.getElementById('view-dashboard').classList.toggle('hidden', tab !== 'dashboard');
+
+      const map = [
+        ['tab-student', tab === 'student'],
+        ['tab-survey', tab === 'teacher'],
+        ['tab-dashboard', tab === 'dashboard']
+      ];
+      map.forEach(([id, active]) => {
+        document.getElementById(id).className = active
+          ? 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white text-emerald-900 shadow-sm flex items-center gap-1.5'
+          : 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:text-emerald-900 flex items-center gap-1.5';
+      });
+      if (tab === 'dashboard') fetchAllFromFirebase();
+    }
+
+    document.getElementById('tab-student').addEventListener('click', () => switchTab('student'));
+    document.getElementById('tab-survey').addEventListener('click', () => switchTab('teacher'));
+    document.getElementById('tab-dashboard').addEventListener('click', () => switchTab('dashboard'));
+    document.getElementById('btn-stu-go-dashboard').addEventListener('click', () => { dashMode = 'student'; switchTab('dashboard'); });
+    document.getElementById('btn-go-dashboard').addEventListener('click', () => { dashMode = 'teacher'; switchTab('dashboard'); });
+
+    document.getElementById('btn-mode-student').addEventListener('click', () => { dashMode = 'student'; renderDashboard(); });
+    document.getElementById('btn-mode-teacher').addEventListener('click', () => { dashMode = 'teacher'; renderDashboard(); });
+
+    // Student form reset & submit
+    document.getElementById('btn-new-student').addEventListener('click', () => {
+      stuRatings = {};
+      stuSelectedFeatures = new Set();
+      document.getElementById('student-form').reset();
+      renderLikertBlock('stu-likert-container', STU_LIKERT_GROUPS, stuRatings, updateStuProgress);
+      renderChips('stu-features-container', STU_FEATURE_OPTIONS, stuSelectedFeatures);
+      updateStuProgress();
+      document.getElementById('student-success').classList.add('hidden');
+      document.getElementById('student-form').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    document.getElementById('student-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const studentClass = document.getElementById('stu-class').value.trim();
+      if (!studentClass) { showToast('Vui lòng nhập tên lớp của em.', 'error'); return; }
+      if (Object.keys(stuRatings).length < 12) {
+        showToast(`Em mới chọn ${Object.keys(stuRatings).length}/12 tiêu chí ở Phần I.`, 'error');
+        return;
+      }
+      const btn = document.getElementById('btn-stu-submit');
+      btn.disabled = true; btn.classList.add('opacity-70');
+      const confEl = document.querySelector('input[name="stuConfidence"]:checked');
+      const freqEl = document.querySelector('input[name="stuFrequency"]:checked');
+      const rec = {
+        studentClass,
+        gender: document.getElementById('stu-gender').value,
+        duration: document.getElementById('stu-duration').value,
+        device: document.getElementById('stu-device').value,
+        ratings: { ...stuRatings },
+        features: Array.from(stuSelectedFeatures),
+        confidence: confEl ? confEl.value : STU_CONFIDENCE_OPTIONS[0],
+        frequency: freqEl ? freqEl.value : STU_FREQUENCY_OPTIONS[1],
+        difficulty: document.getElementById('stu-difficulty').value.trim(),
+        suggestion: document.getElementById('stu-suggestion').value.trim(),
+        submittedAt: new Date().toISOString()
+      };
+      const synced = await postFirebase(stuFbUrl, rec);
+      saveLocal(STU_LOCAL_KEY, stuLocal, rec);
+      usingDemoData = false;
+      btn.disabled = false; btn.classList.remove('opacity-70');
+      document.getElementById('stu-success-msg').textContent = synced
+        ? 'Cảm ơn em đã đóng góp ý kiến trung thực. Phiếu đã được đồng bộ tự động lên Firebase!'
+        : 'Cảm ơn em đã hoàn thành phiếu! Dữ liệu đã được lưu an toàn trên thiết bị.';
+      document.getElementById('student-form').classList.add('hidden');
+      document.getElementById('student-success').classList.remove('hidden');
+      showToast(synced ? 'Đã gửi phiếu Học sinh lên Firebase!' : 'Đã lưu phiếu Học sinh!');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    // Teacher form reset & submit
+    document.getElementById('btn-new-survey').addEventListener('click', () => {
+      teaRatings = {};
+      teaSelectedFeatures = new Set();
+      document.getElementById('survey-form').reset();
+      renderLikertBlock('likert-container', TEA_LIKERT_GROUPS, teaRatings, updateTeaProgress);
+      renderChips('features-container', TEA_FEATURE_OPTIONS, teaSelectedFeatures);
+      updateTeaProgress();
+      document.getElementById('survey-success').classList.add('hidden');
+      document.getElementById('survey-form').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    document.getElementById('survey-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const school = document.getElementById('input-school').value.trim();
+      if (!school) { showToast('Vui lòng nhập tên đơn vị công tác.', 'error'); return; }
+      if (Object.keys(teaRatings).length < 12) {
+        showToast(`Thầy/Cô mới chọn ${Object.keys(teaRatings).length}/12 tiêu chí ở Phần I.`, 'error');
+        return;
+      }
+      const btn = document.getElementById('btn-submit');
+      btn.disabled = true; btn.classList.add('opacity-70');
+      const tsEl = document.querySelector('input[name="timeSave"]:checked');
+      const adEl = document.querySelector('input[name="adoption"]:checked');
+      const rec = {
+        school,
+        subject: document.getElementById('input-subject').value,
+        tenure: document.getElementById('input-tenure').value,
+        usage: document.getElementById('input-usage').value,
+        ratings: { ...teaRatings },
+        features: Array.from(teaSelectedFeatures),
+        timeSave: tsEl ? tsEl.value : TIMESAVE_OPTIONS[0],
+        adoption: adEl ? adEl.value : ADOPTION_OPTIONS[0],
+        strength: document.getElementById('input-strength').value.trim(),
+        suggestion: document.getElementById('input-suggestion').value.trim(),
+        submittedAt: new Date().toISOString()
+      };
+      const synced = await postFirebase(teaFbUrl, rec);
+      saveLocal(TEA_LOCAL_KEY, teaLocal, rec);
+      usingDemoData = false;
+      btn.disabled = false; btn.classList.remove('opacity-70');
+      document.getElementById('success-sync-msg').textContent = synced
+        ? 'Trân trọng cảm ơn Quý Thầy/Cô! Phiếu đánh giá đã được đồng bộ tự động lên Firebase.'
+        : 'Trân trọng cảm ơn Quý Thầy/Cô! Phiếu đánh giá đã được lưu an toàn trên thiết bị.';
+      document.getElementById('survey-form').classList.add('hidden');
+      document.getElementById('survey-success').classList.remove('hidden');
+      showToast(synced ? 'Đã gửi phiếu Giáo viên lên Firebase!' : 'Đã lưu phiếu Giáo viên!');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    // Dashboard controls
+    document.getElementById('btn-refresh-fb').addEventListener('click', () => {
+      usingDemoData = false;
+      document.getElementById('demo-btn-label').textContent = 'Nạp dữ liệu mẫu minh họa';
+      fetchAllFromFirebase();
+    });
+
+    document.getElementById('btn-toggle-demo').addEventListener('click', () => {
+      usingDemoData = !usingDemoData;
+      document.getElementById('demo-btn-label').textContent = usingDemoData ? 'Quay lại dữ liệu thật' : 'Nạp dữ liệu mẫu minh họa';
+      renderDashboard();
+      showToast(usingDemoData ? 'Đang hiển thị dữ liệu mẫu minh họa.' : 'Đã chuyển về dữ liệu thực tế.', 'info');
+    });
+
+    document.getElementById('btn-export-csv').addEventListener('click', exportCsv);
+
+    document.getElementById('btn-open-config').addEventListener('click', () => {
+      document.getElementById('input-stu-fb-url').value = stuFbUrl;
+      document.getElementById('input-fb-url').value = teaFbUrl;
+      document.getElementById('config-panel').classList.toggle('hidden');
+    });
+    document.getElementById('btn-close-config').addEventListener('click', () => {
+      document.getElementById('config-panel').classList.add('hidden');
+    });
+    document.getElementById('btn-save-fb').addEventListener('click', () => {
+      const u1 = document.getElementById('input-stu-fb-url').value.trim();
+      const u2 = document.getElementById('input-fb-url').value.trim();
+      if (!u1.startsWith('https://') || !u1.endsWith('.json') || !u2.startsWith('https://') || !u2.endsWith('.json')) {
+        showToast('URL Firebase phải bắt đầu bằng https:// và kết thúc bằng .json', 'error');
+        return;
+      }
+      stuFbUrl = u1;
+      teaFbUrl = u2;
+      try {
+        localStorage.setItem(STU_URL_KEY, stuFbUrl);
+        localStorage.setItem(TEA_URL_KEY, teaFbUrl);
+      } catch (_) {}
+      document.getElementById('config-panel').classList.add('hidden');
+      usingDemoData = false;
+      fetchAllFromFirebase();
+      showToast('Đã cập nhật cả 2 nhánh Firebase!');
+    });
+
+    // ==================== INIT ====================
+    loadLocalAll();
+    renderLikertBlock('stu-likert-container', STU_LIKERT_GROUPS, stuRatings, updateStuProgress);
+    renderChips('stu-features-container', STU_FEATURE_OPTIONS, stuSelectedFeatures);
+    renderRadios('stu-confidence-container', 'stuConfidence', STU_CONFIDENCE_OPTIONS, 0);
+    renderRadios('stu-frequency-container', 'stuFrequency', STU_FREQUENCY_OPTIONS, 1);
+    updateStuProgress();
+
+    renderLikertBlock('likert-container', TEA_LIKERT_GROUPS, teaRatings, updateTeaProgress);
+    renderChips('features-container', TEA_FEATURE_OPTIONS, teaSelectedFeatures);
+    renderRadios('timesave-container', 'timeSave', TIMESAVE_OPTIONS, 0);
+    renderRadios('adoption-container', 'adoption', ADOPTION_OPTIONS, 0);
+    updateTeaProgress();
+
+    // Hỗ trợ mở thẳng đúng phiếu theo đường dẫn (?mode=gv | ?mode=hs | ?mode=tk)
+    // Mặc định mở thẳng Phiếu khảo sát Giáo viên để thầy gửi trực tiếp tệp .html qua Zalo cho đồng nghiệp
+    (function applyInitialMode() {
+      const params = new URLSearchParams(window.location.search);
+      const mode = (params.get('mode') || '').toLowerCase();
+      if (mode === 'hs' || mode === 'student') {
+        switchTab('student');
+      } else if (mode === 'tk' || mode === 'thongke' || mode === 'dashboard') {
+        switchTab('dashboard');
+      } else {
+        switchTab('teacher');
+      }
+    })();
+
+    if (window.lucide) {
+      window.lucide.createIcons();
+    }
+  </script>
+</body>
+</html>
